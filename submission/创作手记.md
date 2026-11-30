@@ -49,3 +49,11 @@ LevelProof 将策划改动锁定为 `locked_fields`，把自然语言设计意�
 
 * **基础模型**：目标模型为 `Qwen/Qwen3-8B`（DGX Spark / 云端 OpenAI 兼容配置）；本次本地消融与烟测使用 Ollama `qwen3:4b`（Q4_K_M）完成实测。
 * **工程辅助**：代码编写、重构与测试用例编写使用了 AI 编程助手辅助完成，所有核心状态机、单元测试（`pytest` 8/8 通过）、消融日志与烟测 JSON 均在本地环境真实执行验证。
+
+## 参赛链接
+
+- [魔搭创空间 · 在线演示](https://modelscope.cn/studios/yingchu/levelproof)
+- [GitHub · MIT 开源代码](https://github.com/ZhangJ83/levelproof)
+- [149 秒演示视频（MP4）](https://raw.githubusercontent.com/ZhangJ83/levelproof/main/assets/levelproof-demo.mp4)
+
+![公开创空间最终截图](https://raw.githubusercontent.com/ZhangJ83/levelproof/main/assets/levelproof-final.png)
