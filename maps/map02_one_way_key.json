@@ -1,0 +1,64 @@
+{
+  "level_id": "one_way_key",
+  "name": "钥匙与单向门",
+  "width": 5,
+  "height": 2,
+  "rules": {
+    "start": [
+      0,
+      0
+    ],
+    "goal": [
+      4,
+      0
+    ],
+    "initial_energy": 8
+  },
+  "tiles": [
+    {
+      "x": 1,
+      "y": 0,
+      "type": "wall"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "wall"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "wall"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "type": "one_way",
+      "allow_dir": "W"
+    }
+  ],
+  "entities": [
+    {
+      "id": "key",
+      "type": "key",
+      "key_id": "amber",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "id": "door",
+      "type": "door",
+      "key_id": "amber",
+      "x": 3,
+      "y": 1
+    }
+  ],
+  "zones": {
+    "key_route": [
+      [
+        1,
+        1
+      ]
+    ]
+  }
+}

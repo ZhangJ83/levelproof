@@ -1,0 +1,4453 @@
+{
+  "model": "qwen3:4b",
+  "cases": {
+    "lower_only": {
+      "compiled": {
+        "predicates": [
+          {
+            "type": "solvable",
+            "paths": []
+          },
+          {
+            "type": "only_pass_zone",
+            "paths": [],
+            "zone": "lower_route"
+          },
+          {
+            "type": "locked_fields",
+            "paths": [
+              "tiles[2,0].move_cost"
+            ]
+          },
+          {
+            "type": "max_edit_cost",
+            "paths": [],
+            "budget": 3
+          }
+        ]
+      },
+      "result": {
+        "before": {
+          "level_id": "energy_bridge",
+          "name": "断能桥",
+          "width": 5,
+          "height": 2,
+          "random_seed": 42,
+          "rules": {
+            "start": [
+              0,
+              0
+            ],
+            "goal": [
+              4,
+              0
+            ],
+            "initial_energy": 4,
+            "max_energy": 12,
+            "max_steps": 25,
+            "base_move_cost": 1
+          },
+          "tiles": [
+            {
+              "x": 2,
+              "y": 0,
+              "type": "bridge",
+              "move_cost": 2,
+              "allow_dir": null
+            }
+          ],
+          "entities": [],
+          "zones": {
+            "bridge": [
+              [
+                2,
+                0
+              ]
+            ],
+            "lower_route": [
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        "after": {
+          "level_id": "energy_bridge",
+          "name": "断能桥",
+          "width": 5,
+          "height": 2,
+          "random_seed": 42,
+          "rules": {
+            "start": [
+              0,
+              0
+            ],
+            "goal": [
+              4,
+              0
+            ],
+            "initial_energy": 4,
+            "max_energy": 12,
+            "max_steps": 25,
+            "base_move_cost": 1
+          },
+          "tiles": [
+            {
+              "x": 2,
+              "y": 0,
+              "type": "bridge",
+              "move_cost": 2,
+              "allow_dir": null
+            },
+            {
+              "x": 3,
+              "y": 0,
+              "type": "floor",
+              "move_cost": 1,
+              "allow_dir": null
+            }
+          ],
+          "entities": [
+            {
+              "id": "energy_pack_1",
+              "type": "energy_pack",
+              "x": 3,
+              "y": 1,
+              "amount": 2,
+              "key_id": null
+            }
+          ],
+          "zones": {
+            "bridge": [
+              [
+                2,
+                0
+              ]
+            ],
+            "lower_route": [
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        "before_status": "UNSAT",
+        "before_trace": [
+          {
+            "step": 0,
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "error": null
+          },
+          {
+            "step": 1,
+            "action": "E",
+            "x": 1,
+            "y": 0,
+            "energy": 3,
+            "error": null
+          },
+          {
+            "step": 2,
+            "action": "E",
+            "x": 2,
+            "y": 0,
+            "energy": 1,
+            "error": null
+          },
+          {
+            "step": 3,
+            "action": "E",
+            "x": 3,
+            "y": 0,
+            "energy": 0,
+            "error": null
+          },
+          {
+            "step": 4,
+            "action": "S",
+            "x": 3,
+            "y": 0,
+            "energy": 0,
+            "error": "insufficient_energy(have=0,need=1,at=(3,1))"
+          }
+        ],
+        "after_trace": [
+          {
+            "step": 0,
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "error": null
+          },
+          {
+            "step": 1,
+            "action": "S",
+            "x": 0,
+            "y": 1,
+            "energy": 3,
+            "error": null
+          },
+          {
+            "step": 2,
+            "action": "E",
+            "x": 1,
+            "y": 1,
+            "energy": 2,
+            "error": null
+          },
+          {
+            "step": 3,
+            "action": "E",
+            "x": 2,
+            "y": 1,
+            "energy": 1,
+            "error": null
+          },
+          {
+            "step": 4,
+            "action": "E",
+            "x": 3,
+            "y": 1,
+            "energy": 2,
+            "error": null
+          },
+          {
+            "step": 5,
+            "action": "N",
+            "x": 3,
+            "y": 0,
+            "energy": 1,
+            "error": null
+          },
+          {
+            "step": 6,
+            "action": "E",
+            "x": 4,
+            "y": 0,
+            "energy": 0,
+            "error": null
+          }
+        ],
+        "diff": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              3,
+              0
+            ],
+            "before": null,
+            "after": 1
+          },
+          {
+            "op": "add_entity",
+            "at": [
+              3,
+              1
+            ],
+            "after": {
+              "id": "energy_pack_1",
+              "type": "energy_pack",
+              "x": 3,
+              "y": 1,
+              "amount": 2,
+              "key_id": null
+            }
+          }
+        ],
+        "report": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 45
+          },
+          "overall_passed": true,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
+              "witness_actions": [
+                "S",
+                "E",
+                "E",
+                "E",
+                "N",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "only_pass_zone",
+                "paths": [],
+                "zone": "lower_route",
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "已证明 lower_route 存在通关解，且穷举排除所有不经过 lower_route 的逃逸路径。",
+              "witness_actions": [
+                "S",
+                "E",
+                "E",
+                "E",
+                "N",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 2 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        },
+        "agent_success": true,
+        "rounds": [
+          {
+            "round_idx": 1,
+            "proposal": {
+              "rationale": "当前关卡中，角色只能通过下路（lower_route）通关，但原规则下角色在(3,0)处因能量不足（需要1点，当前0点）无法继续。根据route_diagnostics，该路线需要至少6点起始能量才能到达终点。原关卡初始能量为4，因此需要在(3,1)处添加能量包（amount=2）以覆盖差额（6-4=2）。同时，需确保新放置的能量包不阻挡下路，且不破坏其他路径。由于下路是唯一允许的路线，无需为其他路径补能。",
+              "operations": [
+                {
+                  "op": "set_tile_cost",
+                  "x": 3,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "energy_pack_1",
+                    "type": "energy_pack",
+                    "x": 3,
+                    "y": 1,
+                    "amount": 2,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  3,
+                  0
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "add_entity",
+                "at": [
+                  3,
+                  1
+                ],
+                "after": {
+                  "id": "energy_pack_1",
+                  "type": "energy_pack",
+                  "x": 3,
+                  "y": 1,
+                  "amount": 2,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 45
+              },
+              "overall_passed": true,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
+                  "witness_actions": [
+                    "S",
+                    "E",
+                    "E",
+                    "E",
+                    "N",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "only_pass_zone",
+                    "paths": [],
+                    "zone": "lower_route",
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "已证明 lower_route 存在通关解，且穷举排除所有不经过 lower_route 的逃逸路径。",
+                  "witness_actions": [
+                    "S",
+                    "E",
+                    "E",
+                    "E",
+                    "N",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 2 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          }
+        ]
+      },
+      "expected_predicate": true
+    },
+    "both": {
+      "compiled": {
+        "predicates": [
+          {
+            "type": "solvable",
+            "paths": []
+          },
+          {
+            "type": "require_distinct_routes",
+            "paths": [],
+            "zone_a": "bridge",
+            "zone_b": "lower_route"
+          },
+          {
+            "type": "locked_fields",
+            "paths": [
+              "tiles[2,0].move_cost"
+            ]
+          },
+          {
+            "type": "max_edit_cost",
+            "paths": [],
+            "budget": 3
+          }
+        ]
+      },
+      "result": {
+        "before": {
+          "level_id": "energy_bridge",
+          "name": "断能桥",
+          "width": 5,
+          "height": 2,
+          "random_seed": 42,
+          "rules": {
+            "start": [
+              0,
+              0
+            ],
+            "goal": [
+              4,
+              0
+            ],
+            "initial_energy": 4,
+            "max_energy": 12,
+            "max_steps": 25,
+            "base_move_cost": 1
+          },
+          "tiles": [
+            {
+              "x": 2,
+              "y": 0,
+              "type": "bridge",
+              "move_cost": 2,
+              "allow_dir": null
+            }
+          ],
+          "entities": [],
+          "zones": {
+            "bridge": [
+              [
+                2,
+                0
+              ]
+            ],
+            "lower_route": [
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        "after": {
+          "level_id": "energy_bridge",
+          "name": "断能桥",
+          "width": 5,
+          "height": 2,
+          "random_seed": 42,
+          "rules": {
+            "start": [
+              0,
+              0
+            ],
+            "goal": [
+              4,
+              0
+            ],
+            "initial_energy": 4,
+            "max_energy": 12,
+            "max_steps": 25,
+            "base_move_cost": 1
+          },
+          "tiles": [
+            {
+              "x": 2,
+              "y": 0,
+              "type": "bridge",
+              "move_cost": 2,
+              "allow_dir": null
+            }
+          ],
+          "entities": [
+            {
+              "id": "repair_supply",
+              "type": "energy_pack",
+              "x": 1,
+              "y": 0,
+              "amount": 2,
+              "key_id": null
+            }
+          ],
+          "zones": {
+            "bridge": [
+              [
+                2,
+                0
+              ]
+            ],
+            "lower_route": [
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        "before_status": "UNSAT",
+        "before_trace": [
+          {
+            "step": 0,
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "error": null
+          },
+          {
+            "step": 1,
+            "action": "E",
+            "x": 1,
+            "y": 0,
+            "energy": 3,
+            "error": null
+          },
+          {
+            "step": 2,
+            "action": "E",
+            "x": 2,
+            "y": 0,
+            "energy": 1,
+            "error": null
+          },
+          {
+            "step": 3,
+            "action": "E",
+            "x": 3,
+            "y": 0,
+            "energy": 0,
+            "error": null
+          },
+          {
+            "step": 4,
+            "action": "S",
+            "x": 3,
+            "y": 0,
+            "energy": 0,
+            "error": "insufficient_energy(have=0,need=1,at=(3,1))"
+          }
+        ],
+        "after_trace": [
+          {
+            "step": 0,
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "error": null
+          },
+          {
+            "step": 1,
+            "action": "E",
+            "x": 1,
+            "y": 0,
+            "energy": 5,
+            "error": null
+          },
+          {
+            "step": 2,
+            "action": "E",
+            "x": 2,
+            "y": 0,
+            "energy": 3,
+            "error": null
+          },
+          {
+            "step": 3,
+            "action": "E",
+            "x": 3,
+            "y": 0,
+            "energy": 2,
+            "error": null
+          },
+          {
+            "step": 4,
+            "action": "E",
+            "x": 4,
+            "y": 0,
+            "energy": 1,
+            "error": null
+          }
+        ],
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              1,
+              0
+            ],
+            "after": {
+              "id": "repair_supply",
+              "type": "energy_pack",
+              "x": 1,
+              "y": 0,
+              "amount": 2,
+              "key_id": null
+            }
+          }
+        ],
+        "report": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 5000,
+            "expanded_nodes": 55
+          },
+          "overall_passed": true,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=1。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "require_distinct_routes",
+                "paths": [],
+                "zone": null,
+                "zone_a": "bridge",
+                "zone_b": "lower_route",
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        },
+        "agent_success": true,
+        "rounds": [
+          {
+            "round_idx": 1,
+            "proposal": {
+              "rationale": "原关卡中桥路和下路均因能量不足无法通关。桥路需要至少5点起始能量，下路需要至少6点起始能量。但当前初始能量为4，且max_energy=12。通过在桥路和下路各自的关键位置放置能量包，确保两条路线都能独立通关。具体操作：在桥路的[1,0]和[2,0]放置能量包（覆盖桥路缺能），在下路的[0,1]和[1,1]放置能量包（覆盖下路缺能）。这样，桥路和下路各自有独立的补给路径，避免互相干扰。",
+              "operations": [
+                {
+                  "op": "set_tile_cost",
+                  "x": 1,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 2,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 0,
+                  "y": 1,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 1,
+                  "y": 1,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  1,
+                  0
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  2,
+                  0
+                ],
+                "before": 2,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  0,
+                  1
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  1,
+                  1
+                ],
+                "before": null,
+                "after": 1
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 32
+              },
+              "overall_passed": false,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "require_distinct_routes",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": "bridge",
+                    "zone_b": "lower_route",
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "bridge=SAT (找到合法通关轨迹，步数=4，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (3,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,0)))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "编辑代价 4 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          },
+          {
+            "round_idx": 2,
+            "proposal": {
+              "rationale": "原关卡中桥路和下路均因能量不足无法通关。桥路需要至少5点起始能量，下路需要至少6点起始能量。但当前初始能量为4，且max_energy=12。通过在桥路和下路各自的关键位置放置能量包，确保两条路线都能独立通关。具体操作：在桥路的[1,0]和[2,0]放置能量包（覆盖桥路缺能），在下路的[0,1]和[1,1]放置能量包（覆盖下路缺能）。这样，桥路和下路各自有独立的补给路径，避免互相干扰。",
+              "operations": [
+                {
+                  "op": "set_tile_cost",
+                  "x": 1,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 2,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 0,
+                  "y": 1,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 1,
+                  "y": 1,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  1,
+                  0
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  2,
+                  0
+                ],
+                "before": 2,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  0,
+                  1
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  1,
+                  1
+                ],
+                "before": null,
+                "after": 1
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 32
+              },
+              "overall_passed": false,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "require_distinct_routes",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": "bridge",
+                    "zone_b": "lower_route",
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "bridge=SAT (找到合法通关轨迹，步数=4，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (3,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,0)))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "编辑代价 4 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          },
+          {
+            "round_idx": 3,
+            "proposal": {
+              "rationale": "原关卡中桥路和下路均因能量不足无法通关。桥路需要至少5点起始能量，下路需要至少6点起始能量。但当前初始能量为4，且max_energy=12。通过在桥路和下路各自的关键位置放置能量包，确保两条路线都能独立通关。具体操作：在桥路的[1,0]和[2,0]放置能量包（覆盖桥路缺能），在下路的[0,1]和[1,1]放置能量包（覆盖下路缺能）。这样，桥路和下路各自有独立的补给路径，避免互相干扰。",
+              "operations": [
+                {
+                  "op": "set_tile_cost",
+                  "x": 1,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 2,
+                  "y": 0,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 0,
+                  "y": 1,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "set_tile_cost",
+                  "x": 1,
+                  "y": 1,
+                  "tile_type": null,
+                  "move_cost": 1,
+                  "allow_dir": null,
+                  "entity": null,
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  1,
+                  0
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  2,
+                  0
+                ],
+                "before": 2,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  0,
+                  1
+                ],
+                "before": null,
+                "after": 1
+              },
+              {
+                "op": "set_tile_cost",
+                "at": [
+                  1,
+                  1
+                ],
+                "before": null,
+                "after": 1
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 32
+              },
+              "overall_passed": false,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "require_distinct_routes",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": "bridge",
+                    "zone_b": "lower_route",
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "bridge=SAT (找到合法通关轨迹，步数=4，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (3,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,0)))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "编辑代价 4 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          },
+          {
+            "round_idx": 4,
+            "proposal": {
+              "rationale": "模型从通过验证的候选中选择",
+              "operations": [
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "repair_supply",
+                    "type": "energy_pack",
+                    "x": 1,
+                    "y": 0,
+                    "amount": 2,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "add_entity",
+                "at": [
+                  1,
+                  0
+                ],
+                "after": {
+                  "id": "repair_supply",
+                  "type": "energy_pack",
+                  "x": 1,
+                  "y": 0,
+                  "amount": 2,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 5000,
+                "expanded_nodes": 55
+              },
+              "overall_passed": true,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=1。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "require_distinct_routes",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": "bridge",
+                    "zone_b": "lower_route",
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 1 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_selected_verified_candidate"
+          }
+        ]
+      },
+      "expected_predicate": true
+    }
+  },
+  "benchmark": {
+    "lower_only": {
+      "solvability_only": {
+        "passed": false,
+        "checks": {
+          "solvable": true,
+          "locked_fields": false,
+          "max_edit_cost": true,
+          "only_pass_zone": false
+        },
+        "patch": {
+          "rationale": "First passing candidate in the enumerated pool",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 2,
+              "y": 0,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              2,
+              0
+            ],
+            "before": 2,
+            "after": 1
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 37
+          },
+          "overall_passed": false,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "only_pass_zone",
+                "paths": [],
+                "zone": "lower_route",
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (4,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(4,1))",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E",
+                "S"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "locked_without_intent": {
+        "passed": false,
+        "checks": {
+          "solvable": true,
+          "locked_fields": true,
+          "max_edit_cost": true,
+          "only_pass_zone": false
+        },
+        "patch": {
+          "rationale": "First passing candidate in the enumerated pool",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "supply",
+                "type": "energy_pack",
+                "x": 1,
+                "y": 0,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              1,
+              0
+            ],
+            "after": {
+              "id": "supply",
+              "type": "energy_pack",
+              "x": 1,
+              "y": 0,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 71
+          },
+          "overall_passed": false,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=2。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "only_pass_zone",
+                "paths": [],
+                "zone": "lower_route",
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "发现绕开 lower_route 的逃逸通关路径（步数=4），坐标序列=[(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)]，不满足唯一路线要求。",
+              "witness_actions": [
+                "E",
+                "S",
+                "E",
+                "N",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "escape_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "full_verifier_pool": {
+        "passed": true,
+        "checks": {
+          "solvable": true,
+          "locked_fields": true,
+          "max_edit_cost": true,
+          "only_pass_zone": true
+        },
+        "patch": {
+          "rationale": "First passing candidate in the enumerated pool",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "supply",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 1,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              1
+            ],
+            "after": {
+              "id": "supply",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 1,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 58
+          },
+          "overall_passed": true,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
+              "witness_actions": [
+                "S",
+                "E",
+                "E",
+                "N",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "only_pass_zone",
+                "paths": [],
+                "zone": "lower_route",
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "已证明 lower_route 存在通关解，且穷举排除所有不经过 lower_route 的逃逸路径。",
+              "witness_actions": [
+                "S",
+                "E",
+                "E",
+                "N",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "model_direct": {
+        "passed": false,
+        "checks": {
+          "solvable": false,
+          "locked_fields": true,
+          "max_edit_cost": true,
+          "only_pass_zone": false
+        },
+        "patch": {
+          "rationale": "当前关卡中，玩家只能通过下路（lower_route）通关，但原规则下无法满足能量需求。根据route_diagnostics，最远到达(3,0)时能量不足（需要1点，当前0点）。需在(3,1)处放置能量包以覆盖差额。由于下路是唯一可行路径，避免在其他路径放置补给。检查锁定字段tiles[2,0].move_cost=2，确保不修改。操作：在(3,1)添加能量包（amount=1）以满足路径需求。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "energy_pack_1",
+                "type": "energy_pack",
+                "x": 3,
+                "y": 1,
+                "amount": 1
+              }
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              3,
+              1
+            ],
+            "after": {
+              "id": "energy_pack_1",
+              "type": "energy_pack",
+              "x": 3,
+              "y": 1,
+              "amount": 1,
+              "key_id": null
+            }
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 49
+          },
+          "overall_passed": false,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "S"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "only_pass_zone",
+                "paths": [],
+                "zone": "lower_route",
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "S"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "full_verifier_model": {
+        "success": true,
+        "rounds": [
+          {
+            "round_idx": 1,
+            "proposal": {
+              "rationale": "当前关卡中，玩家只能通过下路（lower_route）通关，但原规则下无法满足能量需求。根据route_diagnostics，最远到达(3,0)时能量不足（需要1点，当前0点）。需在(3,1)处放置能量包以覆盖差额。由于下路是唯一可行路径，避免在其他路径放置补给。检查锁定字段tiles[2,0].move_cost=2，确保不修改。操作：在(3,1)添加能量包（amount=1）以满足路径需求。",
+              "operations": [
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "energy_pack_1",
+                    "type": "energy_pack",
+                    "x": 3,
+                    "y": 1,
+                    "amount": 1,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "add_entity",
+                "at": [
+                  3,
+                  1
+                ],
+                "after": {
+                  "id": "energy_pack_1",
+                  "type": "energy_pack",
+                  "x": 3,
+                  "y": 1,
+                  "amount": 1,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 49
+              },
+              "overall_passed": false,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "S"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 1 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "only_pass_zone",
+                    "paths": [],
+                    "zone": "lower_route",
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "S"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          },
+          {
+            "round_idx": 2,
+            "proposal": {
+              "rationale": "当前关卡中，玩家只能通过下路（lower_route）通关，但原规则下无法满足能量需求。根据route_diagnostics，最远到达(3,0)时能量不足（需要1点，当前0点）。需在(3,1)处放置能量包以覆盖差额。由于下路是唯一可行路径，避免在其他路径放置补给。检查锁定字段tiles[2,0].move_cost=2，确保不修改。操作：在(3,1)添加能量包（amount=1）以满足路径需求。",
+              "operations": [
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "energy_pack_1",
+                    "type": "energy_pack",
+                    "x": 3,
+                    "y": 1,
+                    "amount": 1,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "add_entity",
+                "at": [
+                  3,
+                  1
+                ],
+                "after": {
+                  "id": "energy_pack_1",
+                  "type": "energy_pack",
+                  "x": 3,
+                  "y": 1,
+                  "amount": 1,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 49
+              },
+              "overall_passed": false,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "S"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 1 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "only_pass_zone",
+                    "paths": [],
+                    "zone": "lower_route",
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "S"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          },
+          {
+            "round_idx": 3,
+            "proposal": {
+              "rationale": "当前关卡中，玩家只能通过下路（lower_route）通关，但原规则下无法满足能量需求。根据route_diagnostics，最远到达(3,0)时能量不足（需要1点，当前0点）。需在(3,1)处放置能量包以覆盖差额。由于下路是唯一可行路径，避免在其他路径放置补给。检查锁定字段tiles[2,0].move_cost=2，确保不修改。操作：在(3,1)添加能量包（amount=1）以满足路径需求。",
+              "operations": [
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "energy_pack_1",
+                    "type": "energy_pack",
+                    "x": 3,
+                    "y": 1,
+                    "amount": 1,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "add_entity",
+                "at": [
+                  3,
+                  1
+                ],
+                "after": {
+                  "id": "energy_pack_1",
+                  "type": "energy_pack",
+                  "x": 3,
+                  "y": 1,
+                  "amount": 1,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 49
+              },
+              "overall_passed": false,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "S"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 1 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "only_pass_zone",
+                    "paths": [],
+                    "zone": "lower_route",
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": false,
+                  "status": "UNSAT",
+                  "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (3,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,1))",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "S"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          },
+          {
+            "round_idx": 4,
+            "proposal": {
+              "rationale": "模型从通过验证的候选中选择",
+              "operations": [
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "repair_supply",
+                    "type": "energy_pack",
+                    "x": 0,
+                    "y": 1,
+                    "amount": 2,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "add_entity",
+                "at": [
+                  0,
+                  1
+                ],
+                "after": {
+                  "id": "repair_supply",
+                  "type": "energy_pack",
+                  "x": 0,
+                  "y": 1,
+                  "amount": 2,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 5000,
+                "expanded_nodes": 91
+              },
+              "overall_passed": true,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
+                  "witness_actions": [
+                    "S",
+                    "E",
+                    "E",
+                    "E",
+                    "N",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 1 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "only_pass_zone",
+                    "paths": [],
+                    "zone": "lower_route",
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "已证明 lower_route 存在通关解，且穷举排除所有不经过 lower_route 的逃逸路径。",
+                  "witness_actions": [
+                    "S",
+                    "E",
+                    "E",
+                    "E",
+                    "N",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_selected_verified_candidate"
+          }
+        ],
+        "rejected_outputs": []
+      }
+    },
+    "both": {
+      "solvability_only": {
+        "passed": false,
+        "checks": {
+          "solvable": true,
+          "locked_fields": false,
+          "max_edit_cost": true,
+          "require_distinct_routes": false
+        },
+        "patch": {
+          "rationale": "First passing candidate in the enumerated pool",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 2,
+              "y": 0,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              2,
+              0
+            ],
+            "before": 2,
+            "after": 1
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 32
+          },
+          "overall_passed": false,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "require_distinct_routes",
+                "paths": [],
+                "zone": null,
+                "zone_a": "bridge",
+                "zone_b": "lower_route",
+                "budget": null
+              },
+              "passed": false,
+              "status": "UNSAT",
+              "diagnostic": "bridge=SAT (找到合法通关轨迹，步数=4，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (3,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,0)))",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "locked_without_intent": {
+        "passed": true,
+        "checks": {
+          "solvable": true,
+          "locked_fields": true,
+          "max_edit_cost": true,
+          "require_distinct_routes": true
+        },
+        "patch": {
+          "rationale": "First passing candidate in the enumerated pool",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "supply",
+                "type": "energy_pack",
+                "x": 1,
+                "y": 0,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              1,
+              0
+            ],
+            "after": {
+              "id": "supply",
+              "type": "energy_pack",
+              "x": 1,
+              "y": 0,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 55
+          },
+          "overall_passed": true,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=2。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "require_distinct_routes",
+                "paths": [],
+                "zone": null,
+                "zone_a": "bridge",
+                "zone_b": "lower_route",
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "full_verifier_pool": {
+        "passed": true,
+        "checks": {
+          "solvable": true,
+          "locked_fields": true,
+          "max_edit_cost": true,
+          "require_distinct_routes": true
+        },
+        "patch": {
+          "rationale": "First passing candidate in the enumerated pool",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "supply",
+                "type": "energy_pack",
+                "x": 1,
+                "y": 0,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              1,
+              0
+            ],
+            "after": {
+              "id": "supply",
+              "type": "energy_pack",
+              "x": 1,
+              "y": 0,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 55
+          },
+          "overall_passed": true,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=2。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 1 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "require_distinct_routes",
+                "paths": [],
+                "zone": null,
+                "zone_a": "bridge",
+                "zone_b": "lower_route",
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "model_direct": {
+        "passed": true,
+        "checks": {
+          "solvable": true,
+          "locked_fields": true,
+          "max_edit_cost": true,
+          "require_distinct_routes": true
+        },
+        "patch": {
+          "rationale": "当前问题需要确保桥路和下路各自可独立通关。原问题中，桥路和下路都因能量不足而失败。桥路需要至少5点起始能量，下路需要至少6点起始能量。但初始能量为4，因此需要在关键位置添加能量包以覆盖能量缺口。根据route_diagnostics，桥路在(3,0)处需要1点能量，下路在(3,1)处需要1点能量。由于两条路线独立，不能共享能量包。因此，需在(3,0)和(3,1)分别放置能量包，每个能量包提供1点能量。这样，桥路和下路都能独立完成。注意：不能将能量包放在墙或不可通行的格子上。原地图中(3,0)和(3,1)都是可通行的，且移动成本为1，因此可以放置能量包。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "energy_1",
+                "type": "energy_pack",
+                "x": 3,
+                "y": 0,
+                "amount": 1
+              }
+            },
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "energy_2",
+                "type": "energy_pack",
+                "x": 3,
+                "y": 1,
+                "amount": 1
+              }
+            }
+          ]
+        },
+        "diff": [
+          {
+            "op": "add_entity",
+            "at": [
+              3,
+              0
+            ],
+            "after": {
+              "id": "energy_1",
+              "type": "energy_pack",
+              "x": 3,
+              "y": 0,
+              "amount": 1,
+              "key_id": null
+            }
+          },
+          {
+            "op": "add_entity",
+            "at": [
+              3,
+              1
+            ],
+            "after": {
+              "id": "energy_2",
+              "type": "energy_pack",
+              "x": 3,
+              "y": 1,
+              "amount": 1,
+              "key_id": null
+            }
+          }
+        ],
+        "evidence": {
+          "bundle_version": "1.0",
+          "level_id": "energy_bridge",
+          "random_seed": 42,
+          "initial_state": {
+            "x": 0,
+            "y": 0,
+            "energy": 4,
+            "pickup_mask": 0,
+            "key_mask": 0
+          },
+          "search_budget": {
+            "max_nodes": 150000,
+            "expanded_nodes": 35
+          },
+          "overall_passed": true,
+          "predicate_results": [
+            {
+              "predicate": {
+                "type": "solvable",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "locked_fields",
+                "paths": [
+                  "tiles[2,0].move_cost"
+                ],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "未触碰锁定字段。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "max_edit_cost",
+                "paths": [],
+                "zone": null,
+                "zone_a": null,
+                "zone_b": null,
+                "budget": 3
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "编辑代价 2 / 预算 3。",
+              "witness_actions": [],
+              "witness_coords": [],
+              "escape_actions": [],
+              "escape_coords": []
+            },
+            {
+              "predicate": {
+                "type": "require_distinct_routes",
+                "paths": [],
+                "zone": null,
+                "zone_a": "bridge",
+                "zone_b": "lower_route",
+                "budget": null
+              },
+              "passed": true,
+              "status": "SAT",
+              "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+              "witness_actions": [
+                "E",
+                "E",
+                "E",
+                "E"
+              ],
+              "witness_coords": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  4,
+                  0
+                ]
+              ],
+              "escape_actions": [],
+              "escape_coords": []
+            }
+          ]
+        }
+      },
+      "full_verifier_model": {
+        "success": true,
+        "rounds": [
+          {
+            "round_idx": 1,
+            "proposal": {
+              "rationale": "当前问题需要确保桥路和下路各自可独立通关。原问题中，桥路和下路都因能量不足而失败。桥路需要至少5点起始能量，下路需要至少6点起始能量。但初始能量为4，因此需要在关键位置添加能量包以覆盖能量缺口。根据route_diagnostics，桥路在(3,0)处需要1点能量，下路在(3,1)处需要1点能量。由于两条路线独立，不能共享能量包。因此，需在(3,0)和(3,1)分别放置能量包，每个能量包提供1点能量。这样，桥路和下路都能独立完成。注意：不能将能量包放在墙或不可通行的格子上。原地图中(3,0)和(3,1)都是可通行的，且移动成本为1，因此可以放置能量包。",
+              "operations": [
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "energy_1",
+                    "type": "energy_pack",
+                    "x": 3,
+                    "y": 0,
+                    "amount": 1,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                },
+                {
+                  "op": "add_entity",
+                  "x": null,
+                  "y": null,
+                  "tile_type": null,
+                  "move_cost": null,
+                  "allow_dir": null,
+                  "entity": {
+                    "id": "energy_2",
+                    "type": "energy_pack",
+                    "x": 3,
+                    "y": 1,
+                    "amount": 1,
+                    "key_id": null
+                  },
+                  "entity_id": null,
+                  "to_x": null,
+                  "to_y": null,
+                  "field": null,
+                  "value": null
+                }
+              ]
+            },
+            "diffs": [
+              {
+                "op": "add_entity",
+                "at": [
+                  3,
+                  0
+                ],
+                "after": {
+                  "id": "energy_1",
+                  "type": "energy_pack",
+                  "x": 3,
+                  "y": 0,
+                  "amount": 1,
+                  "key_id": null
+                }
+              },
+              {
+                "op": "add_entity",
+                "at": [
+                  3,
+                  1
+                ],
+                "after": {
+                  "id": "energy_2",
+                  "type": "energy_pack",
+                  "x": 3,
+                  "y": 1,
+                  "amount": 1,
+                  "key_id": null
+                }
+              }
+            ],
+            "report": {
+              "bundle_version": "1.0",
+              "level_id": "energy_bridge",
+              "random_seed": 42,
+              "initial_state": {
+                "x": 0,
+                "y": 0,
+                "energy": 4,
+                "pickup_mask": 0,
+                "key_mask": 0
+              },
+              "search_budget": {
+                "max_nodes": 150000,
+                "expanded_nodes": 35
+              },
+              "overall_passed": true,
+              "predicate_results": [
+                {
+                  "predicate": {
+                    "type": "solvable",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "locked_fields",
+                    "paths": [
+                      "tiles[2,0].move_cost"
+                    ],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "未触碰锁定字段。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "max_edit_cost",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": null,
+                    "zone_b": null,
+                    "budget": 3
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "编辑代价 2 / 预算 3。",
+                  "witness_actions": [],
+                  "witness_coords": [],
+                  "escape_actions": [],
+                  "escape_coords": []
+                },
+                {
+                  "predicate": {
+                    "type": "require_distinct_routes",
+                    "paths": [],
+                    "zone": null,
+                    "zone_a": "bridge",
+                    "zone_b": "lower_route",
+                    "budget": null
+                  },
+                  "passed": true,
+                  "status": "SAT",
+                  "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+                  "witness_actions": [
+                    "E",
+                    "E",
+                    "E",
+                    "E"
+                  ],
+                  "witness_coords": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      4,
+                      0
+                    ]
+                  ],
+                  "escape_actions": [],
+                  "escape_coords": []
+                }
+              ]
+            },
+            "source": "model_proposal"
+          }
+        ],
+        "rejected_outputs": []
+      }
+    }
+  }
+}
