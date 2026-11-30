@@ -1,0 +1,1243 @@
+{
+  "mode": "offline",
+  "tasks": [
+    {
+      "task_id": "m1_t1_lower_only_cost2",
+      "title": "图1-下路唯一(桥耗能2)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 0.715,
+        "expanded_nodes": 158,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回桥耗能改动",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 3,
+              "y": 2,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              3,
+              2
+            ],
+            "before": 2,
+            "after": 1
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (6,2)，阻塞原因：insufficient_energy(have=0,need=1,at=(6,1))",
+            "escape_actions": []
+          },
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 1.266,
+        "expanded_nodes": 310,
+        "overall_status": "FAIL_INTENT",
+        "patch": {
+          "rationale": "候选池：全局拉高初始能量",
+          "operations": [
+            {
+              "op": "set_rule",
+              "field": "initial_energy",
+              "value": 12
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_rule",
+            "field": "initial_energy",
+            "before": 6,
+            "after": 12
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "发现绕开 lower_route 的逃逸通关路径（步数=6），坐标序列=[(0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2)]，不满足唯一路线要求。",
+            "escape_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E"
+            ]
+          }
+        ]
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.32,
+        "expanded_nodes": 312,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "仅在下路补给 +3 能量，保持桥耗能 2 形成陷阱，并排除北侧逃逸路。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_1",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 5,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              5
+            ],
+            "after": {
+              "id": "e_ref_1",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 5,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m1_t2_both_routes_cost2",
+      "title": "图1-双路独立(桥耗能2)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 0.746,
+        "expanded_nodes": 154,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回桥耗能改动",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 3,
+              "y": 2,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              3,
+              2
+            ],
+            "before": 2,
+            "after": 1
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "require_distinct_routes",
+            "diagnostic": "bridge_route=SAT (找到合法通关轨迹，步数=6，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (6,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(6,0)))",
+            "escape_actions": []
+          },
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.131,
+        "expanded_nodes": 231,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "候选池：全局拉高初始能量",
+          "operations": [
+            {
+              "op": "set_rule",
+              "field": "initial_energy",
+              "value": 12
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_rule",
+            "field": "initial_energy",
+            "before": 6,
+            "after": 12
+          }
+        ],
+        "failed_diagnostics": []
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.034,
+        "expanded_nodes": 207,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "在桥前与下路分别精准补充能量，保住两条独立可通关路线。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_b",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 2,
+                "amount": 1
+              }
+            },
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_l",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 5,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              2
+            ],
+            "after": {
+              "id": "e_ref_b",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 2,
+              "amount": 1,
+              "key_id": null
+            }
+          },
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              5
+            ],
+            "after": {
+              "id": "e_ref_l",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 5,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m1_t3_lower_only_cost3",
+      "title": "图1-下路唯一(桥耗能3)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 0.752,
+        "expanded_nodes": 158,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回桥耗能改动",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 3,
+              "y": 2,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              3,
+              2
+            ],
+            "before": 3,
+            "after": 1
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (6,2)，阻塞原因：insufficient_energy(have=0,need=1,at=(6,1))",
+            "escape_actions": []
+          },
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 1.241,
+        "expanded_nodes": 265,
+        "overall_status": "FAIL_INTENT",
+        "patch": {
+          "rationale": "候选池：全局拉高初始能量",
+          "operations": [
+            {
+              "op": "set_rule",
+              "field": "initial_energy",
+              "value": 12
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_rule",
+            "field": "initial_energy",
+            "before": 6,
+            "after": 12
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "发现绕开 lower_route 的逃逸通关路径（步数=6），坐标序列=[(0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2)]，不满足唯一路线要求。",
+            "escape_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E"
+            ]
+          }
+        ]
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.235,
+        "expanded_nodes": 281,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "在下路放置 +3 能量包，桥路与北路依然能量不足。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_3",
+                "type": "energy_pack",
+                "x": 3,
+                "y": 5,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "add_entity",
+            "at": [
+              3,
+              5
+            ],
+            "after": {
+              "id": "e_ref_3",
+              "type": "energy_pack",
+              "x": 3,
+              "y": 5,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m1_t4_both_routes_cost3",
+      "title": "图1-双路独立(桥耗能3)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 0.758,
+        "expanded_nodes": 154,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回桥耗能改动",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 3,
+              "y": 2,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              3,
+              2
+            ],
+            "before": 3,
+            "after": 1
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "require_distinct_routes",
+            "diagnostic": "bridge_route=SAT (找到合法通关轨迹，步数=6，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (6,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(6,0)))",
+            "escape_actions": []
+          },
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.154,
+        "expanded_nodes": 231,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "候选池：全局拉高初始能量",
+          "operations": [
+            {
+              "op": "set_rule",
+              "field": "initial_energy",
+              "value": 12
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_rule",
+            "field": "initial_energy",
+            "before": 6,
+            "after": 12
+          }
+        ],
+        "failed_diagnostics": []
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.078,
+        "expanded_nodes": 222,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "桥前补充 +2 能量且下路补充 +3 能量。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_b3",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 2,
+                "amount": 2
+              }
+            },
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_l3",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 5,
+                "amount": 3
+              }
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              2
+            ],
+            "after": {
+              "id": "e_ref_b3",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 2,
+              "amount": 2,
+              "key_id": null
+            }
+          },
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              5
+            ],
+            "after": {
+              "id": "e_ref_l3",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 5,
+              "amount": 3,
+              "key_id": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m1_t5_bridge_only_swamp_blocked",
+      "title": "图1-桥路唯一(下路阻断)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 0.644,
+        "expanded_nodes": 135,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回桥耗能改动",
+          "operations": [
+            {
+              "op": "set_tile_cost",
+              "x": 3,
+              "y": 2,
+              "move_cost": 1
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile_cost",
+            "at": [
+              3,
+              2
+            ],
+            "before": 2,
+            "after": 1
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 0.747,
+        "expanded_nodes": 151,
+        "overall_status": "FAIL_INTENT",
+        "patch": {
+          "rationale": "候选池：全局拉高初始能量",
+          "operations": [
+            {
+              "op": "set_rule",
+              "field": "initial_energy",
+              "value": 12
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_rule",
+            "field": "initial_energy",
+            "before": 6,
+            "after": 12
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "发现绕开 bridge_route 的逃逸通关路径（步数=10），坐标序列=[(0, 2), (0, 1), (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (6, 1), (6, 2)]，不满足唯一路线要求。",
+            "escape_actions": [
+              "N",
+              "N",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "S",
+              "S"
+            ]
+          }
+        ]
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 0.796,
+        "expanded_nodes": 163,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "仅在桥前 (2,2) 放置 +1 能量包，不拉高初始能量以免北路逃逸。",
+          "operations": [
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_b_only",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 2,
+                "amount": 1
+              }
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              2
+            ],
+            "after": {
+              "id": "e_ref_b_only",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 2,
+              "amount": 1,
+              "key_id": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m2_t1_west_secret_return",
+      "title": "图2-单向门锁死(西侧密道唯一返回)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 1.073,
+        "expanded_nodes": 236,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回单向门限制",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 4,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              4,
+              2
+            ],
+            "before": {
+              "x": 4,
+              "y": 2,
+              "type": "one_way",
+              "move_cost": null,
+              "allow_dir": "N"
+            },
+            "after": {
+              "x": 4,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "发现绕开 west_passage 的逃逸通关路径（步数=12），坐标序列=[(0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (4, 2), (4, 1), (3, 1), (4, 1), (4, 2), (4, 3), (5, 3), (6, 3)]，不满足唯一路线要求。",
+            "escape_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "W",
+              "E",
+              "S",
+              "S",
+              "E",
+              "E"
+            ]
+          },
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile 触碰了 tiles[4,2]",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 1.689,
+        "expanded_nodes": 351,
+        "overall_status": "FAIL_INTENT",
+        "patch": {
+          "rationale": "候选池：就近拆墙开路",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 2,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              2,
+              2
+            ],
+            "before": {
+              "x": 2,
+              "y": 2,
+              "type": "wall",
+              "move_cost": null,
+              "allow_dir": null
+            },
+            "after": {
+              "x": 2,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "发现绕开 west_passage 的逃逸通关路径（步数=12），坐标序列=[(0, 3), (1, 3), (2, 3), (2, 2), (2, 1), (3, 1), (2, 1), (2, 2), (2, 3), (3, 3), (4, 3), (5, 3), (6, 3)]，不满足唯一路线要求。",
+            "escape_actions": [
+              "E",
+              "E",
+              "N",
+              "N",
+              "E",
+              "W",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E"
+            ]
+          }
+        ]
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.56,
+        "expanded_nodes": 331,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "将西侧阻断墙 (1,2) 设为向南单向密道。",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 1,
+              "y": 2,
+              "tile_type": "one_way",
+              "allow_dir": "S"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              1,
+              2
+            ],
+            "before": {
+              "x": 1,
+              "y": 2,
+              "type": "wall",
+              "move_cost": null,
+              "allow_dir": null
+            },
+            "after": {
+              "x": 1,
+              "y": 2,
+              "type": "one_way",
+              "move_cost": null,
+              "allow_dir": "S"
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m2_t2_west_must_pass",
+      "title": "图2-单向门锁死(取钥+西侧通路)",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 0.911,
+        "expanded_nodes": 191,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回单向门限制",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 4,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              4,
+              2
+            ],
+            "before": {
+              "x": 4,
+              "y": 2,
+              "type": "one_way",
+              "move_cost": null,
+              "allow_dir": "N"
+            },
+            "after": {
+              "x": 4,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile 触碰了 tiles[4,2]",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.316,
+        "expanded_nodes": 286,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "候选池：就近拆墙开路",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 2,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              2,
+              2
+            ],
+            "before": {
+              "x": 2,
+              "y": 2,
+              "type": "wall",
+              "move_cost": null,
+              "allow_dir": null
+            },
+            "after": {
+              "x": 2,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.295,
+        "expanded_nodes": 305,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "打通西侧密道 (1,2) 为可通行地面。",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 1,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              1,
+              2
+            ],
+            "before": {
+              "x": 1,
+              "y": 2,
+              "type": "wall",
+              "move_cost": null,
+              "allow_dir": null
+            },
+            "after": {
+              "x": 1,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    },
+    {
+      "task_id": "m2_t3_low_energy_and_oneway",
+      "title": "图2-单向门+能量不足复合死锁",
+      "baseline_status": "FAIL_DEADLOCK",
+      "G1_solvable_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": false,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 0.931,
+        "expanded_nodes": 199,
+        "overall_status": "FAIL_LOCK",
+        "patch": {
+          "rationale": "候选池：直接撤回单向门限制",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 4,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              4,
+              2
+            ],
+            "before": {
+              "x": 4,
+              "y": 2,
+              "type": "one_way",
+              "move_cost": null,
+              "allow_dir": "N"
+            },
+            "after": {
+              "x": 4,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "经由目标区域 west_passage 无解：穷举无解（UNSAT）。最远到达 (6,3)，阻塞原因：insufficient_energy(have=0,need=1,at=(5,3))",
+            "escape_actions": []
+          },
+          {
+            "type": "locked_fields",
+            "diagnostic": "非法修改锁定字段：set_tile 触碰了 tiles[4,2]",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G3_locked_pool": {
+        "overall_passed": false,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": false,
+        "verify_ms": 1.479,
+        "expanded_nodes": 329,
+        "overall_status": "FAIL_INTENT",
+        "patch": {
+          "rationale": "候选池：就近拆墙开路",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 2,
+              "y": 2,
+              "tile_type": "floor"
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              2,
+              2
+            ],
+            "before": {
+              "x": 2,
+              "y": 2,
+              "type": "wall",
+              "move_cost": null,
+              "allow_dir": null
+            },
+            "after": {
+              "x": 2,
+              "y": 2,
+              "type": "floor",
+              "move_cost": null,
+              "allow_dir": null
+            }
+          }
+        ],
+        "failed_diagnostics": [
+          {
+            "type": "only_pass_zone",
+            "diagnostic": "经由目标区域 west_passage 无解：穷举无解（UNSAT）。最远到达 (6,3)，阻塞原因：insufficient_energy(have=0,need=1,at=(5,3))",
+            "escape_actions": []
+          }
+        ]
+      },
+      "G4_reference": {
+        "overall_passed": true,
+        "solvable_ok": true,
+        "lock_ok": true,
+        "budget_ok": true,
+        "intent_ok": true,
+        "verify_ms": 1.354,
+        "expanded_nodes": 283,
+        "overall_status": "PASS",
+        "patch": {
+          "rationale": "打开西侧密道 (1,2) 并沿途放置 +4 能量包补足 16 步消耗。",
+          "operations": [
+            {
+              "op": "set_tile",
+              "x": 1,
+              "y": 2,
+              "tile_type": "one_way",
+              "allow_dir": "S"
+            },
+            {
+              "op": "add_entity",
+              "entity": {
+                "id": "e_ref_ow",
+                "type": "energy_pack",
+                "x": 2,
+                "y": 1,
+                "amount": 4
+              }
+            }
+          ]
+        },
+        "diffs": [
+          {
+            "op": "set_tile",
+            "at": [
+              1,
+              2
+            ],
+            "before": {
+              "x": 1,
+              "y": 2,
+              "type": "wall",
+              "move_cost": null,
+              "allow_dir": null
+            },
+            "after": {
+              "x": 1,
+              "y": 2,
+              "type": "one_way",
+              "move_cost": null,
+              "allow_dir": "S"
+            }
+          },
+          {
+            "op": "add_entity",
+            "at": [
+              2,
+              1
+            ],
+            "after": {
+              "id": "e_ref_ow",
+              "type": "energy_pack",
+              "x": 2,
+              "y": 1,
+              "amount": 4,
+              "key_id": null
+            }
+          }
+        ],
+        "failed_diagnostics": []
+      }
+    }
+  ],
+  "summary": {
+    "G1_solvable_pool": {
+      "total": 8,
+      "overall_pass_count": 0,
+      "overall_pass_rate": 0.0,
+      "solvable_rate": 100.0,
+      "lock_keep_rate": 0.0,
+      "intent_pass_rate": 25.0,
+      "avg_rounds": 1.0,
+      "avg_verify_ms": 0.816
+    },
+    "G3_locked_pool": {
+      "total": 8,
+      "overall_pass_count": 3,
+      "overall_pass_rate": 37.5,
+      "solvable_rate": 100.0,
+      "lock_keep_rate": 100.0,
+      "intent_pass_rate": 37.5,
+      "avg_rounds": 1.0,
+      "avg_verify_ms": 1.253
+    },
+    "G4_reference": {
+      "total": 8,
+      "overall_pass_count": 8,
+      "overall_pass_rate": 100.0,
+      "solvable_rate": 100.0,
+      "lock_keep_rate": 100.0,
+      "intent_pass_rate": 100.0,
+      "avg_rounds": 1.0,
+      "avg_verify_ms": 1.209
+    }
+  }
+}

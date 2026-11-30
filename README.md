@@ -2,33 +2,78 @@
 license: mit
 ---
 
-# LevelProof
+# LevelProof (IntentPatch)
 
-关卡回归测试与修复的最小 Python 框架。
+面向关卡策划调参引发隐性死锁的**意图保真回归测试与自动修复工具**：在不撤销策划原改动、不违背设计意图的前提下，通过「确定性有界状态搜索 + 结构化反例引导（CEGIS）」生成经严格校验的最小补丁与 Track C 可复现报告包。
 
-    python -m pip install -r requirements.txt
-    python demo.py
+## 核心工作流
 
-离线示例验证原图卡关、搜索超限、锁字段，以及下路修复和桥路逃逸反例。
-接真实模型时，设置 LLM_API_KEY，按需配置 LLM_BASE_URL 和 LLM_MODEL。
-先调用 agent.repair_loop.compile_intent_to_predicates 并确认生成的谓词，再调用 run_cegis_repair。
+```text
+[加载 7×7 关卡 JSON] ─▶ [修改参数/地形并锁定] ─▶ [输入自然语言意图]
+        │                                               │
+        ▼                                               ▼
+[Track C 基线回归]                             [意图编译器 -> 谓词卡片]
+  输出 SAT/UNSAT/UNKNOWN + 最远轨迹               创作者勾选确认验收条件
+        │                                               │
+        └───────────────────────┬───────────────────────┘
+                                ▼
+                  [CEGIS Agent 补丁提案 (LLM)]
+                                │
+                                ▼
+                  [确定性联合校验器 (BFS + 锁审计)]
+                    ├─ 全部 PASS ─▶ 输出 Diff + 独立双轨迹回放 + 复现包
+                    └─ 失败/UNKNOWN ─▶ 提取逃逸轨迹/阻塞点注入下一轮 (最多 3 轮)
+```
 
-## 本地试玩与验证
+## 快速启动与本地试玩
 
-运行 `python app.py`，打开 http://127.0.0.1:7860。
-`python scenarios.py` 验证两张地图，`python benchmark.py` 运行离线对照。
-配置模型后可运行 `python benchmark.py --live --out benchmark_live.json`。
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
 
-## 单台 DGX Spark 部署方案
+打开 `http://127.0.0.1:7860`：
+* **无模型密钥**：页面默认处于离线模式，可直接使用「运行基线回归 (Track C)」、「画布改坏」与「离线预设演示」。
+* **接入真实模型**：配置 OpenAI 兼容环境变量后重启，即可使用「编译意图」与「CEGIS Agent 修复」：
+  * `LLM_API_KEY`：API 密钥（本地推理可设为 `local`）
+  * `LLM_BASE_URL`：默认 `https://api-inference.modelscope.cn/v1`（Ollama 可设为 `http://127.0.0.1:11434/v1`）
+  * `LLM_MODEL`：默认 `Qwen/Qwen3-8B`
 
-当前已验证 Compose 配置可解析，未在 DGX Spark 真机运行。
-在装有 Docker Compose 和 NVIDIA Container Toolkit 的 DGX Spark 上运行
-`bash start-spark.sh -d`。首次启动需要下载模型，使用
-`docker compose -f compose.spark.yaml logs -f model` 跟踪加载。
-服务就绪后在设备浏览器打开 http://127.0.0.1:7860，生成并确认验收条件，再运行 Agent。
-也可用 `docker compose -f compose.spark.yaml exec app python benchmark.py --live` 验证模型闭环。
-SGLang 仅在容器网络提供 OpenAI 兼容接口，浏览器入口默认限本机。
-模型和镜像可由 `SPARK_MODEL`、`SGLANG_IMAGE` 覆盖。
-停止服务使用 `docker compose -f compose.spark.yaml down`，保留下载缓存卷。
+## 验证、CLI 与 8 任务消融实验
 
-参考 [NVIDIA DGX Spark SGLang 操作指南](https://build.nvidia.com/spark/sglang/instructions)。
+```bash
+# 单元测试
+pytest -v
+
+# 7×7 双基准场景与反例验证
+python demo.py
+python scenarios.py
+
+# 8 任务离线对照与四组消融实验
+python eval/run_ablation.py
+# 接真实模型跑 G1-G4 消融（需先配置 LLM_API_KEY / LLM_MODEL）
+python eval/run_ablation.py --live
+
+# 极简 CLI
+python cli.py baseline --level bridge
+```
+
+## 单台 NVIDIA DGX Spark 部署方案
+
+> 声明：已完成 Compose 配置校验，**尚未在 DGX Spark 实体真机实测**，不提供实机吞吐或延迟承诺。
+
+在装有 Docker Compose 与 NVIDIA Container Toolkit 的 DGX Spark 主机执行：
+
+```bash
+bash start-spark.sh -d
+# 或使用 deploy/dgx-spark/ 目录配置
+cd deploy/dgx-spark && cp .env.example .env && docker compose up --build -d
+```
+
+服务就绪后访问 `http://127.0.0.1:7860`，或在容器内执行真实模型消融实验：
+
+```bash
+docker compose -f compose.spark.yaml exec app python eval/run_ablation.py --live
+```
+
+参考：[NVIDIA DGX Spark SGLang 操作指南](https://build.nvidia.com/spark/sglang/instructions)。

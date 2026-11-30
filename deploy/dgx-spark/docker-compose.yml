@@ -1,0 +1,47 @@
+services:
+  model:
+    image: ${SGLANG_IMAGE:-lmsysorg/sglang:latest-cu130}
+    gpus: all
+    ipc: host
+    shm_size: 16gb
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - model-cache:/root/.cache/huggingface
+    entrypoint: ["sglang", "serve"]
+    command:
+      - --model-path
+      - ${SPARK_MODEL:-Qwen/Qwen3-8B}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "30000"
+      - --context-length
+      - "8192"
+      - --mem-fraction-static
+      - "0.75"
+      - --attention-backend
+      - flashinfer
+      - --reasoning-parser
+      - qwen3
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:30000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30m
+  app:
+    build: ../..
+    depends_on:
+      model:
+        condition: service_healthy
+    environment:
+      LLM_BASE_URL: http://model:30000/v1
+      LLM_MODEL: ${SPARK_MODEL:-Qwen/Qwen3-8B}
+      LLM_API_KEY: local-sglang
+      LLM_JSON_SCHEMA: ${LLM_JSON_SCHEMA:-1}
+      VERIFIER_MAX_NODES: ${VERIFIER_MAX_NODES:-150000}
+    ports:
+      - "127.0.0.1:7860:7860"
+volumes:
+  model-cache:

@@ -13,8 +13,8 @@
         "operations": [
           {
             "op": "set_tile_cost",
-            "x": 2,
-            "y": 0,
+            "x": 3,
+            "y": 2,
             "move_cost": 1
           }
         ]
@@ -23,8 +23,8 @@
         {
           "op": "set_tile_cost",
           "at": [
-            2,
-            0
+            3,
+            2
           ],
           "before": 2,
           "after": 1
@@ -32,20 +32,23 @@
       ],
       "evidence": {
         "bundle_version": "1.0",
-        "level_id": "energy_bridge",
+        "level_id": "map01_energy_bridge",
         "random_seed": 42,
         "initial_state": {
           "x": 0,
-          "y": 0,
-          "energy": 4,
+          "y": 2,
+          "energy": 6,
+          "keys": [],
+          "pickups": [],
           "pickup_mask": 0,
           "key_mask": 0
         },
         "search_budget": {
           "max_nodes": 150000,
-          "expanded_nodes": 37
+          "expanded_nodes": 158
         },
         "overall_passed": false,
+        "overall_status": "FAIL_LOCK",
         "predicate_results": [
           {
             "predicate": {
@@ -58,8 +61,10 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+            "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -68,25 +73,35 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -94,7 +109,7 @@
             "predicate": {
               "type": "locked_fields",
               "paths": [
-                "tiles[2,0].move_cost"
+                "tiles[3,2].move_cost"
               ],
               "zone": null,
               "zone_a": null,
@@ -103,9 +118,11 @@
             },
             "passed": false,
             "status": "UNSAT",
-            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -123,6 +140,8 @@
             "diagnostic": "编辑代价 1 / 预算 3。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -137,36 +156,48 @@
             },
             "passed": false,
             "status": "UNSAT",
-            "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (4,0)，阻塞原因：insufficient_energy(have=0,need=1,at=(4,1))",
+            "diagnostic": "经由目标区域 lower_route 无解：穷举无解（UNSAT）。最远到达 (6,2)，阻塞原因：insufficient_energy(have=0,need=1,at=(6,1))",
             "witness_actions": [
               "E",
               "E",
               "E",
               "E",
-              "S"
+              "E",
+              "E",
+              "N"
             ],
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           }
@@ -185,50 +216,39 @@
         "rationale": "First passing candidate in the enumerated pool",
         "operations": [
           {
-            "op": "add_entity",
-            "entity": {
-              "id": "supply",
-              "type": "energy_pack",
-              "x": 1,
-              "y": 0,
-              "amount": 3
-            }
+            "op": "set_rule",
+            "field": "initial_energy",
+            "value": 12
           }
         ]
       },
       "diff": [
         {
-          "op": "add_entity",
-          "at": [
-            1,
-            0
-          ],
-          "after": {
-            "id": "supply",
-            "type": "energy_pack",
-            "x": 1,
-            "y": 0,
-            "amount": 3,
-            "key_id": null
-          }
+          "op": "set_rule",
+          "field": "initial_energy",
+          "before": 6,
+          "after": 12
         }
       ],
       "evidence": {
         "bundle_version": "1.0",
-        "level_id": "energy_bridge",
+        "level_id": "map01_energy_bridge",
         "random_seed": 42,
         "initial_state": {
           "x": 0,
-          "y": 0,
-          "energy": 4,
+          "y": 2,
+          "energy": 12,
+          "keys": [],
+          "pickups": [],
           "pickup_mask": 0,
           "key_mask": 0
         },
         "search_budget": {
           "max_nodes": 150000,
-          "expanded_nodes": 71
+          "expanded_nodes": 310
         },
         "overall_passed": false,
+        "overall_status": "FAIL_INTENT",
         "predicate_results": [
           {
             "predicate": {
@@ -241,8 +261,10 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=2。",
+            "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=5。",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -251,25 +273,35 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -277,7 +309,7 @@
             "predicate": {
               "type": "locked_fields",
               "paths": [
-                "tiles[2,0].move_cost"
+                "tiles[3,2].move_cost"
               ],
               "zone": null,
               "zone_a": null,
@@ -289,6 +321,8 @@
             "diagnostic": "未触碰锁定字段。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -303,9 +337,11 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "编辑代价 1 / 预算 3。",
+            "diagnostic": "编辑代价 2 / 预算 3。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -320,46 +356,80 @@
             },
             "passed": false,
             "status": "UNSAT",
-            "diagnostic": "发现绕开 lower_route 的逃逸通关路径（步数=4），坐标序列=[(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)]，不满足唯一路线要求。",
+            "diagnostic": "发现绕开 lower_route 的逃逸通关路径（步数=6），坐标序列=[(0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2)]，不满足唯一路线要求。",
             "witness_actions": [
-              "E",
+              "S",
+              "S",
               "S",
               "E",
-              "N",
               "E",
-              "E"
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "N"
             ],
             "witness_coords": [
               [
                 0,
-                0
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                5
               ],
               [
                 1,
-                0
-              ],
-              [
-                1,
-                1
+                5
               ],
               [
                 2,
-                1
-              ],
-              [
-                2,
-                0
+                5
               ],
               [
                 3,
-                0
+                5
               ],
               [
                 4,
-                0
+                5
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -368,23 +438,31 @@
             "escape_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ]
           }
@@ -407,8 +485,8 @@
             "entity": {
               "id": "supply",
               "type": "energy_pack",
-              "x": 2,
-              "y": 1,
+              "x": 0,
+              "y": 4,
               "amount": 3
             }
           }
@@ -418,14 +496,14 @@
         {
           "op": "add_entity",
           "at": [
-            2,
-            1
+            0,
+            4
           ],
           "after": {
             "id": "supply",
             "type": "energy_pack",
-            "x": 2,
-            "y": 1,
+            "x": 0,
+            "y": 4,
             "amount": 3,
             "key_id": null
           }
@@ -433,20 +511,23 @@
       ],
       "evidence": {
         "bundle_version": "1.0",
-        "level_id": "energy_bridge",
+        "level_id": "map01_energy_bridge",
         "random_seed": 42,
         "initial_state": {
           "x": 0,
-          "y": 0,
-          "energy": 4,
+          "y": 2,
+          "energy": 6,
+          "keys": [],
+          "pickups": [],
           "pickup_mask": 0,
           "key_mask": 0
         },
         "search_budget": {
           "max_nodes": 150000,
-          "expanded_nodes": 58
+          "expanded_nodes": 454
         },
         "overall_passed": true,
+        "overall_status": "PASS",
         "predicate_results": [
           {
             "predicate": {
@@ -459,45 +540,77 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
+            "diagnostic": "找到合法通关轨迹，步数=12，剩余能量=0。",
             "witness_actions": [
+              "S",
+              "S",
               "S",
               "E",
               "E",
-              "N",
               "E",
-              "E"
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "N"
             ],
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 0,
-                1
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                5
               ],
               [
                 1,
-                1
+                5
               ],
               [
                 2,
-                1
-              ],
-              [
-                2,
-                0
+                5
               ],
               [
                 3,
-                0
+                5
               ],
               [
                 4,
-                0
+                5
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -505,7 +618,7 @@
             "predicate": {
               "type": "locked_fields",
               "paths": [
-                "tiles[2,0].move_cost"
+                "tiles[3,2].move_cost"
               ],
               "zone": null,
               "zone_a": null,
@@ -517,6 +630,8 @@
             "diagnostic": "未触碰锁定字段。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -534,6 +649,8 @@
             "diagnostic": "编辑代价 1 / 预算 3。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -551,42 +668,74 @@
             "diagnostic": "已证明 lower_route 存在通关解，且穷举排除所有不经过 lower_route 的逃逸路径。",
             "witness_actions": [
               "S",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E",
               "E",
               "E",
               "N",
-              "E",
-              "E"
+              "N",
+              "N"
             ],
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 0,
-                1
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                5
               ],
               [
                 1,
-                1
+                5
               ],
               [
                 2,
-                1
-              ],
-              [
-                2,
-                0
+                5
               ],
               [
                 3,
-                0
+                5
               ],
               [
                 4,
-                0
+                5
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           }
@@ -612,8 +761,8 @@
         "operations": [
           {
             "op": "set_tile_cost",
-            "x": 2,
-            "y": 0,
+            "x": 3,
+            "y": 2,
             "move_cost": 1
           }
         ]
@@ -622,8 +771,8 @@
         {
           "op": "set_tile_cost",
           "at": [
-            2,
-            0
+            3,
+            2
           ],
           "before": 2,
           "after": 1
@@ -631,20 +780,23 @@
       ],
       "evidence": {
         "bundle_version": "1.0",
-        "level_id": "energy_bridge",
+        "level_id": "map01_energy_bridge",
         "random_seed": 42,
         "initial_state": {
           "x": 0,
-          "y": 0,
-          "energy": 4,
+          "y": 2,
+          "energy": 6,
+          "keys": [],
+          "pickups": [],
           "pickup_mask": 0,
           "key_mask": 0
         },
         "search_budget": {
           "max_nodes": 150000,
-          "expanded_nodes": 32
+          "expanded_nodes": 154
         },
         "overall_passed": false,
+        "overall_status": "FAIL_LOCK",
         "predicate_results": [
           {
             "predicate": {
@@ -657,8 +809,10 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=0。",
+            "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=0。",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -667,25 +821,35 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -693,7 +857,7 @@
             "predicate": {
               "type": "locked_fields",
               "paths": [
-                "tiles[2,0].move_cost"
+                "tiles[3,2].move_cost"
               ],
               "zone": null,
               "zone_a": null,
@@ -702,9 +866,11 @@
             },
             "passed": false,
             "status": "UNSAT",
-            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[2,0].move_cost",
+            "diagnostic": "非法修改锁定字段：set_tile_cost 触碰了 tiles[3,2].move_cost",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -722,6 +888,8 @@
             "diagnostic": "编辑代价 1 / 预算 3。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -730,14 +898,16 @@
               "type": "require_distinct_routes",
               "paths": [],
               "zone": null,
-              "zone_a": "bridge",
+              "zone_a": "bridge_route",
               "zone_b": "lower_route",
               "budget": null
             },
             "passed": false,
             "status": "UNSAT",
-            "diagnostic": "bridge=SAT (找到合法通关轨迹，步数=4，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (3,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(3,0)))",
+            "diagnostic": "bridge_route=SAT (找到合法通关轨迹，步数=6，剩余能量=0。) | lower_route=UNSAT (穷举无解（UNSAT）。最远到达 (6,1)，阻塞原因：insufficient_energy(have=0,need=1,at=(6,0)))",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -746,25 +916,35 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           }
@@ -783,50 +963,39 @@
         "rationale": "First passing candidate in the enumerated pool",
         "operations": [
           {
-            "op": "add_entity",
-            "entity": {
-              "id": "supply",
-              "type": "energy_pack",
-              "x": 1,
-              "y": 0,
-              "amount": 3
-            }
+            "op": "set_rule",
+            "field": "initial_energy",
+            "value": 12
           }
         ]
       },
       "diff": [
         {
-          "op": "add_entity",
-          "at": [
-            1,
-            0
-          ],
-          "after": {
-            "id": "supply",
-            "type": "energy_pack",
-            "x": 1,
-            "y": 0,
-            "amount": 3,
-            "key_id": null
-          }
+          "op": "set_rule",
+          "field": "initial_energy",
+          "before": 6,
+          "after": 12
         }
       ],
       "evidence": {
         "bundle_version": "1.0",
-        "level_id": "energy_bridge",
+        "level_id": "map01_energy_bridge",
         "random_seed": 42,
         "initial_state": {
           "x": 0,
-          "y": 0,
-          "energy": 4,
+          "y": 2,
+          "energy": 12,
+          "keys": [],
+          "pickups": [],
           "pickup_mask": 0,
           "key_mask": 0
         },
         "search_budget": {
           "max_nodes": 150000,
-          "expanded_nodes": 55
+          "expanded_nodes": 231
         },
         "overall_passed": true,
+        "overall_status": "PASS",
         "predicate_results": [
           {
             "predicate": {
@@ -839,8 +1008,10 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=2。",
+            "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=5。",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -849,25 +1020,35 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -875,7 +1056,7 @@
             "predicate": {
               "type": "locked_fields",
               "paths": [
-                "tiles[2,0].move_cost"
+                "tiles[3,2].move_cost"
               ],
               "zone": null,
               "zone_a": null,
@@ -887,6 +1068,8 @@
             "diagnostic": "未触碰锁定字段。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -901,9 +1084,11 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "编辑代价 1 / 预算 3。",
+            "diagnostic": "编辑代价 2 / 预算 3。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -912,14 +1097,16 @@
               "type": "require_distinct_routes",
               "paths": [],
               "zone": null,
-              "zone_a": "bridge",
+              "zone_a": "bridge_route",
               "zone_b": "lower_route",
               "budget": null
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
+            "diagnostic": "两条独立路线均已验证：bridge_route(6步) 与 lower_route(12步)。",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -928,23 +1115,99 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "secondary_actions": [
+              "S",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "N"
+            ],
+            "secondary_coords": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                2
               ]
             ],
             "escape_actions": [],
@@ -965,50 +1228,39 @@
         "rationale": "First passing candidate in the enumerated pool",
         "operations": [
           {
-            "op": "add_entity",
-            "entity": {
-              "id": "supply",
-              "type": "energy_pack",
-              "x": 1,
-              "y": 0,
-              "amount": 3
-            }
+            "op": "set_rule",
+            "field": "initial_energy",
+            "value": 12
           }
         ]
       },
       "diff": [
         {
-          "op": "add_entity",
-          "at": [
-            1,
-            0
-          ],
-          "after": {
-            "id": "supply",
-            "type": "energy_pack",
-            "x": 1,
-            "y": 0,
-            "amount": 3,
-            "key_id": null
-          }
+          "op": "set_rule",
+          "field": "initial_energy",
+          "before": 6,
+          "after": 12
         }
       ],
       "evidence": {
         "bundle_version": "1.0",
-        "level_id": "energy_bridge",
+        "level_id": "map01_energy_bridge",
         "random_seed": 42,
         "initial_state": {
           "x": 0,
-          "y": 0,
-          "energy": 4,
+          "y": 2,
+          "energy": 12,
+          "keys": [],
+          "pickups": [],
           "pickup_mask": 0,
           "key_mask": 0
         },
         "search_budget": {
           "max_nodes": 150000,
-          "expanded_nodes": 55
+          "expanded_nodes": 231
         },
         "overall_passed": true,
+        "overall_status": "PASS",
         "predicate_results": [
           {
             "predicate": {
@@ -1021,8 +1273,10 @@
             },
             "passed": true,
             "status": "SAT",
-            "diagnostic": "找到合法通关轨迹，步数=4，剩余能量=2。",
+            "diagnostic": "找到合法通关轨迹，步数=6，剩余能量=5。",
             "witness_actions": [
+              "E",
+              "E",
               "E",
               "E",
               "E",
@@ -1031,25 +1285,35 @@
             "witness_coords": [
               [
                 0,
-                0
+                2
               ],
               [
                 1,
-                0
+                2
               ],
               [
                 2,
-                0
+                2
               ],
               [
                 3,
-                0
+                2
               ],
               [
                 4,
-                0
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
               ]
             ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -1057,7 +1321,7 @@
             "predicate": {
               "type": "locked_fields",
               "paths": [
-                "tiles[2,0].move_cost"
+                "tiles[3,2].move_cost"
               ],
               "zone": null,
               "zone_a": null,
@@ -1069,6 +1333,559 @@
             "diagnostic": "未触碰锁定字段。",
             "witness_actions": [],
             "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
+            "escape_actions": [],
+            "escape_coords": []
+          },
+          {
+            "predicate": {
+              "type": "max_edit_cost",
+              "paths": [],
+              "zone": null,
+              "zone_a": null,
+              "zone_b": null,
+              "budget": 3
+            },
+            "passed": true,
+            "status": "SAT",
+            "diagnostic": "编辑代价 2 / 预算 3。",
+            "witness_actions": [],
+            "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
+            "escape_actions": [],
+            "escape_coords": []
+          },
+          {
+            "predicate": {
+              "type": "require_distinct_routes",
+              "paths": [],
+              "zone": null,
+              "zone_a": "bridge_route",
+              "zone_b": "lower_route",
+              "budget": null
+            },
+            "passed": true,
+            "status": "SAT",
+            "diagnostic": "两条独立路线均已验证：bridge_route(6步) 与 lower_route(12步)。",
+            "witness_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E"
+            ],
+            "witness_coords": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "secondary_actions": [
+              "S",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "N"
+            ],
+            "secondary_coords": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                5
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "escape_actions": [],
+            "escape_coords": []
+          }
+        ]
+      }
+    },
+    "model_direct": {
+      "status": "not_run",
+      "reason": "use --live with LLM_API_KEY"
+    }
+  },
+  "one_way": {
+    "full_verifier_pool": {
+      "passed": true,
+      "checks": {
+        "solvable": true,
+        "must_pass_zone": true,
+        "only_pass_zone": true,
+        "locked_fields": true,
+        "max_edit_cost": true
+      },
+      "patch": {
+        "rationale": "保留东侧单向门，打通西侧密道 (1,2) 作为单向返回通道",
+        "operations": [
+          {
+            "op": "set_tile",
+            "x": 1,
+            "y": 2,
+            "tile_type": "one_way",
+            "allow_dir": "S"
+          }
+        ]
+      },
+      "diff": [
+        {
+          "op": "set_tile",
+          "at": [
+            1,
+            2
+          ],
+          "before": {
+            "x": 1,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          "after": {
+            "x": 1,
+            "y": 2,
+            "type": "one_way",
+            "move_cost": null,
+            "allow_dir": "S"
+          }
+        }
+      ],
+      "evidence": {
+        "bundle_version": "1.0",
+        "level_id": "map02_key_oneway",
+        "random_seed": 42,
+        "initial_state": {
+          "x": 0,
+          "y": 3,
+          "energy": 20,
+          "keys": [],
+          "pickups": [],
+          "pickup_mask": 0,
+          "key_mask": 0
+        },
+        "search_budget": {
+          "max_nodes": 150000,
+          "expanded_nodes": 331
+        },
+        "overall_passed": true,
+        "overall_status": "PASS",
+        "predicate_results": [
+          {
+            "predicate": {
+              "type": "solvable",
+              "paths": [],
+              "zone": null,
+              "zone_a": null,
+              "zone_b": null,
+              "budget": null
+            },
+            "passed": true,
+            "status": "SAT",
+            "diagnostic": "找到合法通关轨迹，步数=16，剩余能量=4。",
+            "witness_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "W",
+              "W",
+              "W",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E"
+            ],
+            "witness_coords": [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "secondary_actions": [],
+            "secondary_coords": [],
+            "escape_actions": [],
+            "escape_coords": []
+          },
+          {
+            "predicate": {
+              "type": "must_pass_zone",
+              "paths": [],
+              "zone": "key_route",
+              "zone_a": null,
+              "zone_b": null,
+              "budget": null
+            },
+            "passed": true,
+            "status": "SAT",
+            "diagnostic": "找到合法通关轨迹，步数=16，剩余能量=4。",
+            "witness_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "W",
+              "W",
+              "W",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E"
+            ],
+            "witness_coords": [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "secondary_actions": [],
+            "secondary_coords": [],
+            "escape_actions": [],
+            "escape_coords": []
+          },
+          {
+            "predicate": {
+              "type": "only_pass_zone",
+              "paths": [],
+              "zone": "west_passage",
+              "zone_a": null,
+              "zone_b": null,
+              "budget": null
+            },
+            "passed": true,
+            "status": "SAT",
+            "diagnostic": "已证明 west_passage 存在通关解，且穷举排除所有不经过 west_passage 的逃逸路径。",
+            "witness_actions": [
+              "E",
+              "E",
+              "E",
+              "E",
+              "N",
+              "N",
+              "W",
+              "W",
+              "W",
+              "S",
+              "S",
+              "E",
+              "E",
+              "E",
+              "E",
+              "E"
+            ],
+            "witness_coords": [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3
+              ]
+            ],
+            "secondary_actions": [],
+            "secondary_coords": [],
+            "escape_actions": [],
+            "escape_coords": []
+          },
+          {
+            "predicate": {
+              "type": "locked_fields",
+              "paths": [
+                "tiles[4,2]",
+                "entities[k1]",
+                "entities[d1]"
+              ],
+              "zone": null,
+              "zone_a": null,
+              "zone_b": null,
+              "budget": null
+            },
+            "passed": true,
+            "status": "SAT",
+            "diagnostic": "未触碰锁定字段。",
+            "witness_actions": [],
+            "witness_coords": [],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           },
@@ -1086,58 +1903,13 @@
             "diagnostic": "编辑代价 1 / 预算 3。",
             "witness_actions": [],
             "witness_coords": [],
-            "escape_actions": [],
-            "escape_coords": []
-          },
-          {
-            "predicate": {
-              "type": "require_distinct_routes",
-              "paths": [],
-              "zone": null,
-              "zone_a": "bridge",
-              "zone_b": "lower_route",
-              "budget": null
-            },
-            "passed": true,
-            "status": "SAT",
-            "diagnostic": "两条独立路线均已验证：bridge(4步) 与 lower_route(6步)。",
-            "witness_actions": [
-              "E",
-              "E",
-              "E",
-              "E"
-            ],
-            "witness_coords": [
-              [
-                0,
-                0
-              ],
-              [
-                1,
-                0
-              ],
-              [
-                2,
-                0
-              ],
-              [
-                3,
-                0
-              ],
-              [
-                4,
-                0
-              ]
-            ],
+            "secondary_actions": [],
+            "secondary_coords": [],
             "escape_actions": [],
             "escape_coords": []
           }
         ]
       }
-    },
-    "model_direct": {
-      "status": "not_run",
-      "reason": "use --live with LLM_API_KEY"
     }
   }
 }

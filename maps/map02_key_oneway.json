@@ -1,0 +1,63 @@
+{
+  "level_id": "map02_key_oneway",
+  "name": "钥匙与单向门密道",
+  "width": 7,
+  "height": 7,
+  "random_seed": 42,
+  "rules": {
+    "start": [0, 3],
+    "goal": [6, 3],
+    "initial_energy": 20,
+    "max_energy": 25,
+    "max_steps": 25,
+    "base_move_cost": 1
+  },
+  "tiles": [
+    {"x": 0, "y": 0, "type": "wall"},
+    {"x": 1, "y": 0, "type": "wall"},
+    {"x": 2, "y": 0, "type": "wall"},
+    {"x": 3, "y": 0, "type": "wall"},
+    {"x": 4, "y": 0, "type": "wall"},
+    {"x": 5, "y": 0, "type": "wall"},
+    {"x": 6, "y": 0, "type": "wall"},
+    {"x": 0, "y": 1, "type": "wall"},
+    {"x": 5, "y": 1, "type": "wall"},
+    {"x": 6, "y": 1, "type": "wall"},
+    {"x": 0, "y": 2, "type": "wall"},
+    {"x": 1, "y": 2, "type": "wall"},
+    {"x": 2, "y": 2, "type": "wall"},
+    {"x": 3, "y": 2, "type": "wall"},
+    {"x": 4, "y": 2, "type": "one_way", "allow_dir": "N"},
+    {"x": 5, "y": 2, "type": "wall"},
+    {"x": 6, "y": 2, "type": "wall"},
+    {"x": 0, "y": 4, "type": "wall"},
+    {"x": 1, "y": 4, "type": "wall"},
+    {"x": 2, "y": 4, "type": "wall"},
+    {"x": 3, "y": 4, "type": "wall"},
+    {"x": 4, "y": 4, "type": "wall"},
+    {"x": 5, "y": 4, "type": "wall"},
+    {"x": 6, "y": 4, "type": "wall"},
+    {"x": 0, "y": 5, "type": "wall"},
+    {"x": 1, "y": 5, "type": "wall"},
+    {"x": 2, "y": 5, "type": "wall"},
+    {"x": 3, "y": 5, "type": "wall"},
+    {"x": 4, "y": 5, "type": "wall"},
+    {"x": 5, "y": 5, "type": "wall"},
+    {"x": 6, "y": 5, "type": "wall"},
+    {"x": 0, "y": 6, "type": "wall"},
+    {"x": 1, "y": 6, "type": "wall"},
+    {"x": 2, "y": 6, "type": "wall"},
+    {"x": 3, "y": 6, "type": "wall"},
+    {"x": 4, "y": 6, "type": "wall"},
+    {"x": 5, "y": 6, "type": "wall"},
+    {"x": 6, "y": 6, "type": "wall"}
+  ],
+  "entities": [
+    {"id": "k1", "type": "key", "x": 3, "y": 1, "key_id": "red"},
+    {"id": "d1", "type": "door", "x": 5, "y": 3, "key_id": "red"}
+  ],
+  "zones": {
+    "key_route": [[3, 1]],
+    "west_passage": [[1, 1], [1, 2]]
+  }
+}

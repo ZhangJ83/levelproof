@@ -1,9 +1,50 @@
 {
-  "level_id": "energy_bridge",
-  "name": "断能桥",
-  "width": 5,
-  "height": 2,
-  "rules": {"start": [0, 0], "goal": [4, 0], "initial_energy": 4},
-  "tiles": [{"x": 2, "y": 0, "type": "bridge", "move_cost": 2}],
-  "zones": {"bridge": [[2, 0]], "lower_route": [[2, 1]]}
+  "level_id": "map01_energy_bridge",
+  "name": "断桥与下路绕行",
+  "width": 7,
+  "height": 7,
+  "random_seed": 42,
+  "rules": {
+    "start": [0, 2],
+    "goal": [6, 2],
+    "initial_energy": 6,
+    "max_energy": 12,
+    "max_steps": 25,
+    "base_move_cost": 1
+  },
+  "tiles": [
+    {"x": 3, "y": 2, "type": "bridge", "move_cost": 2},
+    {"x": 3, "y": 5, "type": "swamp", "move_cost": 2},
+    {"x": 1, "y": 1, "type": "wall"},
+    {"x": 2, "y": 1, "type": "wall"},
+    {"x": 3, "y": 1, "type": "wall"},
+    {"x": 4, "y": 1, "type": "wall"},
+    {"x": 5, "y": 1, "type": "wall"},
+    {"x": 1, "y": 3, "type": "wall"},
+    {"x": 2, "y": 3, "type": "wall"},
+    {"x": 3, "y": 3, "type": "wall"},
+    {"x": 4, "y": 3, "type": "wall"},
+    {"x": 5, "y": 3, "type": "wall"},
+    {"x": 1, "y": 4, "type": "wall"},
+    {"x": 2, "y": 4, "type": "wall"},
+    {"x": 3, "y": 4, "type": "wall"},
+    {"x": 4, "y": 4, "type": "wall"},
+    {"x": 5, "y": 4, "type": "wall"},
+    {"x": 0, "y": 6, "type": "wall"},
+    {"x": 1, "y": 6, "type": "wall"},
+    {"x": 2, "y": 6, "type": "wall"},
+    {"x": 3, "y": 6, "type": "wall"},
+    {"x": 4, "y": 6, "type": "wall"},
+    {"x": 5, "y": 6, "type": "wall"},
+    {"x": 6, "y": 6, "type": "wall"}
+  ],
+  "entities": [
+    {"id": "e_north", "type": "energy_pack", "x": 2, "y": 0, "amount": 3},
+    {"id": "e_south", "type": "energy_pack", "x": 1, "y": 5, "amount": 4}
+  ],
+  "zones": {
+    "bridge_route": [[3, 2]],
+    "lower_route": [[2, 5], [3, 5], [4, 5]],
+    "north_corridor": [[3, 0]]
+  }
 }

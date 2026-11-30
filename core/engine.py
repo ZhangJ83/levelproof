@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Optional
+import random
+from typing import Any, Optional
 from core.schema import Entity, Level, Tile
 
 DIRS: dict[str, tuple[int, int]] = {
@@ -26,15 +27,18 @@ class GridEngine:
 
     def __init__(self, level: Level, tracked_zones: list[str] | None = None):
         self.level = level
+        self.rng = random.Random(level.random_seed)
         self.tile_map: dict[tuple[int, int], Tile] = {(t.x, t.y): t for t in level.tiles}
 
         self.pickups: list[Entity] = [e for e in level.entities if e.type == "energy_pack"]
+        self.pickup_ids: list[str] = [e.id for e in self.pickups]
         self.pickup_at: dict[tuple[int, int], tuple[int, Entity]] = {
             (e.x, e.y): (idx, e) for idx, e in enumerate(self.pickups)
         }
 
         self.keys: list[Entity] = [e for e in level.entities if e.type == "key"]
         key_ids = sorted({e.key_id for e in self.keys if e.key_id})
+        self.key_ids: list[str] = key_ids
         self.key_bit: dict[str, int] = {kid: i for i, kid in enumerate(key_ids)}
         self.key_at: dict[tuple[int, int], int] = {
             (e.x, e.y): self.key_bit[e.key_id] for e in self.keys if e.key_id
@@ -70,6 +74,20 @@ class GridEngine:
         if (sx, sy) in self.key_at:
             k_mask |= 1 << self.key_at[(sx, sy)]
         return CanonicalState(sx, sy, energy, p_mask, k_mask, z_mask)
+
+    def decode_state(self, state: CanonicalState) -> dict[str, Any]:
+        """Convert canonical bitmasks into human-readable state fields."""
+        keys = [kid for i, kid in enumerate(self.key_ids) if state.key_mask & (1 << i)]
+        pickups = [pid for i, pid in enumerate(self.pickup_ids) if state.pickup_mask & (1 << i)]
+        return {
+            "x": state.x,
+            "y": state.y,
+            "energy": state.energy,
+            "keys": keys,
+            "pickups": pickups,
+            "pickup_mask": state.pickup_mask,
+            "key_mask": state.key_mask,
+        }
 
     def step(
         self,
@@ -122,15 +140,15 @@ class GridEngine:
 
         return CanonicalState(nx, ny, new_energy, new_pmask, new_kmask, new_zmask), None
 
-    def replay(self, actions: list[str]) -> list[dict]:
+    def replay(self, actions: list[str]) -> list[dict[str, Any]]:
         """用于前端回放与 Track C 复现校验。"""
         state = self.initial_state()
-        trace = [{"step": 0, "x": state.x, "y": state.y, "energy": state.energy, "error": None}]
+        trace: list[dict[str, Any]] = [{"step": 0, **self.decode_state(state), "error": None}]
         for i, act in enumerate(actions, 1):
             nxt, err = self.step(state, act)
             if nxt is None:
-                trace.append({"step": i, "action": act, "x": state.x, "y": state.y, "energy": state.energy, "error": err})
+                trace.append({"step": i, "action": act, **self.decode_state(state), "error": err})
                 break
             state = nxt
-            trace.append({"step": i, "action": act, "x": state.x, "y": state.y, "energy": state.energy, "error": None})
+            trace.append({"step": i, "action": act, **self.decode_state(state), "error": None})
         return trace

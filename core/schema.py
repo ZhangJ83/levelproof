@@ -13,7 +13,7 @@ class SearchStatus(str, Enum):
 class Tile(BaseModel):
     x: int
     y: int
-    type: Literal["floor", "wall", "bridge", "one_way"] = "floor"
+    type: Literal["floor", "wall", "bridge", "one_way", "swamp"] = "floor"
     move_cost: Optional[int] = None
     allow_dir: Optional[Literal["N", "S", "E", "W"]] = None
 
@@ -75,7 +75,7 @@ class PatchOp(BaseModel):
     ]
     x: Optional[int] = None
     y: Optional[int] = None
-    tile_type: Optional[Literal["floor", "wall", "bridge", "one_way"]] = None
+    tile_type: Optional[Literal["floor", "wall", "bridge", "one_way", "swamp"]] = None
     move_cost: Optional[int] = None
     allow_dir: Optional[Literal["N", "S", "E", "W"]] = None
     entity: Optional[Entity] = None
@@ -112,6 +112,8 @@ class PredicateReport(BaseModel):
     diagnostic: str
     witness_actions: list[str] = Field(default_factory=list)
     witness_coords: list[tuple[int, int]] = Field(default_factory=list)
+    secondary_actions: list[str] = Field(default_factory=list)
+    secondary_coords: list[tuple[int, int]] = Field(default_factory=list)
     escape_actions: list[str] = Field(default_factory=list)
     escape_coords: list[tuple[int, int]] = Field(default_factory=list)
 
@@ -123,4 +125,5 @@ class ReproBundle(BaseModel):
     initial_state: dict[str, Any]
     search_budget: dict[str, int]
     overall_passed: bool
+    overall_status: str = "FAIL_DEADLOCK"
     predicate_results: list[PredicateReport]

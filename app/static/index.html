@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LevelProof · 关卡意图保真测试与修复</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel2:#1c232d;--border:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;
+  --red:#f85149;--amber:#d29922;--purple:#a371f7;--cyan:#39c5cf;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
+header h1{margin:0;font-size:18px;letter-spacing:.3px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;color:var(--muted)}
+.pill.ok{color:var(--green);border-color:rgba(63,185,80,.45)}
+.pill.warn{color:var(--amber);border-color:rgba(210,153,34,.45)}
+.layout{display:grid;grid-template-columns:320px minmax(420px,1fr) 360px;gap:14px;padding:14px;min-height:calc(100vh - 54px)}
+@media (max-width:1180px){.layout{grid-template-columns:1fr}}
+.col{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.col h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px}
+.field{display:flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{font-size:12px;color:var(--muted)}
+select,input,textarea,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:7px 9px}
+textarea{resize:vertical;min-height:66px}
+button{cursor:pointer;transition:.15s border-color,.15s background}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:#1f6feb;border-color:#388bfd;color:#fff;font-weight:600}
+button.success{background:#238636;border-color:#2ea043;color:#fff;font-weight:600}
+button.danger{background:rgba(248,81,73,.14);border-color:rgba(248,81,73,.5);color:#ff7b72}
+button.active{border-color:var(--accent);background:rgba(88,166,255,.16);color:#fff}
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:9px 10px}
+.pred-item{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);margin-top:6px}
+.pred-item code{color:var(--cyan);font-size:12px}
+.canvas-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+canvas{background:#090d12;border:1px solid var(--border);border-radius:8px;max-width:100%;cursor:pointer}
+.telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.stat{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat b{font-size:14px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+details{border:1px solid var(--border);border-radius:6px;background:var(--panel2);padding:8px 10px}
+summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.badge{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.badge.pass{background:rgba(63,185,80,.18);color:var(--green)}
+.badge.fail{background:rgba(248,81,73,.18);color:var(--red)}
+.badge.unk{background:rgba(210,153,34,.18);color:var(--amber)}
+pre{margin:8px 0 0;padding:8px;background:#090d12;border:1px solid var(--border);border-radius:6px;overflow:auto;white-space:pre-wrap;font-size:11px;color:#c9d1d9;max-height:220px}
+.status-banner{padding:8px 10px;border-radius:6px;border:1px solid var(--border);background:var(--panel2);font-size:12px}
+.status-banner.pass{border-color:rgba(63,185,80,.5);color:#7ee787}
+.status-banner.fail{border-color:rgba(248,81,73,.5);color:#ff7b72}
+</style>
+</head>
+<body>
+<header>
+  <h1>LevelProof · 关卡回归测试与意图保真修复</h1>
+  <div class="row">
+    <span id="modelBadge" class="pill">检测服务状态…</span>
+    <button type="button" id="offlineDemoBtn">离线预设演示</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 左栏：控制与意图区 -->
+  <section class="col">
+    <h2>1. 关卡与参数改造</h2>
+    <div class="field">
+      <label for="mapSelect">基准关卡</label>
+      <select id="mapSelect">
+        <option value="bridge">图 1：断桥与下路绕行 (7×7)</option>
+        <option value="one_way">图 2：钥匙与单向门密道 (7×7)</option>
+      </select>
+    </div>
+
+    <div id="bridgeControls" class="card">
+      <div class="row" style="justify-content:space-between">
+        <label for="bridgeCost">过桥耗能 (3,2)：<b id="bridgeCostVal">2</b></label>
+        <button type="button" id="breakMapBtn" class="danger">一键改坏</button>
+      </div>
+      <input id="bridgeCost" type="range" min="1" max="3" value="2" style="width:100%;margin-top:6px">
+      <div class="row" style="margin-top:6px">
+        <input type="checkbox" id="lockMutationChk" checked>
+        <label for="lockMutationChk">锁定本次改动字段</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="tileTool">画布点击编辑（点击格子可直接改坏并自动锁定）</label>
+      <select id="tileTool">
+        <option value="inspect">仅查看坐标与属性</option>
+        <option value="wall">设为墙体 (wall)</option>
+        <option value="floor">设为平地 (floor)</option>
+        <option value="bridge2">设为耗能桥 (move_cost=2)</option>
+        <option value="one_way_N">设为单向门 (↑ N)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="locksInput">已锁定字段 (locked_fields)</label>
+      <input id="locksInput" type="text" value="tiles[3,2].move_cost">
+    </div>
+
+    <h2>2. 设计意图与谓词确认</h2>
+    <div id="presetRow" class="row"></div>
+    <div class="field">
+      <label for="intentInput">自然语言设计意图</label>
+      <textarea id="intentInput"></textarea>
+    </div>
+
+    <div class="row">
+      <button type="button" id="baselineBtn">运行基线回归 (Track C)</button>
+      <button type="button" id="compileBtn" class="primary">编译意图</button>
+    </div>
+
+    <div class="field">
+      <label>结构化验收谓词（勾选确认后执行修复）</label>
+      <div id="predList" class="card" style="padding:8px">尚未编译，可先点「运行基线回归」或「编译意图」</div>
+    </div>
+
+    <button type="button" id="repairBtn" class="success" disabled>运行回归并修复 (CEGIS Agent)</button>
+  </section>
+
+  <!-- 中栏：2D Canvas 与回放 -->
+  <section class="col">
+    <h2>3. 确定性网格画布与回放</h2>
+    <div id="statusBanner" class="status-banner">准备就绪</div>
+
+    <div class="row" style="justify-content:space-between">
+      <div class="row" id="viewTabs">
+        <button type="button" class="active" data-view="before">修复前失败回放</button>
+        <button type="button" data-view="after" id="afterViewBtn" disabled>修复后通关回放</button>
+        <button type="button" data-view="secondary" id="secViewBtn" style="display:none">独立路线 B 回放</button>
+        <button type="button" data-view="escape" id="escViewBtn" style="display:none">反例逃逸轨迹</button>
+      </div>
+      <span id="stepText" style="color:var(--muted)">步骤 0 / 0</span>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gridCanvas" width="490" height="490"></canvas>
+      <div class="row" style="width:100%">
+        <button type="button" id="playBtn">播放</button>
+        <button type="button" id="prevBtn">上一步</button>
+        <button type="button" id="nextBtn">下一步</button>
+        <input type="range" id="stepSlider" min="0" max="0" value="0" style="flex:1">
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="stat"><small>坐标</small><b id="telPos">(0,0)</b></div>
+      <div class="stat"><small>剩余能量</small><b id="telEnergy">-</b></div>
+      <div class="stat"><small>持有钥匙</small><b id="telKeys">无</b></div>
+      <div class="stat"><small>步数 / 状态</small><b id="telState">-</b></div>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#388bfd"></i>bridge_route / 蓝</span>
+      <span><i class="dot" style="background:#3fb950"></i>lower_route / 绿</span>
+      <span><i class="dot" style="background:#a371f7"></i>north_corridor / 紫</span>
+      <span><i class="dot" style="background:#39c5cf"></i>west_passage / 青</span>
+      <span><i class="dot" style="background:#d29922"></i>补丁 Diff 高亮</span>
+      <span><i class="dot" style="background:#f85149"></i>失败/阻塞点</span>
+    </div>
+  </section>
+
+  <!-- 右栏：CEGIS 日志与导出 -->
+  <section class="col">
+    <h2>4. CEGIS 迭代与 Track C 复现包</h2>
+    <div class="row">
+      <button type="button" id="exportReproBtn" disabled>导出 Track C 复现包 JSON</button>
+      <button type="button" id="exportLevelBtn" disabled>导出修复后关卡 JSON</button>
+    </div>
+    <div id="roundsContainer" class="field">
+      <div class="card">等待基线回归或 Agent 修复结果…</div>
+    </div>
+    <details open>
+      <summary>补丁 Diff 与验证摘要</summary>
+      <pre id="diffView">暂无补丁</pre>
+    </details>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const ZONE_COLORS = {
+  bridge_route: "rgba(56,139,253,0.35)",
+  lower_route: "rgba(63,185,80,0.35)",
+  north_corridor: "rgba(163,113,247,0.35)",
+  west_passage: "rgba(57,197,207,0.35)",
+  key_route: "rgba(210,153,34,0.35)",
+};
+
+const state = {
+  levelsCatalog: null,
+  mapKey: "bridge",
+  workingLevel: null,
+  compiledPredicates: [],
+  result: null,
+  activeView: "before",
+  step: 0,
+  timer: null,
+  escapeCoords: [],
+};
+
+function stopPlay() {
+  if (state.timer) {
+    clearInterval(state.timer);
+    state.timer = null;
+    $("playBtn").textContent = "播放";
+  }
+}
+
+function getLocks() {
+  if (!$("lockMutationChk").checked && state.mapKey === "bridge") return [];
+  return $("locksInput").value.split(",").map(s => s.trim()).filter(Boolean);
+}
+
+function currentTrace() {
+  if (!state.result) {
+    return [{step:0, x:state.workingLevel.rules.start[0], y:state.workingLevel.rules.start[1], energy:state.workingLevel.rules.initial_energy, keys:[], error:null}];
+  }
+  if (state.activeView === "after" && state.result.after_trace) return state.result.after_trace;
+  if (state.activeView === "secondary" && state.result.secondary_trace) return state.result.secondary_trace;
+  if (state.activeView === "escape" && state.escapeCoords.length) {
+    return state.escapeCoords.map((c, idx) => ({step:idx, x:c[0], y:c[1], energy:"?", keys:[], error:null}));
+  }
+  return state.result.before_trace || [];
+}
+
+function activeLevelForView() {
+  if (state.result && (state.activeView === "after" || state.activeView === "secondary" || state.activeView === "escape")) {
+    return state.result.after || state.workingLevel;
+  }
+  return (state.result && state.result.before) || state.workingLevel;
+}
+
+function drawCanvas() {
+  const level = activeLevelForView();
+  if (!level) return;
+  const trace = currentTrace();
+  const clampedStep = Math.min(state.step, Math.max(0, trace.length - 1));
+  state.step = clampedStep;
+  const cur = trace[clampedStep] || {x: level.rules.start[0], y: level.rules.start[1], energy: level.rules.initial_energy, keys: []};
+
+  const canvas = $("gridCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const cw = w / level.width, ch = h / level.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const tileMap = new Map(level.tiles.map(t => [`${t.x},${t.y}`, t]));
+  const diffSet = new Set(((state.result && state.activeView !== "before") ? state.result.diff || [] : []).filter(d => Array.isArray(d.at)).map(d => `${d.at[0]},${d.at[1]}`));
+
+  for (let y = 0; y < level.height; y++) {
+    for (let x = 0; x < level.width; x++) {
+      const px = x * cw, py = y * ch;
+      const tile = tileMap.get(`${x},${y}`);
+      let fill = "#1b222c";
+      if (tile?.type === "wall") fill = "#090c10";
+      else if (tile?.type === "bridge") fill = "#3a2e1f";
+      else if (tile?.type === "swamp") fill = "#283226";
+      else if (tile?.type === "one_way") fill = "#263345";
+      ctx.fillStyle = fill;
+      ctx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+
+      // Zone borders
+      for (const [zName, coords] of Object.entries(level.zones || {})) {
+        if (coords.some(c => c[0] === x && c[1] === y)) {
+          ctx.strokeStyle = ZONE_COLORS[zName] || "rgba(88,166,255,0.4)";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
+        }
+      }
+
+      // Diff highlight
+      if (diffSet.has(`${x},${y}`)) {
+        ctx.strokeStyle = "#d29922";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px + 2, py + 2, cw - 4, ch - 4);
+      }
+
+      // Labels
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "600 12px system-ui";
+      const cx = px + cw / 2, cy = py + ch / 2;
+      if (tile?.type === "bridge") {
+        ctx.fillStyle = "#f2cc60";
+        ctx.fillText(`桥 ${tile.move_cost ?? 1}`, cx, cy);
+      } else if (tile?.type === "swamp") {
+        ctx.fillStyle = "#7ee787";
+        ctx.fillText(`沼 ${tile.move_cost ?? 2}`, cx, cy);
+      } else if (tile?.type === "one_way") {
+        const arrows = {N:"↑", S:"↓", E:"→", W:"←"};
+        ctx.fillStyle = "#79c0ff";
+        ctx.font = "700 20px system-ui";
+        ctx.fillText(arrows[tile.allow_dir] || "门", cx, cy);
+      }
+
+      if (level.rules.start[0] === x && level.rules.start[1] === y) {
+        ctx.fillStyle = "#8b949e";
+        ctx.font = "700 11px system-ui";
+        ctx.fillText("起点", cx, py + 13);
+      }
+      if (level.rules.goal[0] === x && level.rules.goal[1] === y) {
+        ctx.fillStyle = "#3fb950";
+        ctx.font = "700 12px system-ui";
+        ctx.fillText("终点", cx, cy);
+      }
+    }
+  }
+
+  // Entities (uncollected at current step)
+  const picked = new Set(cur.pickups || []);
+  const heldKeys = new Set(cur.keys || []);
+  for (const ent of level.entities || []) {
+    if (ent.type === "energy_pack" && picked.has(ent.id)) continue;
+    if (ent.type === "key" && heldKeys.has(ent.key_id)) continue;
+    if (ent.type === "door" && heldKeys.has(ent.key_id)) continue;
+    const cx = ent.x * cw + cw / 2, cy = ent.y * ch + ch / 2;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (ent.type === "energy_pack") {
+      ctx.fillStyle = "rgba(63,185,80,0.22)";
+      ctx.beginPath(); ctx.arc(cx, cy, cw * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#7ee787";
+      ctx.font = "700 12px system-ui";
+      ctx.fillText(`+${ent.amount}`, cx, cy);
+    } else if (ent.type === "key") {
+      ctx.fillStyle = "#f2cc60";
+      ctx.font = "700 12px system-ui";
+      ctx.fillText("🔑", cx, cy);
+    } else if (ent.type === "door") {
+      ctx.fillStyle = "#ff7b72";
+      ctx.font = "700 12px system-ui";
+      ctx.fillText("锁门", cx, cy);
+    }
+  }
+
+  // Trace path polyline up to current step
+  if (trace.length > 0) {
+    const pathColor = state.activeView === "before" ? "#f85149" : (state.activeView === "escape" ? "#d29922" : "#3fb950");
+    ctx.strokeStyle = pathColor;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= clampedStep; i++) {
+      const px = trace[i].x * cw + cw / 2;
+      const py = trace[i].y * ch + ch / 2;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Player marker
+    const px = cur.x * cw + cw / 2, py = cur.y * ch + ch / 2;
+    ctx.fillStyle = cur.error ? "#f85149" : "#58a6ff";
+    ctx.beginPath(); ctx.arc(px, py, cw * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 12px system-ui";
+    ctx.fillText(cur.error ? "!" : "P", px, py);
+  }
+
+  const maxStep = Math.max(0, trace.length - 1);
+  $("stepSlider").max = String(maxStep);
+  $("stepSlider").value = String(clampedStep);
+  $("stepText").textContent = `步骤 ${clampedStep} / ${maxStep}`;
+  $("prevBtn").disabled = clampedStep <= 0;
+  $("nextBtn").disabled = clampedStep >= maxStep;
+  $("telPos").textContent = `(${cur.x},${cur.y})`;
+  $("telEnergy").textContent = String(cur.energy);
+  $("telKeys").textContent = (cur.keys && cur.keys.length) ? cur.keys.join(",") : "无";
+  $("telState").textContent = cur.error ? "阻塞" : (clampedStep === maxStep && state.activeView !== "before" ? "通关" : "推进中");
+}
+
+function renderPredicates(preds) {
+  state.compiledPredicates = preds;
+  if (!preds.length) {
+    $("predList").textContent = "暂无验收谓词";
+    $("repairBtn").disabled = true;
+    return;
+  }
+  const box = document.createElement("div");
+  preds.forEach((p, idx) => {
+    const row = document.createElement("label");
+    row.className = "pred-item";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = true;
+    cb.dataset.idx = String(idx);
+    if (p.type === "solvable" || p.type === "locked_fields" || p.type === "max_edit_cost") {
+      cb.disabled = true;
+    }
+    const text = document.createElement("div");
+    const code = document.createElement("code");
+    code.textContent = p.type;
+    const desc = p.zone || (p.zone_a ? `${p.zone_a} ⇄ ${p.zone_b}` : "") || (p.paths?.join(", ") || "") || (p.budget ? `预算≤${p.budget}` : "");
+    text.append(code, document.createTextNode(desc ? ` ${desc}` : ""));
+    row.append(cb, text);
+    box.append(row);
+  });
+  $("predList").replaceChildren(box);
+  $("repairBtn").disabled = false;
+}
+
+function renderResult(res) {
+  stopPlay();
+  state.result = res;
+  state.escapeCoords = [];
+  for (const pr of (res.report?.predicate_results || [])) {
+    if (pr.escape_coords && pr.escape_coords.length) {
+      state.escapeCoords = pr.escape_coords;
+      break;
+    }
+  }
+  const passed = res.report?.overall_passed;
+  $("statusBanner").className = "status-banner " + (passed ? "pass" : "fail");
+  $("statusBanner").textContent = `基线 ${res.before_status} → 修复结果：${res.report?.overall_status || (passed ? "PASS" : "FAIL")}`;
+
+  $("afterViewBtn").disabled = !res.after_trace;
+  $("secViewBtn").style.display = res.secondary_trace ? "inline-block" : "none";
+  $("escViewBtn").style.display = state.escapeCoords.length ? "inline-block" : "none";
+  setActiveView(passed && res.after_trace ? "after" : "before");
+
+  $("exportReproBtn").disabled = !res.report;
+  $("exportLevelBtn").disabled = !res.after;
+
+  const container = $("roundsContainer");
+  container.replaceChildren();
+
+  if (res.rounds && res.rounds.length) {
+    res.rounds.forEach((rd, idx) => {
+      const det = document.createElement("details");
+      if (idx === res.rounds.length - 1) det.open = true;
+      const ok = rd.report?.overall_passed;
+      const nodes = rd.report?.search_budget?.expanded_nodes ?? "-";
+      const sum = document.createElement("summary");
+      const titleSpan = document.createElement("span");
+      titleSpan.textContent = `Round ${rd.round_idx} (${rd.source === "model_proposal" ? "模型提案" : "候选校验"})`;
+      const badge = document.createElement("span");
+      badge.className = `badge ${ok ? "pass" : "fail"}`;
+      badge.textContent = `${rd.report?.overall_status || ""} · ${nodes}节点 · ${rd.verify_ms}ms`;
+      sum.append(titleSpan, badge);
+      const pre = document.createElement("pre");
+      const diagLines = (rd.report?.predicate_results || []).map(p => `[${p.passed ? "PASS" : p.status}] ${p.predicate.type}: ${p.diagnostic}`).join("\n");
+      pre.textContent = `${diagLines}\n\n操作:\n${JSON.stringify(rd.proposal?.operations || [], null, 2)}`;
+      det.append(sum, pre);
+      container.append(det);
+    });
+  } else if (res.report) {
+    const det = document.createElement("details");
+    det.open = true;
+    const ok = res.report.overall_passed;
+    const sum = document.createElement("summary");
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = "确定性验证报告";
+    const badge = document.createElement("span");
+    badge.className = `badge ${ok ? "pass" : "fail"}`;
+    badge.textContent = `${res.report.overall_status} · ${res.report.search_budget?.expanded_nodes ?? 0}节点`;
+    sum.append(titleSpan, badge);
+    const pre = document.createElement("pre");
+    pre.textContent = res.report.predicate_results.map(p => `[${p.passed ? "PASS" : p.status}] ${p.predicate.type}: ${p.diagnostic}`).join("\n");
+    det.append(sum, pre);
+    container.append(det);
+  }
+
+  $("diffView").textContent = JSON.stringify(res.diff || [], null, 2);
+}
+
+function setActiveView(view) {
+  stopPlay();
+  state.activeView = view;
+  state.step = 0;
+  document.querySelectorAll("#viewTabs button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+  drawCanvas();
+}
+
+function selectMap(key) {
+  stopPlay();
+  state.mapKey = key;
+  const entry = state.levelsCatalog[key];
+  state.workingLevel = structuredClone(entry.level);
+  state.result = null;
+  state.step = 0;
+  $("bridgeControls").style.display = key === "bridge" ? "block" : "none";
+  $("bridgeCost").value = "2";
+  $("bridgeCostVal").textContent = "2";
+  $("locksInput").value = entry.default_locks.join(", ");
+
+  const row = $("presetRow");
+  row.replaceChildren();
+  entry.presets.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = p.label;
+    btn.dataset.evalMode = p.eval_mode;
+    btn.onclick = () => {
+      $("intentInput").value = p.intent;
+      row.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      $("repairBtn").disabled = true;
+      $("predList").textContent = "意图已切换，请点击「编译意图」生成新谓词";
+    };
+    if (idx === 0) {
+      btn.classList.add("active");
+      $("intentInput").value = p.intent;
+    }
+    row.append(btn);
+  });
+
+  $("predList").textContent = "尚未编译，可先点「运行基线回归」或「编译意图」";
+  $("repairBtn").disabled = true;
+  $("afterViewBtn").disabled = true;
+  $("secViewBtn").style.display = "none";
+  $("escViewBtn").style.display = "none";
+  setActiveView("before");
+}
+
+async function apiJson(url, opts) {
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || data.error || "请求失败");
+  return data;
+}
+
+$("mapSelect").onchange = e => selectMap(e.target.value);
+
+$("bridgeCost").oninput = e => {
+  const val = Number(e.target.value);
+  $("bridgeCostVal").textContent = String(val);
+  const bridge = state.workingLevel.tiles.find(t => t.x === 3 && t.y === 2);
+  if (bridge) bridge.move_cost = val;
+  state.result = null;
+  drawCanvas();
+};
+
+$("breakMapBtn").onclick = () => {
+  if (state.mapKey === "bridge") {
+    $("bridgeCost").value = "2";
+    $("bridgeCost").dispatchEvent(new Event("input"));
+    $("lockMutationChk").checked = true;
+    $("locksInput").value = "tiles[3,2].move_cost";
+  }
+  $("baselineBtn").click();
+};
+
+$("gridCanvas").onclick = e => {
+  const level = state.workingLevel;
+  if (!level) return;
+  const rect = $("gridCanvas").getBoundingClientRect();
+  const x = Math.floor(((e.clientX - rect.left) / rect.width) * level.width);
+  const y = Math.floor(((e.clientY - rect.top) / rect.height) * level.height);
+  const tool = $("tileTool").value;
+  if (tool === "inspect") {
+    $("statusBanner").textContent = `格子 (${x},${y}) 已选中`;
+    return;
+  }
+  if ((x === level.rules.start[0] && y === level.rules.start[1]) || (x === level.rules.goal[0] && y === level.rules.goal[1])) {
+    $("statusBanner").textContent = "不可覆盖起点或终点";
+    return;
+  }
+  level.tiles = level.tiles.filter(t => !(t.x === x && t.y === y));
+  if (tool === "wall") level.tiles.push({x, y, type:"wall"});
+  else if (tool === "bridge2") level.tiles.push({x, y, type:"bridge", move_cost:2});
+  else if (tool === "one_way_N") level.tiles.push({x, y, type:"one_way", allow_dir:"N"});
+  if ($("lockMutationChk").checked) {
+    const lockTag = `tiles[${x},${y}]`;
+    const locks = getLocks();
+    if (!locks.includes(lockTag)) $("locksInput").value = [...locks, lockTag].join(", ");
+  }
+  state.result = null;
+  setActiveView("before");
+};
+
+$("baselineBtn").onclick = async () => {
+  try {
+    $("statusBanner").textContent = "正在运行确定性基线回归…";
+    const data = await apiJson("/api/baseline", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({level: state.workingLevel, predicates: [{type: "solvable"}]}),
+    });
+    renderResult({
+      before: data.level,
+      after: null,
+      before_status: data.before_status,
+      before_trace: data.trace,
+      after_trace: null,
+      diff: [],
+      report: data.repro_bundle,
+    });
+  } catch (err) {
+    $("statusBanner").className = "status-banner fail";
+    $("statusBanner").textContent = err.message;
+  }
+};
+
+$("compileBtn").onclick = async () => {
+  $("repairBtn").disabled = true;
+  $("compileBtn").disabled = true;
+  try {
+    $("statusBanner").className = "status-banner";
+    $("statusBanner").textContent = "正在调用模型编译意图谓词…";
+    const data = await apiJson("/api/compile", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        level: state.workingLevel,
+        intent: $("intentInput").value,
+        locked_fields: getLocks(),
+        edit_budget: 3,
+      }),
+    });
+    renderPredicates(data.predicates || []);
+    $("statusBanner").className = "status-banner";
+    $("statusBanner").textContent = "谓词已编译，请勾选确认后运行 CEGIS 修复。";
+  } catch (err) {
+    $("statusBanner").className = "status-banner fail";
+    $("statusBanner").textContent = err.message;
+  } finally {
+    $("compileBtn").disabled = false;
+  }
+};
+
+$("repairBtn").onclick = async () => {
+  const checked = [];
+  $("predList").querySelectorAll("input[type=checkbox]").forEach(cb => {
+    if (cb.checked) checked.push(state.compiledPredicates[Number(cb.dataset.idx)]);
+  });
+  $("repairBtn").disabled = true;
+  $("statusBanner").className = "status-banner";
+  $("statusBanner").textContent = "正在运行 CEGIS 提案与反例闭环验证…";
+  try {
+    const data = await apiJson("/api/repair", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        level: state.workingLevel,
+        intent: $("intentInput").value,
+        predicates: checked,
+        locked_fields: getLocks(),
+        edit_budget: 3,
+      }),
+    });
+    renderResult(data);
+  } catch (err) {
+    $("statusBanner").className = "status-banner fail";
+    $("statusBanner").textContent = err.message;
+  } finally {
+    $("repairBtn").disabled = false;
+  }
+};
+
+$("offlineDemoBtn").onclick = async () => {
+  const activeBtn = $("presetRow").querySelector("button.active");
+  const mode = activeBtn ? activeBtn.dataset.evalMode : (state.mapKey === "one_way" ? "one_way" : "lower_only");
+  const cost = Number($("bridgeCost").value || 2);
+  try {
+    const data = await apiJson(`/api/evaluate?mode=${encodeURIComponent(mode)}&cost=${cost}`);
+    renderResult(data);
+  } catch (err) {
+    $("statusBanner").className = "status-banner fail";
+    $("statusBanner").textContent = err.message;
+  }
+};
+
+document.querySelectorAll("#viewTabs button").forEach(btn => {
+  btn.onclick = () => setActiveView(btn.dataset.view);
+});
+$("prevBtn").onclick = () => { stopPlay(); state.step = Math.max(0, state.step - 1); drawCanvas(); };
+$("nextBtn").onclick = () => { stopPlay(); state.step++; drawCanvas(); };
+$("stepSlider").oninput = e => { stopPlay(); state.step = Number(e.target.value); drawCanvas(); };
+$("playBtn").onclick = () => {
+  if (state.timer) { stopPlay(); return; }
+  const maxStep = Math.max(0, currentTrace().length - 1);
+  if (state.step >= maxStep) state.step = 0;
+  $("playBtn").textContent = "暂停";
+  state.timer = setInterval(() => {
+    const len = Math.max(0, currentTrace().length - 1);
+    if (state.step >= len) { stopPlay(); return; }
+    state.step++;
+    drawCanvas();
+  }, 360);
+};
+
+function downloadJson(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("exportReproBtn").onclick = () => state.result?.report && downloadJson("repro_bundle.json", state.result.report);
+$("exportLevelBtn").onclick = () => state.result?.after && downloadJson("repaired_level.json", state.result.after);
+
+(async function init() {
+  const [health, catalog] = await Promise.all([apiJson("/api/health"), apiJson("/api/levels")]);
+  state.levelsCatalog = catalog.levels;
+  const badge = $("modelBadge");
+  if (health.llm_configured) {
+    badge.className = "pill ok";
+    badge.textContent = `模型已就绪：${health.model}`;
+  } else {
+    badge.className = "pill warn";
+    badge.textContent = "离线模式（未配置 LLM_API_KEY）";
+  }
+  selectMap("bridge");
+  $("offlineDemoBtn").click();
+})();
+</script>
+</body>
+</html>

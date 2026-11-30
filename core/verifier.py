@@ -1,7 +1,7 @@
 from __future__ import annotations
 from collections import deque
-from core.patcher import check_lock_violations
 from core.engine import CanonicalState, DIRS, GridEngine
+from core.patcher import check_lock_violations
 from core.schema import (
     Level,
     PatchProposal,
@@ -45,13 +45,12 @@ def bfs_search(
             diagnostic="起点即满足目标条件。",
         )
 
-    # parent[state] = (prev_state, action)
     parent: dict[CanonicalState, tuple[CanonicalState | None, str | None]] = {init: (None, None)}
     queue: deque[tuple[CanonicalState, int]] = deque([(init, 0)])
     expanded = 0
 
-    # 记录最接近终点的失败阻塞点，用于 Track C 诊断
-    best_fail: tuple[int, CanonicalState, str, str] | None = None  # (manhattan_dist, state, reason)
+    # 记录最接近终点的失败阻塞点（优先朝向终点迈步失败的方向）
+    best_fail: tuple[int, int, CanonicalState, str, str] | None = None
 
     def reconstruct(st: CanonicalState) -> tuple[list[str], list[tuple[int, int]]]:
         acts, coords = [], []
@@ -84,9 +83,12 @@ def bfs_search(
             nxt, err = engine.step(state, action, forbidden_zones=forb)
             if nxt is None:
                 if err and not err.startswith(("out_of_bounds", "wall", "forbidden_zone")):
+                    dx, dy = DIRS[action]
+                    next_dist = abs((state.x + dx) - goal[0]) + abs((state.y + dy) - goal[1])
                     dist = abs(state.x - goal[0]) + abs(state.y - goal[1])
-                    if best_fail is None or dist < best_fail[0]:
-                        best_fail = (dist, state, err, action)
+                    score = (dist, next_dist)
+                    if best_fail is None or score < best_fail[:2]:
+                        best_fail = (dist, next_dist, state, err, action)
                 continue
 
             if nxt in parent:
@@ -105,9 +107,8 @@ def bfs_search(
                 )
             queue.append((nxt, depth + 1))
 
-    # 队列彻底清空：严格 UNSAT
     if best_fail is not None:
-        _, fail_state, reason, failed_action = best_fail
+        _, _, fail_state, reason, failed_action = best_fail
         acts, coords = reconstruct(fail_state)
         return SearchResult(
             status=SearchStatus.UNSAT,
@@ -126,19 +127,39 @@ def bfs_search(
     )
 
 
+def _overall_status(reports: list[PredicateReport], structural_errors: list[str]) -> str:
+    if any(r.status == SearchStatus.UNKNOWN for r in reports):
+        return "UNKNOWN"
+    if structural_errors:
+        return "FAIL_PATCH_INVALID"
+    if all(r.passed for r in reports):
+        return "PASS"
+    failed_types = {r.predicate.type for r in reports if not r.passed}
+    if "locked_fields" in failed_types:
+        return "FAIL_LOCK"
+    if "max_edit_cost" in failed_types:
+        return "FAIL_BUDGET"
+    if "solvable" in failed_types:
+        return "FAIL_DEADLOCK"
+    return "FAIL_INTENT"
+
+
 def verify_level(
     level: Level,
     predicates: list[Predicate],
     patch: PatchProposal | None = None,
     lock_violations: list[str] | None = None,
+    structural_errors: list[str] | None = None,
+    base_level: Level | None = None,
     max_nodes: int = 150_000,
 ) -> ReproBundle:
     reports: list[PredicateReport] = []
     total_expanded = 0
+    struct_errs = list(structural_errors or [])
 
     for pred in predicates:
         if pred.type == "locked_fields":
-            viols = check_lock_violations(patch, pred.paths) if patch else []
+            viols = check_lock_violations(patch, pred.paths, base_level=base_level) if patch else []
             viols = list(dict.fromkeys(viols + (lock_violations or [])))
             passed = len(viols) == 0
             reports.append(PredicateReport(
@@ -160,6 +181,14 @@ def verify_level(
             ))
 
         elif pred.type == "solvable":
+            if struct_errs:
+                reports.append(PredicateReport(
+                    predicate=pred,
+                    passed=False,
+                    status=SearchStatus.UNSAT,
+                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
+                ))
+                continue
             res = bfs_search(level, max_nodes=max_nodes)
             total_expanded += res.expanded_nodes
             reports.append(PredicateReport(
@@ -172,6 +201,14 @@ def verify_level(
             ))
 
         elif pred.type == "must_pass_zone" and pred.zone:
+            if struct_errs:
+                reports.append(PredicateReport(
+                    predicate=pred,
+                    passed=False,
+                    status=SearchStatus.UNSAT,
+                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
+                ))
+                continue
             res = bfs_search(level, required_zones=[pred.zone], max_nodes=max_nodes)
             total_expanded += res.expanded_nodes
             reports.append(PredicateReport(
@@ -184,7 +221,14 @@ def verify_level(
             ))
 
         elif pred.type == "only_pass_zone" and pred.zone:
-            # 严格两步证明：1) 经过 zone 有解 (SAT)  2) 避开 zone 穷举无解 (UNSAT)，彻底排除第三条路
+            if struct_errs:
+                reports.append(PredicateReport(
+                    predicate=pred,
+                    passed=False,
+                    status=SearchStatus.UNSAT,
+                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
+                ))
+                continue
             res_with = bfs_search(level, required_zones=[pred.zone], max_nodes=max_nodes)
             res_without = bfs_search(level, forbidden_zones={pred.zone}, max_nodes=max_nodes)
             total_expanded += res_with.expanded_nodes + res_without.expanded_nodes
@@ -230,6 +274,14 @@ def verify_level(
                 ))
 
         elif pred.type == "require_distinct_routes" and pred.zone_a and pred.zone_b:
+            if struct_errs:
+                reports.append(PredicateReport(
+                    predicate=pred,
+                    passed=False,
+                    status=SearchStatus.UNSAT,
+                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
+                ))
+                continue
             res_a = bfs_search(level, required_zones=[pred.zone_a], forbidden_zones={pred.zone_b}, max_nodes=max_nodes)
             res_b = bfs_search(level, required_zones=[pred.zone_b], forbidden_zones={pred.zone_a}, max_nodes=max_nodes)
             total_expanded += res_a.expanded_nodes + res_b.expanded_nodes
@@ -251,23 +303,22 @@ def verify_level(
                 diagnostic=diag,
                 witness_actions=res_a.actions if res_a.status == SearchStatus.SAT else res_b.actions,
                 witness_coords=res_a.coords if res_a.status == SearchStatus.SAT else res_b.coords,
+                secondary_actions=res_b.actions if (res_a.status == SearchStatus.SAT and res_b.status == SearchStatus.SAT) else [],
+                secondary_coords=res_b.coords if (res_a.status == SearchStatus.SAT and res_b.status == SearchStatus.SAT) else [],
             ))
 
         else:
             raise ValueError(f"谓词缺少必要参数：{pred.type}")
 
-    init_st = GridEngine(level).initial_state()
+    engine = GridEngine(level)
+    init_st = engine.initial_state()
+    overall_passed = (not struct_errs) and all(r.passed for r in reports)
     return ReproBundle(
         level_id=level.level_id,
         random_seed=level.random_seed,
-        initial_state={
-            "x": init_st.x,
-            "y": init_st.y,
-            "energy": init_st.energy,
-            "pickup_mask": init_st.pickup_mask,
-            "key_mask": init_st.key_mask,
-        },
+        initial_state=engine.decode_state(init_st),
         search_budget={"max_nodes": max_nodes, "expanded_nodes": total_expanded},
-        overall_passed=all(r.passed for r in reports),
+        overall_passed=overall_passed,
+        overall_status=_overall_status(reports, struct_errs),
         predicate_results=reports,
     )
