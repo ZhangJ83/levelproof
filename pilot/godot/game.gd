@@ -15,6 +15,7 @@ var moves := 0
 var keys: Array[String] = []
 var pickups: Array[String] = []
 var opened_doors: Array[String] = []
+var triggers_fired: Array[String] = []
 var won := false
 var error: Variant = null
 var title := ""
@@ -33,7 +34,9 @@ func _ready() -> void:
 			"lp_zone":
 				if not zones.has(at):
 					zones[at] = []
-				zones[at].append(marker.get_meta("lp_zone"))
+				var zone_name := str(marker.get_meta("lp_zone"))
+				if not zones[at].has(zone_name):
+					zones[at].append(zone_name)
 	reset()
 
 func reset() -> void:
@@ -45,13 +48,23 @@ func reset() -> void:
 	opened_doors.clear()
 	moves = 0
 	error = null
+	triggers_fired.clear()
 	collect()
+	track_zones()
 	check_goal()
 	queue_redraw()
 
 func check_goal() -> void:
 	var goal: Array = rules["rules"]["goal"]
 	won = player == Vector2i(goal[0], goal[1])
+	if won:
+		triggers_fired.append("goal_reached")
+
+func track_zones() -> void:
+	var names: Array = zones.get(player, []).duplicate()
+	names.sort()
+	for zone in names:
+		triggers_fired.append("enter:" + str(zone))
 
 func collect() -> void:
 	var entity: Dictionary = entities.get(player, {})
@@ -60,18 +73,22 @@ func collect() -> void:
 			if not keys.has(entity["key"]):
 				keys.append(entity["key"])
 				keys.sort()
+				triggers_fired.append("key:" + entity["key"])
 		"energy_pack":
 			if not pickups.has(entity["id"]):
 				pickups.append(entity["id"])
 				pickups.sort()
 				energy = mini(rules["rules"]["max_energy"], energy + int(entity["amount"]))
+				triggers_fired.append("pickup:" + entity["id"])
 		"door":
 			if not opened_doors.has(entity["id"]):
 				opened_doors.append(entity["id"])
 				opened_doors.sort()
+				triggers_fired.append("door:" + entity["id"])
 
 func move_player(action: String) -> void:
 	error = null
+	triggers_fired.clear()
 	if won or moves >= rules["rules"]["max_steps"]:
 		error = "goal_reached" if won else "step_limit"
 		return
@@ -93,16 +110,18 @@ func move_player(action: String) -> void:
 			error = "insufficient_energy(have=%d,need=%d,at=(%d,%d))" % [energy, cost, next.x, next.y]
 		else:
 			energy -= cost
+			triggers_fired.append("tile_cost:%d" % cost)
 			moves += 1
 			player = next
 			collect()
+			track_zones()
 			check_goal()
 	queue_redraw()
 
 func snapshot(step: int, action: Variant = null) -> Dictionary:
 	return {"step": step, "action": action, "pos": [player.x, player.y], "energy": energy,
 		"keys": keys.duplicate(), "pickups": pickups.duplicate(), "opened_doors": opened_doors.duplicate(),
-		"goal_reached": won, "blocked_reason": error}
+		"goal_reached": won, "blocked_reason": error, "triggers_fired": triggers_fired.duplicate()}
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo:

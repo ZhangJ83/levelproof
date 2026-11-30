@@ -24,6 +24,9 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -42,12 +45,30 @@ jobs:
       - name: Record three contracts against Godot builds
         if: always()
         run: |
-          mkdir -p observation
+          mkdir -p observation/observations
           for name in amber sluice crosswind; do
             python cli.py godot-check --project pilot/godot --godot-bin "$LEVELPROOF_GODOT_BIN" \
               --scene "res://levels/$name.tscn" --contract "pilot/contracts/$name.json" \
-              --out "observation/$name.json"
+              --out "observation/observations/$name.json"
           done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+
+          root = Path("observation")
+          contracts = []
+          for file in sorted((root / "observations").glob("*.json")):
+              report = json.loads(file.read_bytes())
+              predicates = json.loads(Path(f"pilot/contracts/{file.stem}.json").read_bytes())
+              report["contract"] = {"id": file.stem, "predicates": predicates}
+              file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+              contracts.append({"contract_id": file.stem, "evidence": file.relative_to(root).as_posix(),
+                                "status": report["status"]})
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          receipt = {"mode": "OBSERVE", "commit": head, "contracts": contracts}
+          (root / "summary.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

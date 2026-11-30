@@ -90,3 +90,22 @@ def test_bypass_replays_in_godot():
     outcome = check_scene(PILOT, AMBER, godot_bin(), [Predicate(type="all_win_pass_zone", zone="catwalk")])
     assert outcome["repro_bundle"]["overall_status"] == "FAIL_INTENT"
     assert any(row["kind"] == "BYPASS_COUNTEREXAMPLE" and row["status"] == "PARITY_MATCH" for row in outcome["replays"])
+
+
+def test_runtime_trigger_order_is_checked_with_identical_final_state(tmp_path, monkeypatch):
+    project = tmp_path / "game"
+    shutil.copytree(PILOT, project, ignore=shutil.ignore_patterns(".godot"))
+    script = project / "game.gd"
+    source = script.read_text(encoding="utf-8")
+    changed = source.replace('triggers_fired.append("goal_reached")', 'triggers_fired.push_front("goal_reached")', 1)
+    assert changed != source
+    script.write_text(changed, encoding="utf-8")
+    monkeypatch.setattr(extractor, "GAME_SCRIPT_SHA256", sha256(changed.encode("utf-8")).hexdigest())
+    result = check_scene(project, AMBER, godot_bin(), [Predicate(type="solvable")])
+    assert result["repro_bundle"]["overall_passed"]
+    assert result["status"] == "PARITY_MISMATCH"
+    trace, = result["replays"]
+    assert trace["trace_protocol"] == "state+triggers-v1"
+    mismatch = trace["mismatch"]
+    assert mismatch["field"] == "triggers_fired" and mismatch["step"] == trace["steps"]
+    assert mismatch["expected"][-1] == mismatch["actual"][0] == "goal_reached"
