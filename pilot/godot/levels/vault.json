@@ -1,0 +1,21 @@
+{
+  "level_id": "vault",
+  "name": "05 · Reservoir Vault",
+  "width": 10,
+  "height": 5,
+  "random_seed": 42,
+  "rules": {
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      8,
+      1
+    ],
+    "initial_energy": 12,
+    "max_energy": 18,
+    "max_steps": 36,
+    "base_move_cost": 1
+  }
+}

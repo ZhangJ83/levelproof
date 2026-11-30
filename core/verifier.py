@@ -1,16 +1,33 @@
 from __future__ import annotations
+
 from collections import deque
+from dataclasses import dataclass
+from typing import Callable
+
 from core.engine import CanonicalState, DIRS, GridEngine
-from core.patcher import check_lock_violations
+from core.patcher import apply_patch, check_lock_violations, level_sha256, validate_patch_placement
 from core.schema import (
-    Level,
-    PatchProposal,
-    Predicate,
-    PredicateReport,
-    ReproBundle,
-    SearchResult,
-    SearchStatus,
+    FailureEvent, Level, PatchProposal, Predicate, PredicateReport, ReproBundle,
+    SearchResult, SearchStatus, PREDICATE_SCHEMA_VERSION, VERIFIER_ENGINE_VERSION,
 )
+
+Coord = tuple[int, int]
+Edge = tuple[Coord, Coord]
+
+
+@dataclass(frozen=True)
+class SearchNode:
+    state: CanonicalState
+    depth: int = 0
+    edges: frozenset[Edge] = frozenset()
+
+    @property
+    def coord(self) -> Coord:
+        return self.state.x, self.state.y
+
+
+def _edge(a: Coord, b: Coord) -> Edge:
+    return (a, b) if a <= b else (b, a)
 
 
 def bfs_search(
@@ -18,130 +35,171 @@ def bfs_search(
     required_zones: list[str] | None = None,
     forbidden_zones: set[str] | None = None,
     max_nodes: int = 150_000,
+    *,
+    sequence: list[str] | None = None,
+    route_guard: Predicate | None = None,
+    find_counterexample: bool = False,
+    forbidden_edges: frozenset[Edge] = frozenset(),
+    forbidden_supply: int = 0,
+    pair_check: Callable[[SearchNode, int], SearchResult] | None = None,
+    track_edges: bool = False,
 ) -> SearchResult:
-    req = required_zones or []
-    forb = forbidden_zones or set()
-    engine = GridEngine(level, tracked_zones=req)
-    target_zmask = (1 << len(req)) - 1
-
-    start_coord = level.rules.start
-    if forb and (engine.cell_all_zones.get(start_coord, set()) & forb):
-        return SearchResult(
-            status=SearchStatus.UNSAT,
-            expanded_nodes=0,
-            max_nodes=max_nodes,
-            diagnostic="起点位于禁止区域内，无合法解。",
-        )
-
-    init = engine.initial_state()
+    zones = list(dict.fromkeys(required_zones or []))
+    engine = GridEngine(level, tracked_zones=zones, sequence=sequence)
+    target_mask = (1 << len(zones)) - 1
+    target_stage = len(sequence or [])
+    forbidden = forbidden_zones or set()
+    start = SearchNode(engine.initial_state())
     goal = level.rules.goal
-    if (init.x, init.y) == goal and (init.zone_mask & target_zmask) == target_zmask:
-        return SearchResult(
-            status=SearchStatus.SAT,
-            expanded_nodes=1,
-            max_nodes=max_nodes,
-            actions=[],
-            coords=[start_coord],
-            diagnostic="起点即满足目标条件。",
-        )
-
-    parent: dict[CanonicalState, tuple[CanonicalState | None, str | None]] = {init: (None, None)}
-    queue: deque[tuple[CanonicalState, int]] = deque([(init, 0)])
     expanded = 0
+    parent: dict[SearchNode, tuple[SearchNode, str] | None] = {start: None}
+    queue = deque([start])
+    best_failure: tuple[tuple[int, int], SearchNode, str, str, Coord] | None = None
 
-    # 记录最接近终点的失败阻塞点（优先朝向终点迈步失败的方向）
-    best_fail: tuple[int, int, CanonicalState, str, str] | None = None
+    def path(node: SearchNode) -> tuple[list[str], list[Coord]]:
+        actions: list[str] = []
+        coords = [node.coord]
+        while parent[node] is not None:
+            node, action = parent[node]
+            actions.append(action)
+            coords.append(node.coord)
+        return actions[::-1], coords[::-1]
 
-    def reconstruct(st: CanonicalState) -> tuple[list[str], list[tuple[int, int]]]:
-        acts, coords = [], []
-        cur: CanonicalState | None = st
-        while cur is not None:
-            coords.append((cur.x, cur.y))
-            prev, act = parent[cur]
-            if act is not None:
-                acts.append(act)
-            cur = prev
-        acts.reverse()
-        coords.reverse()
-        return acts, coords
+    def result(status: SearchStatus, diagnostic: str, **details) -> SearchResult:
+        return SearchResult(status=status, diagnostic=diagnostic, expanded_nodes=expanded,
+                            max_nodes=max_nodes, **details)
+
+    if engine.cell_all_zones.get(start.coord, set()) & forbidden or start.state.pickup_mask & forbidden_supply:
+        return result(SearchStatus.UNSAT, "起点不满足路线隔离条件。")
+
+    seen = {(start.state, start.depth if route_guard else 0, start.edges)}
 
     while queue:
         if expanded >= max_nodes:
-            return SearchResult(
-                status=SearchStatus.UNKNOWN,
-                expanded_nodes=expanded,
-                max_nodes=max_nodes,
-                diagnostic=f"搜索节点达到上限 {max_nodes}，无法判定可解性（UNKNOWN）。",
-            )
-        state, depth = queue.popleft()
+            return result(SearchStatus.UNKNOWN, f"搜索节点达到上限 {max_nodes}。")
+        node = queue.popleft()
         expanded += 1
-
-        if depth >= level.rules.max_steps:
+        if node.coord == goal:
+            matches = node.state.zone_mask == target_mask and node.state.seq_stage == target_stage
+            if route_guard:
+                matches = matches and (
+                    (route_guard.min_steps is None or node.depth >= route_guard.min_steps)
+                    and (route_guard.max_steps is None or node.depth <= route_guard.max_steps)
+                    and (route_guard.max_remaining_energy is None or node.state.energy <= route_guard.max_remaining_energy)
+                )
+            if matches != find_counterexample:
+                if pair_check:
+                    other = pair_check(node, max_nodes - expanded)
+                    expanded += other.expanded_nodes
+                    if other.status == SearchStatus.UNKNOWN:
+                        return result(SearchStatus.UNKNOWN, "双路线隔离检查用尽共享搜索预算。")
+                    if other.status != SearchStatus.SAT:
+                        continue
+                actions, coords = path(node)
+                return result(SearchStatus.SAT, f"找到合法通关轨迹，步数={node.depth}，剩余能量={node.state.energy}。",
+                              actions=actions, coords=coords)
+            # The first visit to the goal ends play, including a nonconforming win.
+            continue
+        if node.depth >= level.rules.max_steps:
             continue
 
-        for action in DIRS:
-            nxt, err = engine.step(state, action, forbidden_zones=forb)
-            if nxt is None:
-                if err and not err.startswith(("out_of_bounds", "wall", "forbidden_zone")):
-                    dx, dy = DIRS[action]
-                    next_dist = abs((state.x + dx) - goal[0]) + abs((state.y + dy) - goal[1])
-                    dist = abs(state.x - goal[0]) + abs(state.y - goal[1])
-                    score = (dist, next_dist)
-                    if best_fail is None or score < best_fail[:2]:
-                        best_fail = (dist, next_dist, state, err, action)
+        for action, (dx, dy) in DIRS.items():
+            destination = node.coord[0] + dx, node.coord[1] + dy
+            edge = _edge(node.coord, destination)
+            if edge in forbidden_edges:
                 continue
-
-            if nxt in parent:
+            state, error = engine.step(node.state, action, forbidden_zones=forbidden)
+            if state is None:
+                if error and not error.startswith(("out_of_bounds", "wall", "forbidden_zone")):
+                    score = (abs(node.coord[0] - goal[0]) + abs(node.coord[1] - goal[1]),
+                             abs(destination[0] - goal[0]) + abs(destination[1] - goal[1]))
+                    if best_failure is None or score < best_failure[0]:
+                        best_failure = score, node, action, error, destination
                 continue
-            parent[nxt] = (state, action)
+            if state.pickup_mask & forbidden_supply:
+                continue
+            edges = node.edges | {edge} if track_edges else node.edges
+            child = SearchNode(state, node.depth + 1, edges)
+            key = (state, child.depth if route_guard else 0, edges)
+            if key in seen:
+                continue
+            seen.add(key)
+            parent[child] = (node, action)
+            queue.append(child)
 
-            if (nxt.x, nxt.y) == goal and (nxt.zone_mask & target_zmask) == target_zmask:
-                acts, coords = reconstruct(nxt)
-                return SearchResult(
-                    status=SearchStatus.SAT,
-                    expanded_nodes=expanded,
-                    max_nodes=max_nodes,
-                    actions=acts,
-                    coords=coords,
-                    diagnostic=f"找到合法通关轨迹，步数={len(acts)}，剩余能量={nxt.energy}。",
-                )
-            queue.append((nxt, depth + 1))
+    if best_failure:
+        _, node, action, reason, destination = best_failure
+        actions, coords = path(node)
+        return result(SearchStatus.UNSAT, f"穷举无解。诊断阻塞点 {node.coord}：{reason}",
+                      actions=actions, coords=coords, blocked_at=node.coord,
+                      terminal_failure_event=FailureEvent(step=len(actions) + 1, from_coord=node.coord,
+                                                          attempted_action=action, to_coord=destination, reason=reason))
+    return result(SearchStatus.UNSAT, "在步数与规则限制内穷举无满足条件的通关路径。")
 
-    if best_fail is not None:
-        _, _, fail_state, reason, failed_action = best_fail
-        acts, coords = reconstruct(fail_state)
-        return SearchResult(
-            status=SearchStatus.UNSAT,
-            expanded_nodes=expanded,
-            max_nodes=max_nodes,
-            actions=acts + [failed_action],
-            coords=coords,
-            blocked_at=(fail_state.x, fail_state.y),
-            diagnostic=f"穷举无解（UNSAT）。最远到达 ({fail_state.x},{fail_state.y})，阻塞原因：{reason}",
+
+def _route_pair(level: Level, pred: Predicate, max_nodes: int) -> tuple[SearchResult, SearchResult | None]:
+    first_zone, second_zone = pred.referenced_zones()
+    options_a = dict(required_zones=[first_zone], forbidden_zones={second_zone})
+    options_b = dict(required_zones=[second_zone], forbidden_zones={first_zone})
+    if pred.isolation_mode == "zone_exclusive":
+        return bfs_search(level, **options_a, max_nodes=max_nodes), bfs_search(level, **options_b, max_nodes=max_nodes)
+    second = None
+
+    def pair_check(node: SearchNode, remaining: int) -> SearchResult:
+        nonlocal second
+        second = bfs_search(
+            level, **options_b, max_nodes=remaining,
+            forbidden_edges=node.edges,
+            forbidden_supply=node.state.pickup_mask if pred.isolation_mode == "supply_independent" else 0,
         )
-    return SearchResult(
-        status=SearchStatus.UNSAT,
-        expanded_nodes=expanded,
-        max_nodes=max_nodes,
-        diagnostic="穷举无解（UNSAT）：在步数与规则限制内不存在合法通关路径。",
-    )
+        return second
+
+    first = bfs_search(level, **options_a, max_nodes=max_nodes, pair_check=pair_check,
+                       track_edges=pred.isolation_mode == "edge_disjoint")
+    # The first result already counts the shared search budget spent on route B.
+    return first, second.model_copy(update={"expanded_nodes": 0}) if second and first.status == SearchStatus.SAT else None
 
 
-def _overall_status(reports: list[PredicateReport], structural_errors: list[str]) -> str:
+def _overall_status(reports: list[PredicateReport], errors: list[str]) -> str:
     if any(r.status == SearchStatus.UNKNOWN for r in reports):
         return "UNKNOWN"
-    if structural_errors:
-        return "FAIL_PATCH_INVALID"
-    if all(r.passed for r in reports):
-        return "PASS"
+    if errors:
+        return "CONFLICT_STALE_LEVEL" if "CONFLICT_STALE_LEVEL" in errors else "FAIL_PATCH_INVALID"
     failed_types = {r.predicate.type for r in reports if not r.passed}
-    if "locked_fields" in failed_types:
-        return "FAIL_LOCK"
-    if "max_edit_cost" in failed_types:
-        return "FAIL_BUDGET"
-    if "solvable" in failed_types:
-        return "FAIL_DEADLOCK"
-    return "FAIL_INTENT"
+    for kind, status in (("locked_fields", "FAIL_LOCK"), ("max_edit_cost", "FAIL_BUDGET"), ("solvable", "FAIL_DEADLOCK")):
+        if kind in failed_types:
+            return status
+    return "FAIL_INTENT" if failed_types else "PASS"
+
+
+def _path_evidence(pred: Predicate, witness: SearchResult, escape: SearchResult | None = None,
+                   secondary: SearchResult | None = None) -> PredicateReport:
+    compared = [r for r in (witness, escape, secondary) if r is not None]
+    if any(r.status == SearchStatus.UNKNOWN for r in compared):
+        return PredicateReport(predicate=pred, passed=False, status=SearchStatus.UNKNOWN,
+                               diagnostic="搜索达到节点上限，拒绝通过。", evidence_kind="UNKNOWN_EXHAUSTED")
+    bypass = escape is not None and escape.status == SearchStatus.SAT
+    blocked = next((r for r in (witness, secondary) if r is not None and r.status == SearchStatus.UNSAT), None)
+    passed = blocked is None and not bypass
+    diagnostic = witness.diagnostic
+    kind = "WIN_WITNESS"
+    if bypass:
+        diagnostic = f"发现不满足 {pred.type} 的通关反例（{len(escape.actions)} 步）。"
+        kind = "BYPASS_COUNTEREXAMPLE"
+    elif blocked:
+        diagnostic = blocked.diagnostic
+        kind = "DEADLOCK_BLOCKED"
+    if pred.type == "require_distinct_routes":
+        diagnostic = f"{pred.isolation_mode}: {diagnostic}"
+    return PredicateReport(
+        predicate=pred, passed=passed, status=SearchStatus.SAT if passed else SearchStatus.UNSAT,
+        diagnostic=diagnostic, evidence_kind=kind,
+        witness_actions=witness.actions, witness_coords=witness.coords,
+        secondary_actions=secondary.actions if secondary and secondary.status == SearchStatus.SAT else [],
+        secondary_coords=secondary.coords if secondary and secondary.status == SearchStatus.SAT else [],
+        escape_actions=escape.actions if bypass else [], escape_coords=escape.coords if bypass else [],
+        terminal_failure_event=witness.terminal_failure_event if not bypass else None,
+    )
 
 
 def verify_level(
@@ -152,173 +210,74 @@ def verify_level(
     structural_errors: list[str] | None = None,
     base_level: Level | None = None,
     max_nodes: int = 150_000,
+    *,
+    build_id: str = "abstract-only",
+    model_identity: dict | None = None,
 ) -> ReproBundle:
     reports: list[PredicateReport] = []
+    warnings: list[str] = []
     total_expanded = 0
-    struct_errs = list(structural_errors or [])
+    errors = list(structural_errors or [])
+    base_hash = level_sha256(base_level or level)
+    if patch and patch.base_level_sha256 and patch.base_level_sha256 != base_hash:
+        errors.append("CONFLICT_STALE_LEVEL")
+    if patch and base_level is not None and not errors:
+        errors.extend(validate_patch_placement(base_level, patch))
+        if not errors and level_sha256(apply_patch(base_level, patch)[0]) != level_sha256(level):
+            errors.append("PATCH_RESULT_MISMATCH")
 
     for pred in predicates:
-        if pred.type == "locked_fields":
-            viols = check_lock_violations(patch, pred.paths, base_level=base_level) if patch else []
-            viols = list(dict.fromkeys(viols + (lock_violations or [])))
-            passed = len(viols) == 0
-            reports.append(PredicateReport(
-                predicate=pred,
-                passed=passed,
-                status=SearchStatus.SAT if passed else SearchStatus.UNSAT,
-                diagnostic="未触碰锁定字段。" if passed else f"非法修改锁定字段：{', '.join(viols)}",
-            ))
+        missing = set(pred.referenced_zones()) - level.zones.keys()
+        if missing:
+            raise ValueError(f"谓词 {pred.type} 引用了未知区域：{sorted(missing)}")
+        if pred.schema_version == "1.0":
+            warnings.append("legacy_existential: must_pass_zone 仅检验存在性，请迁移至明确的 v2 谓词。"
+                            if pred.type == "must_pass_zone" else "检测到历史 1.0 谓词。")
 
-        elif pred.type == "max_edit_cost":
-            cost = sum(op.edit_cost for op in (patch.operations if patch else []))
-            budget = pred.budget or 0
-            passed = cost <= budget
-            reports.append(PredicateReport(
-                predicate=pred,
-                passed=passed,
-                status=SearchStatus.SAT if passed else SearchStatus.UNSAT,
-                diagnostic=f"编辑代价 {cost} / 预算 {budget}。",
-            ))
-
-        elif pred.type == "solvable":
-            if struct_errs:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNSAT,
-                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
-                ))
-                continue
-            res = bfs_search(level, max_nodes=max_nodes)
-            total_expanded += res.expanded_nodes
-            reports.append(PredicateReport(
-                predicate=pred,
-                passed=res.status == SearchStatus.SAT,
-                status=res.status,
-                diagnostic=res.diagnostic,
-                witness_actions=res.actions,
-                witness_coords=res.coords,
-            ))
-
-        elif pred.type == "must_pass_zone" and pred.zone:
-            if struct_errs:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNSAT,
-                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
-                ))
-                continue
-            res = bfs_search(level, required_zones=[pred.zone], max_nodes=max_nodes)
-            total_expanded += res.expanded_nodes
-            reports.append(PredicateReport(
-                predicate=pred,
-                passed=res.status == SearchStatus.SAT,
-                status=res.status,
-                diagnostic=res.diagnostic,
-                witness_actions=res.actions,
-                witness_coords=res.coords,
-            ))
-
-        elif pred.type == "only_pass_zone" and pred.zone:
-            if struct_errs:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNSAT,
-                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
-                ))
-                continue
-            res_with = bfs_search(level, required_zones=[pred.zone], max_nodes=max_nodes)
-            res_without = bfs_search(level, forbidden_zones={pred.zone}, max_nodes=max_nodes)
-            total_expanded += res_with.expanded_nodes + res_without.expanded_nodes
-
-            if res_with.status == SearchStatus.UNKNOWN or res_without.status == SearchStatus.UNKNOWN:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNKNOWN,
-                    diagnostic=f"验证 {pred.zone} 唯一性时触发节点上限（UNKNOWN），拒绝通过。",
-                ))
-            elif res_with.status != SearchStatus.SAT:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNSAT,
-                    diagnostic=f"经由目标区域 {pred.zone} 无解：{res_with.diagnostic}",
-                    witness_actions=res_with.actions,
-                    witness_coords=res_with.coords,
-                ))
-            elif res_without.status == SearchStatus.SAT:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNSAT,
-                    diagnostic=(
-                        f"发现绕开 {pred.zone} 的逃逸通关路径（步数={len(res_without.actions)}），"
-                        f"坐标序列={res_without.coords}，不满足唯一路线要求。"
-                    ),
-                    witness_actions=res_with.actions,
-                    witness_coords=res_with.coords,
-                    escape_actions=res_without.actions,
-                    escape_coords=res_without.coords,
-                ))
+        if pred.type in {"locked_fields", "max_edit_cost"}:
+            if pred.type == "locked_fields":
+                violations = list(lock_violations or [])
+                if patch:
+                    violations.extend(check_lock_violations(patch, pred.paths, base_level=base_level,
+                                                           constraints=pred.constraint_locks))
+                passed = not violations
+                diagnostic = "未触碰锁定约束。" if passed else f"非法修改锁定约束：{', '.join(dict.fromkeys(violations))}"
             else:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=True,
-                    status=SearchStatus.SAT,
-                    diagnostic=f"已证明 {pred.zone} 存在通关解，且穷举排除所有不经过 {pred.zone} 的逃逸路径。",
-                    witness_actions=res_with.actions,
-                    witness_coords=res_with.coords,
-                ))
+                cost = sum(op.edit_cost for op in patch.operations) if patch else 0
+                passed = cost <= pred.budget
+                diagnostic = f"编辑代价 {cost} / 预算 {pred.budget}。"
+            reports.append(PredicateReport(predicate=pred, passed=passed, diagnostic=diagnostic,
+                                           status=SearchStatus.SAT if passed else SearchStatus.UNSAT))
+            continue
 
-        elif pred.type == "require_distinct_routes" and pred.zone_a and pred.zone_b:
-            if struct_errs:
-                reports.append(PredicateReport(
-                    predicate=pred,
-                    passed=False,
-                    status=SearchStatus.UNSAT,
-                    diagnostic=f"补丁存在结构冲突：{'；'.join(struct_errs)}",
-                ))
-                continue
-            res_a = bfs_search(level, required_zones=[pred.zone_a], forbidden_zones={pred.zone_b}, max_nodes=max_nodes)
-            res_b = bfs_search(level, required_zones=[pred.zone_b], forbidden_zones={pred.zone_a}, max_nodes=max_nodes)
-            total_expanded += res_a.expanded_nodes + res_b.expanded_nodes
+        if errors:
+            reports.append(PredicateReport(predicate=pred, passed=False, status=SearchStatus.UNSAT,
+                                           diagnostic="补丁验证失败：" + "、".join(errors)))
+            continue
 
-            if res_a.status == SearchStatus.UNKNOWN or res_b.status == SearchStatus.UNKNOWN:
-                status, passed = SearchStatus.UNKNOWN, False
-                diag = "双路线独立性搜索触及上限（UNKNOWN）。"
-            elif res_a.status == SearchStatus.SAT and res_b.status == SearchStatus.SAT:
-                status, passed = SearchStatus.SAT, True
-                diag = f"两条独立路线均已验证：{pred.zone_a}({len(res_a.actions)}步) 与 {pred.zone_b}({len(res_b.actions)}步)。"
-            else:
-                status, passed = SearchStatus.UNSAT, False
-                diag = f"{pred.zone_a}={res_a.status.value} ({res_a.diagnostic}) | {pred.zone_b}={res_b.status.value} ({res_b.diagnostic})"
-
-            reports.append(PredicateReport(
-                predicate=pred,
-                passed=passed,
-                status=status,
-                diagnostic=diag,
-                witness_actions=res_a.actions if res_a.status == SearchStatus.SAT else res_b.actions,
-                witness_coords=res_a.coords if res_a.status == SearchStatus.SAT else res_b.coords,
-                secondary_actions=res_b.actions if (res_a.status == SearchStatus.SAT and res_b.status == SearchStatus.SAT) else [],
-                secondary_coords=res_b.coords if (res_a.status == SearchStatus.SAT and res_b.status == SearchStatus.SAT) else [],
-            ))
-
+        escape = secondary = None
+        if pred.type == "require_distinct_routes":
+            witness, secondary = _route_pair(level, pred, max_nodes)
         else:
-            raise ValueError(f"谓词缺少必要参数：{pred.type}")
+            checks = dict(required_zones=pred.referenced_zones() if pred.type != "ordered_pass" else [],
+                          sequence=pred.sequence, route_guard=pred if pred.type == "route_budget_guard" else None,
+                          max_nodes=max_nodes)
+            witness = bfs_search(level, **checks)
+            if pred.type in {"all_win_pass_zone", "only_pass_zone"}:
+                escape = bfs_search(level, forbidden_zones={pred.zone}, max_nodes=max_nodes)
+            elif pred.type in {"ordered_pass", "joint_pass_zones", "route_budget_guard"} and pred.quantifier == "all_winning":
+                escape = bfs_search(level, **checks, find_counterexample=True)
+        total_expanded += sum(r.expanded_nodes for r in (witness, escape, secondary) if r is not None)
+        reports.append(_path_evidence(pred, witness, escape, secondary))
 
+    status = _overall_status(reports, errors)
     engine = GridEngine(level)
-    init_st = engine.initial_state()
-    overall_passed = (not struct_errs) and all(r.passed for r in reports)
     return ReproBundle(
-        level_id=level.level_id,
-        random_seed=level.random_seed,
-        initial_state=engine.decode_state(init_st),
+        bundle_version="2.0", verifier_engine_version=VERIFIER_ENGINE_VERSION,
+        predicate_schema_version=PREDICATE_SCHEMA_VERSION, build_id=build_id, model_identity=model_identity,
+        base_level_sha256=base_hash, patched_level_sha256=level_sha256(level),
+        patch_applied=patch if status == "PASS" else None, warnings=list(dict.fromkeys(warnings)),
+        level_id=level.level_id, random_seed=level.random_seed, initial_state=engine.decode_state(engine.initial_state()),
         search_budget={"max_nodes": max_nodes, "expanded_nodes": total_expanded},
-        overall_passed=overall_passed,
-        overall_status=_overall_status(reports, struct_errs),
-        predicate_results=reports,
+        overall_passed=status == "PASS", overall_status=status, predicate_results=reports,
     )

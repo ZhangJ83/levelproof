@@ -61,7 +61,7 @@ def bridge_fixture(intent: str) -> tuple[list[Predicate], PatchProposal]:
 def one_way_fixture() -> tuple[list[Predicate], PatchProposal]:
     predicates = [
         Predicate(type="solvable"),
-        Predicate(type="must_pass_zone", zone="key_route"),
+        Predicate(type="ordered_pass", sequence=["key_route", "west_passage"]),
         Predicate(type="only_pass_zone", zone="west_passage"),
         Predicate(type="locked_fields", paths=["tiles[4,2]", "entities[k1]", "entities[d1]"]),
         Predicate(type="max_edit_cost", budget=3),

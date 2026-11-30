@@ -1,0 +1,4 @@
+[
+  {"type": "solvable"},
+  {"type": "ordered_pass", "sequence": ["key_chamber", "return_chute"], "quantifier": "all_winning"}
+]

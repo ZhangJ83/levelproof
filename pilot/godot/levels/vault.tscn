@@ -1,0 +1,275 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://game.gd" id="1"]
+[node name="Vault" type="Node2D"]
+script = ExtResource("1")
+metadata/lp_rules = "res://levels/vault.json"
+
+[node name="T_0_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_0_0"
+metadata/lp_x = 0
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_1_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_1_0"
+metadata/lp_x = 1
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_2_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_2_0"
+metadata/lp_x = 2
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_3_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_3_0"
+metadata/lp_x = 3
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_4_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_4_0"
+metadata/lp_x = 4
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_5_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_5_0"
+metadata/lp_x = 5
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_6_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_6_0"
+metadata/lp_x = 6
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_7_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_7_0"
+metadata/lp_x = 7
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_8_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_8_0"
+metadata/lp_x = 8
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_9_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_9_0"
+metadata/lp_x = 9
+metadata/lp_y = 0
+metadata/lp_type = "wall"
+
+[node name="T_0_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_0_1"
+metadata/lp_x = 0
+metadata/lp_y = 1
+metadata/lp_type = "wall"
+
+[node name="T_3_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_3_1"
+metadata/lp_x = 3
+metadata/lp_y = 1
+metadata/lp_type = "bridge"
+metadata/lp_cost = 3
+
+[node name="E_5_1" type="Node" parent="."]
+metadata/lp_group = "lp_entity"
+metadata/lp_id = "E_5_1"
+metadata/lp_x = 5
+metadata/lp_y = 1
+metadata/lp_type = "door"
+metadata/lp_key = "red"
+
+[node name="T_9_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_9_1"
+metadata/lp_x = 9
+metadata/lp_y = 1
+metadata/lp_type = "wall"
+
+[node name="T_0_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_0_2"
+metadata/lp_x = 0
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_2_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_2_2"
+metadata/lp_x = 2
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_3_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_3_2"
+metadata/lp_x = 3
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_4_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_4_2"
+metadata/lp_x = 4
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_6_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_6_2"
+metadata/lp_x = 6
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_7_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_7_2"
+metadata/lp_x = 7
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_9_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_9_2"
+metadata/lp_x = 9
+metadata/lp_y = 2
+metadata/lp_type = "wall"
+
+[node name="T_0_3" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_0_3"
+metadata/lp_x = 0
+metadata/lp_y = 3
+metadata/lp_type = "wall"
+
+[node name="E_3_3" type="Node" parent="."]
+metadata/lp_group = "lp_entity"
+metadata/lp_id = "E_3_3"
+metadata/lp_x = 3
+metadata/lp_y = 3
+metadata/lp_type = "energy_pack"
+metadata/lp_amount = 5
+
+[node name="E_7_3" type="Node" parent="."]
+metadata/lp_group = "lp_entity"
+metadata/lp_id = "E_7_3"
+metadata/lp_x = 7
+metadata/lp_y = 3
+metadata/lp_type = "key"
+metadata/lp_key = "red"
+
+[node name="T_9_3" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_9_3"
+metadata/lp_x = 9
+metadata/lp_y = 3
+metadata/lp_type = "wall"
+
+[node name="T_0_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_0_4"
+metadata/lp_x = 0
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_1_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_1_4"
+metadata/lp_x = 1
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_2_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_2_4"
+metadata/lp_x = 2
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_3_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_3_4"
+metadata/lp_x = 3
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_4_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_4_4"
+metadata/lp_x = 4
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_5_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_5_4"
+metadata/lp_x = 5
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_6_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_6_4"
+metadata/lp_x = 6
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_7_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_7_4"
+metadata/lp_x = 7
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_8_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_8_4"
+metadata/lp_x = 8
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="T_9_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "T_9_4"
+metadata/lp_x = 9
+metadata/lp_y = 4
+metadata/lp_type = "wall"
+
+[node name="Z_reservoir_3_3" type="Node" parent="."]
+metadata/lp_group = "lp_zone"
+metadata/lp_id = "Z_reservoir_3_3"
+metadata/lp_x = 3
+metadata/lp_y = 3
+metadata/lp_zone = "reservoir"
+
+[node name="Z_key_chamber_7_3" type="Node" parent="."]
+metadata/lp_group = "lp_zone"
+metadata/lp_id = "Z_key_chamber_7_3"
+metadata/lp_x = 7
+metadata/lp_y = 3
+metadata/lp_zone = "key_chamber"
+
+[node name="Z_vault_gate_5_1" type="Node" parent="."]
+metadata/lp_group = "lp_zone"
+metadata/lp_id = "Z_vault_gate_5_1"
+metadata/lp_x = 5
+metadata/lp_y = 1
+metadata/lp_zone = "vault_gate"

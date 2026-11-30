@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 
 from openai import OpenAIError
 from pydantic import ValidationError
+from agent.intent_compiler import BEHAVIORAL_PREDICATES
 from agent.llm_client import build_llm_client, extract_json, model_options
 from agent.repair_loop import run_cegis_repair
 from core.patcher import apply_patch, check_lock_violations, validate_patch_placement
@@ -59,7 +60,7 @@ def evaluate_patch(level: Level, patch: PatchProposal, full_predicates: list[Pre
     budget_ok = checks.get("max_edit_cost", True)
     intent_ok = all(
         r.passed for r in report.predicate_results
-        if r.predicate.type in ("must_pass_zone", "only_pass_zone", "require_distinct_routes")
+        if r.predicate.type in (BEHAVIORAL_PREDICATES | {"must_pass_zone"}) - {"solvable"}
     )
     return {
         "overall_passed": report.overall_passed,

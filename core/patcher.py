@@ -1,6 +1,13 @@
 from __future__ import annotations
 from copy import deepcopy
-from core.schema import Level, PatchOp, PatchProposal, Tile
+from hashlib import sha256
+import json
+from core.schema import ConstraintLock, Level, PatchOp, PatchProposal, Tile
+
+
+def level_sha256(level: Level) -> str:
+    encoded = json.dumps(level.model_dump(mode="json"), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def _op_touched_paths(op: PatchOp) -> list[str]:
@@ -21,35 +28,65 @@ def _op_touched_paths(op: PatchOp) -> list[str]:
 
 
 def _matches_lock(touched: str, lock: str) -> bool:
-    return touched == lock or touched.startswith(lock + ".") or lock.startswith(touched + ".")
+    return any(touched == lock or touched.startswith(lock + sep) or lock.startswith(touched + sep)
+               for sep in (".", "["))
 
 
 def check_lock_violations(
     patch: PatchProposal,
     locked_fields: list[str],
     base_level: Level | None = None,
+    *,
+    constraints: list[ConstraintLock] | None = None,
 ) -> list[str]:
-    """Check whether any patch operation touches a locked field or collides with a locked entity."""
+    """Check field locks, entity occupancy and explicit positional constraints."""
+    if constraints and base_level is None:
+        return ["位置约束需要原始关卡。"]
+    entities = {e.id: e for e in base_level.entities} if base_level else {}
     violations: list[str] = []
-    entity_coords = {(e.x, e.y): e.id for e in base_level.entities} if base_level else {}
 
     for op in patch.operations:
-        touched_paths = list(_op_touched_paths(op))
-        if op.op == "add_entity" and op.entity:
-            occupant = entity_coords.get((op.entity.x, op.entity.y))
-            if occupant and occupant != op.entity.id:
-                touched_paths.append(f"entities[{occupant}]")
+        touched_paths = _op_touched_paths(op)
+        entity = op.entity or entities.get(op.entity_id)
+        origin = dest = None
+        if op.op in {"set_tile", "set_tile_cost"} and op.x is not None and op.y is not None:
+            dest = op.x, op.y
+        if entity is not None:
+            if op.op in {"move_entity", "remove_entity"}:
+                origin = entity.x, entity.y
+            if op.op == "add_entity":
+                dest = entity.x, entity.y
+            elif op.op == "move_entity" and op.to_x is not None and op.to_y is not None:
+                dest = op.to_x, op.to_y
+            if dest is not None:
+                touched_paths += [f"entities[{e.id}]" for e in entities.values()
+                                  if (e.x, e.y) == dest and e.id != entity.id]
 
-        for touched in touched_paths:
-            for lock in locked_fields:
-                if _matches_lock(touched, lock):
-                    violations.append(f"{op.op} 触碰了 {lock}")
+        for lock in locked_fields:
+            if any(_matches_lock(touched, lock) for touched in touched_paths):
+                violations.append(f"{op.op} 触碰了 {lock}")
+        for constraint in constraints or []:
+            target = constraint.x, constraint.y
+            if constraint.type == "immutable_tile_behavior" and target in (origin, dest):
+                violations.append(f"{op.op} 触碰了 immutable_tile_behavior{target}")
+            if (constraint.type == "no_compensate_adjacent" and entity is not None
+                    and entity.type == "energy_pack" and dest is not None
+                    and abs(dest[0] - target[0]) + abs(dest[1] - target[1]) <= constraint.radius):
+                violations.append(f"{op.op} 触碰了 no_compensate_adjacent{target}")
+
+        if entity is not None:
+            if op.op == "remove_entity":
+                entities.pop(entity.id, None)
+            elif op.op in {"move_entity", "add_entity"} and dest is not None:
+                entities[entity.id] = entity.model_copy(update={"x": dest[0], "y": dest[1]})
 
     return list(dict.fromkeys(violations))
 
 
 def validate_patch_placement(level: Level, patch: PatchProposal) -> list[str]:
     """Validate coordinate bounds, wall collisions, and entity overlap before applying a patch."""
+    if patch.base_level_sha256 and patch.base_level_sha256 != level_sha256(level):
+        return ["CONFLICT_STALE_LEVEL"]
     errors: list[str] = []
     tile_idx = {(t.x, t.y): t.model_copy(deep=True) for t in level.tiles}
     entities = {e.id: e.model_copy(deep=True) for e in level.entities}
@@ -165,6 +202,8 @@ def validate_patch_placement(level: Level, patch: PatchProposal) -> list[str]:
 
 
 def apply_patch(level: Level, patch: PatchProposal) -> tuple[Level, list[dict]]:
+    if patch.base_level_sha256 and patch.base_level_sha256 != level_sha256(level):
+        raise ValueError("CONFLICT_STALE_LEVEL")
     new_lvl = deepcopy(level)
     tile_idx = {(t.x, t.y): t for t in new_lvl.tiles}
     diffs: list[dict] = []
@@ -189,7 +228,7 @@ def apply_patch(level: Level, patch: PatchProposal) -> tuple[Level, list[dict]]:
             diffs.append({"op": op.op, "at": [op.x, op.y], "before": before, "after": op.move_cost})
 
         elif op.op == "add_entity" and op.entity:
-            new_lvl.entities = [e for e in new_lvl.entities if e.id != op.entity.id] + [op.entity]
+            new_lvl.entities = [e for e in new_lvl.entities if e.id != op.entity.id] + [op.entity.model_copy(deep=True)]
             diffs.append({"op": op.op, "at": [op.entity.x, op.entity.y], "after": op.entity.model_dump()})
 
         elif op.op == "remove_entity" and op.entity_id:

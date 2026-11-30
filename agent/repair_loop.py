@@ -6,7 +6,8 @@ from pydantic import BaseModel, Field, ValidationError
 from agent.intent_compiler import compile_intent_to_predicates
 from agent.llm_client import build_llm_client, extract_json, model_options
 from core.engine import DIRS, GridEngine
-from core.patcher import apply_patch, check_lock_violations, validate_patch_placement
+from core.patcher import apply_patch, check_lock_violations, level_sha256, validate_patch_placement
+from core.patch_ranker import rank_candidates
 from core.schema import Level, PatchProposal, Predicate, ReproBundle, SearchStatus
 from core.verifier import bfs_search, verify_level
 
@@ -109,14 +110,14 @@ def route_diagnostics(level: Level, predicates: list[Predicate], max_nodes: int)
     engine = GridEngine(level)
     diagnostics = []
     for predicate in predicates:
-        if predicate.type in ("must_pass_zone", "only_pass_zone") and predicate.zone:
+        if predicate.type in {"must_pass_zone", "exists_pass_zone", "all_win_pass_zone", "only_pass_zone"} and predicate.zone:
             queries = [(predicate.zone, set())]
         elif predicate.type == "require_distinct_routes" and predicate.zone_a and predicate.zone_b:
             queries = [(predicate.zone_a, {predicate.zone_b}), (predicate.zone_b, {predicate.zone_a})]
         else:
             continue
         for zone, forbidden in queries:
-            preferred = forbidden or (set(level.zones) - {zone} if predicate.type == "only_pass_zone" else set())
+            preferred = forbidden or (set(level.zones) - {zone} if predicate.type in {"only_pass_zone", "all_win_pass_zone"} else set())
             route = bfs_search(probe, [zone], preferred, max_nodes=min(max_nodes, 8000))
             if route.status != SearchStatus.SAT and preferred != forbidden:
                 route = bfs_search(probe, [zone], forbidden, max_nodes=min(max_nodes, 8000))
@@ -179,10 +180,6 @@ def _ascii_map(level: Level) -> list[str]:
                 chars.append(".")
         rows.append(f"y={y}: " + " ".join(chars))
     return rows
-
-
-class CandidateChoice(BaseModel):
-    candidate: int
 
 
 def candidate_repairs(
@@ -253,8 +250,9 @@ def candidate_repairs(
     alternatives.extend([[setting, op_a] for setting in settings for op_a in supplies_a])
 
     accepted = []
+    base_hash = level_sha256(level)
     for ops in alternatives[:300]:
-        patch = PatchProposal(rationale="模型从通过验证的候选中选择", operations=ops)
+        patch = PatchProposal(rationale="在已验证的候选中按影响范围排序", operations=ops, base_level_sha256=base_hash)
         if check_lock_violations(patch, locked, base_level=level):
             continue
         if validate_patch_placement(level, patch):
@@ -263,9 +261,7 @@ def candidate_repairs(
         report = verify_level(edited, predicates, patch=patch, base_level=level, max_nodes=min(max_nodes, 8000))
         if report.overall_passed:
             accepted.append((patch, edited, diff, report))
-            if len(accepted) == 4:
-                break
-    return accepted
+    return rank_candidates(level, accepted, predicates, min(max_nodes, 8000))
 
 
 def run_cegis_repair(
@@ -276,6 +272,7 @@ def run_cegis_repair(
     max_nodes: int = 150_000,
     allow_fallback: bool = True,
 ) -> RepairOutput:
+    base_hash = level_sha256(broken_level)
     locked_fields = [p for pred in predicates if pred.type == "locked_fields" for p in pred.paths]
     baseline = verify_level(broken_level, predicates, base_level=broken_level, max_nodes=max_nodes)
     if baseline.overall_passed:
@@ -340,6 +337,8 @@ def run_cegis_repair(
         raw = resp.choices[0].message.content or "{}"
         try:
             proposal = PatchProposal.model_validate(extract_json(raw))
+            if proposal.base_level_sha256 is None:
+                proposal = proposal.model_copy(update={"base_level_sha256": base_hash})
         except (ValueError, ValidationError) as error:
             diagnostic = str(error)[:500]
             rejected_outputs.append({"round_idx": r, "diagnostic": diagnostic})
@@ -362,11 +361,15 @@ def run_cegis_repair(
             structural_errors=struct_errs,
             base_level=broken_level,
             max_nodes=max_nodes,
+            model_identity={"provider": "openai-compatible", "model": model, "temperature": temp, "prompt_version": "repair-2.0"},
         )
         verify_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         rounds.append(RoundLog(round_idx=r, proposal=proposal, diffs=diffs, report=report, verify_ms=verify_ms))
 
         if report.overall_passed:
+            report = rank_candidates(broken_level, [(proposal, patched_level, diffs, report)], predicates,
+                                     min(max_nodes, 8000))[0][3]
+            rounds[-1].report = report
             return RepairOutput(
                 success=True,
                 baseline_report=baseline,
@@ -406,52 +409,13 @@ def run_cegis_repair(
     if allow_fallback:
         candidates = candidate_repairs(broken_level, predicates, hints, max_nodes)
         if candidates:
-            response = client.chat.completions.create(
-                model=model,
-                temperature=0,
-                **model_options(CandidateChoice),
-                messages=[
-                    {"role": "system", "content": '选择最贴合策划意图的候选。仅返回 {"candidate": 候选编号}，编号从 1 开始。'},
-                    {
-                        "role": "user",
-                        "content": json.dumps(
-                            {
-                                "intent": user_intent,
-                                "candidates": [
-                                    {"candidate": i, "operations": patch.model_dump(exclude_none=True)["operations"]}
-                                    for i, (patch, _, _, _) in enumerate(candidates, 1)
-                                ],
-                            },
-                            ensure_ascii=False,
-                        ),
-                    },
-                ],
-            )
-            try:
-                choice = CandidateChoice.model_validate(extract_json(response.choices[0].message.content or "")).candidate
-                if not 1 <= choice <= len(candidates):
-                    raise ValueError("候选编号不在范围内")
-            except (ValueError, ValidationError) as error:
-                rejected_outputs.append({"round_idx": max_rounds + 1, "diagnostic": str(error)[:500]})
-            else:
-                patch, level, diff, report = candidates[choice - 1]
-                rounds.append(
-                    RoundLog(
-                        round_idx=max_rounds + 1,
-                        proposal=patch,
-                        diffs=diff,
-                        report=report,
-                        verify_ms=0.0,
-                        source="model_selected_verified_candidate",
-                    )
-                )
-                return RepairOutput(
-                    success=True,
-                    baseline_report=baseline,
-                    rounds=rounds,
-                    final_level=level,
-                    rejected_outputs=rejected_outputs,
-                )
+            patch, level, diff, report = candidates[0]
+            rounds.append(RoundLog(
+                round_idx=max_rounds + 1, proposal=patch, diffs=diff, report=report,
+                verify_ms=0.0, source="ranked_verified_candidate",
+            ))
+            return RepairOutput(success=True, baseline_report=baseline, rounds=rounds,
+                                final_level=level, rejected_outputs=rejected_outputs)
 
     return RepairOutput(
         success=False,

@@ -1,0 +1,4 @@
+[
+  {"type": "solvable"},
+  {"type": "require_distinct_routes", "zone_a": "north_towpath", "zone_b": "south_towpath", "isolation_mode": "edge_disjoint"}
+]
