@@ -44,6 +44,7 @@ def main() -> int:
         command.add_argument("--scene", required=True)
         command.add_argument("--contract", type=Path, required=command is p_review)
         command.add_argument("--out", type=Path)
+    p_godot.add_argument("--capture-dir", type=Path, help="Save verified Godot replay frames")
     p_review.add_argument("--patch", type=Path, required=True)
     p_review.add_argument("--scene-hash", required=True)
     p_review.add_argument("--rules-hash", required=True)
@@ -58,7 +59,7 @@ def main() -> int:
                 outcome = review_patch(args.project, args.scene, args.godot_bin, predicates, patch,
                                        args.scene_hash, args.rules_hash)
             else:
-                outcome = check_scene(args.project, args.scene, args.godot_bin, predicates)
+                outcome = check_scene(args.project, args.scene, args.godot_bin, predicates, capture_dir=args.capture_dir)
         except ScopeInsufficient as error:
             outcome = {"status": "SCOPE_INSUFFICIENT", "diagnostic": str(error)}
         payload = json.dumps(outcome, ensure_ascii=False, indent=2)

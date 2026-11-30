@@ -40,16 +40,28 @@ jobs:
           godot="$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64"
           chmod +x "$godot"
           printf 'LEVELPROOF_GODOT_BIN=%s\n' "$godot" >> "$GITHUB_ENV"
+      - name: Install a software display for replay frames
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri
       - name: Run regression tests
         run: python -m pytest -q
       - name: Record three contracts against Godot builds
         if: always()
         run: |
           mkdir -p observation/observations
+          export LIBGL_ALWAYS_SOFTWARE=1
           for name in amber sluice crosswind; do
-            python cli.py godot-check --project pilot/godot --godot-bin "$LEVELPROOF_GODOT_BIN" \
+            runner=(python)
+            capture=()
+            if command -v xvfb-run >/dev/null && command -v xauth >/dev/null; then
+              runner=(xvfb-run -a python)
+              capture=(--capture-dir "observation/captures/$name")
+            fi
+            "${runner[@]}" cli.py godot-check --project pilot/godot --godot-bin "$LEVELPROOF_GODOT_BIN" \
               --scene "res://levels/$name.tscn" --contract "pilot/contracts/$name.json" \
-              --out "observation/observations/$name.json"
+              --out "observation/observations/$name.json" "${capture[@]}"
           done
           python - <<'PY'
           import json
@@ -62,9 +74,12 @@ jobs:
               report = json.loads(file.read_bytes())
               predicates = json.loads(Path(f"pilot/contracts/{file.stem}.json").read_bytes())
               report["contract"] = {"id": file.stem, "predicates": predicates}
+              capture = report.get("capture", {"status": "CAPTURE_UNAVAILABLE"})
+              for frame in capture.get("files", []):
+                  frame["path"] = f"captures/{file.stem}/{frame['name']}"
               file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
               contracts.append({"contract_id": file.stem, "evidence": file.relative_to(root).as_posix(),
-                                "status": report["status"]})
+                                "status": report["status"], "capture": capture["status"]})
           head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           receipt = {"mode": "OBSERVE", "commit": head, "contracts": contracts}
           (root / "summary.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
