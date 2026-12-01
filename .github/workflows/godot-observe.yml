@@ -17,6 +17,10 @@ on:
       - 'pyproject.toml'
       - '.github/workflows/godot-observe.yml'
 
+concurrency:
+  group: levelproof-observe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -49,8 +53,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri
-      - name: Run regression tests
-        run: python -m pytest -q
+      - name: Run source-only public checkout regression tests
+        run: >
+          python -m pytest -q tests/test_levelproof.py tests/test_p0_semantics.py
+          tests/test_godot_adapter.py tests/test_godot_tag_ids.py tests/test_second_project.py
+          tests/test_cloud_model_compat.py tests/test_async_repair.py
       - name: Record three contracts against Godot builds
         if: always()
         run: |
