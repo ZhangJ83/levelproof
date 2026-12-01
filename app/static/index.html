@@ -3,51 +3,50 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e1219'/%3E%3Cpath d='M7 12l3 3 7-7' stroke='%2334d399' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <title>LevelProof · 企业级关卡规约验证与反例修复工作台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b1536'/%3E%3Cpath d='M12 4l2.1 5.9L20 12l-5.9 2.1L12 20l-2.1-5.9L4 12l5.9-2.1z' fill='%2360a5fa'/%3E%3C/svg%3E" />
+  <title>LevelProof · 反例驱动关卡规约验证与可证明修复工作台</title>
   <style>
     :root {
-      --bg-canvas: #090b10;
-      --bg-panel: #0e1219;
-      --bg-elevated: #141924;
-      --bg-interactive: #19202e;
-      --bg-input: #0b0e15;
-      --border-hairline: rgba(255, 255, 255, 0.085);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #eef2f8;
-      --text-secondary: #9aa7bd;
-      --text-muted: #647189;
-      --accent: #6366f1;
-      --accent-hover: #787bff;
-      --accent-soft: rgba(99, 102, 241, 0.14);
-      --pass: #10b981;
-      --pass-ink: #34d399;
-      --pass-soft: rgba(16, 185, 129, 0.13);
-      --fail: #f43f5e;
-      --fail-ink: #fda4af;
-      --fail-soft: rgba(244, 63, 94, 0.13);
-      --warn: #f59e0b;
-      --warn-ink: #fcd34d;
-      --warn-soft: rgba(245, 158, 11, 0.13);
-      --cyan: #38bdf8;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 12px;
+      --bg-paper: #f6f4ee;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efece3;
+      --bg-inset: #f9f7f2;
+      --border-hairline: #e2ddd0;
+      --border-strong: #cdc6b6;
+      --ink-primary: #14171f;
+      --ink-secondary: #4e5668;
+      --ink-muted: #7c8393;
+      --cobalt: #1d5bf5;
+      --cobalt-hover: #1449d6;
+      --cobalt-soft: rgba(29, 91, 245, 0.1);
+      --sapphire-deep: #070d1f;
+      --sapphire-mid: #10255d;
+      --sapphire-glow: #1f4ad8;
+      --pass: #0d9468;
+      --pass-soft: rgba(13, 148, 104, 0.11);
+      --fail: #d9384e;
+      --fail-soft: rgba(217, 56, 78, 0.11);
+      --warn: #b45309;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --font-serif: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif SC", serif;
       --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
-      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --shadow-specimen: 0 24px 60px rgba(10, 20, 48, 0.18), 0 4px 14px rgba(10, 20, 48, 0.08);
+      --shadow-card: 0 8px 24px rgba(20, 23, 31, 0.045);
     }
 
     * { box-sizing: border-box; }
 
-    html, body {
+    html { scroll-behavior: smooth; }
+
+    body {
       margin: 0;
       padding: 0;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
       font-family: var(--font-sans);
-      font-size: 13px;
-      line-height: 1.45;
+      font-size: 13.5px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -59,17 +58,18 @@
 
     button {
       cursor: pointer;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-elevated);
-      border-radius: var(--radius-sm);
-      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-radius: 8px;
+      padding: 7px 13px;
       font-weight: 500;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
     }
 
     button:hover:not(:disabled) {
-      background: var(--bg-interactive);
-      border-color: var(--border-strong);
+      background: var(--bg-inset);
+      border-color: #b4ac99;
     }
 
     button:active:not(:disabled) { transform: translateY(1px); }
@@ -79,20 +79,21 @@
     select,
     textarea {
       width: 100%;
-      background: var(--bg-input);
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 7px 9px;
-      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--ink-primary);
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
     input[type="text"]:focus,
     select:focus,
     textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+      background: var(--bg-surface);
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(29, 91, 245, 0.14);
     }
 
     .mono {
@@ -100,278 +101,425 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* ---------- Top Command Header ---------- */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 50px;
-      padding: 7px 18px;
-      background: rgba(14, 18, 25, 0.94);
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    /* ---------- Editorial Top Navigation ---------- */
+    .navbar {
+      background: rgba(246, 244, 238, 0.9);
       border-bottom: 1px solid var(--border-hairline);
       position: sticky;
       top: 0;
-      z-index: 30;
-      backdrop-filter: blur(10px);
+      z-index: 40;
+      backdrop-filter: blur(12px);
     }
 
-    .brand {
+    .navbar-inner {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
     }
 
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.24));
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title h1 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      color: var(--text-secondary);
-      font-size: 12px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
+    .brand-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-links a,
+    .nav-text-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .nav-text-btn:hover:not(:disabled) {
+      color: var(--ink-primary);
+      background: transparent;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
       border-radius: 999px;
       border: 1px solid var(--border-hairline);
-      background: var(--bg-elevated);
+      background: var(--bg-surface);
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
       white-space: nowrap;
     }
 
-    .pill.live {
-      border-color: rgba(16, 185, 129, 0.32);
-      background: var(--pass-soft);
-      color: var(--pass-ink);
-    }
-
-    .pill.warn {
-      border-color: rgba(245, 158, 11, 0.34);
-      background: var(--warn-soft);
-      color: var(--warn-ink);
-    }
-
-    .dot {
+    .status-pill .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: currentColor;
       display: inline-block;
-      flex-shrink: 0;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      border-color: rgba(255, 255, 255, 0.18);
+    .status-pill.live {
+      color: var(--pass);
+      border-color: rgba(13, 148, 104, 0.28);
+      background: var(--pass-soft);
+    }
+
+    .status-pill.warn {
+      color: var(--warn);
+      border-color: rgba(180, 83, 9, 0.28);
+      background: var(--warn-soft);
+    }
+
+    .btn-cobalt {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
       color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 18px;
       font-weight: 600;
+      box-shadow: 0 6px 18px rgba(29, 91, 245, 0.25);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: rgba(255, 255, 255, 0.3);
+    .btn-cobalt:hover:not(:disabled) {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+      color: #ffffff;
     }
 
-    .btn-emerald {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.42);
-      color: #a7f3d0;
-      font-weight: 600;
+    .btn-pill-outline {
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: var(--bg-surface);
     }
 
-    .btn-emerald:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.28);
-      border-color: rgba(16, 185, 129, 0.65);
+    /* ---------- Editorial Hero & Midnight Specimen ---------- */
+    .hero-section {
+      padding: 40px 0 28px;
     }
 
-    .btn-ghost {
-      background: transparent;
-      border-color: var(--border-hairline);
-      color: var(--text-secondary);
-    }
-
-    .btn-ghost:hover:not(:disabled) {
-      color: var(--text-primary);
-      background: var(--bg-elevated);
-    }
-
-    /* ---------- Compact Proof & Benchmark Strip ---------- */
-    .proof-strip {
+    .hero-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-bottom: 1px solid var(--border-hairline);
-      background: var(--bg-panel);
+      grid-template-columns: minmax(320px, 1fr) minmax(420px, 560px);
+      gap: 44px;
+      align-items: center;
     }
 
-    .proof-cell {
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #4b6199;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 4.4vw, 56px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: #203775;
+    }
+
+    .hero-sub {
+      margin: 0 0 24px;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 470px;
+      line-height: 1.65;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Signature Midnight-Sapphire Specimen Card */
+    .specimen-card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #070d1f;
+      box-shadow: var(--shadow-specimen);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .specimen-stage {
+      position: relative;
+      height: 290px;
+      background:
+        radial-gradient(circle at 36% 48%, rgba(56, 114, 255, 0.42) 0%, rgba(18, 45, 118, 0.55) 38%, rgba(7, 13, 31, 0.98) 82%),
+        linear-gradient(135deg, #070d1f 0%, #0d1d4d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .specimen-stage svg.backdrop-orbit {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .specimen-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .specimen-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 26px rgba(59, 130, 246, 0.45);
+    }
+
+    .specimen-tagline {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      color: rgba(191, 219, 254, 0.72);
+      text-transform: uppercase;
+    }
+
+    .specimen-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 6px 16px;
-      border-right: 1px solid var(--border-hairline);
-      min-width: 0;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .proof-cell:last-child { border-right: none; }
-    .proof-cell:hover { background: rgba(255, 255, 255, 0.025); }
-
-    .proof-meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .proof-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .proof-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .proof-value {
+      gap: 12px;
+      padding: 10px 16px;
+      background: #060913;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
-      font-weight: 650;
-      color: var(--pass-ink);
-      white-space: nowrap;
-      flex-shrink: 0;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: rgba(203, 213, 225, 0.78);
     }
 
-    .proof-value.testing {
-      color: var(--warn-ink);
-      background: var(--warn-soft);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-    }
-
-    /* ---------- Main Workbench Grid ---------- */
-    .workbench {
+    /* ---------- Bottom Editorial Index Cards (#1..#4) ---------- */
+    .index-grid {
+      margin-top: 38px;
       display: grid;
-      grid-template-columns: 348px minmax(460px, 1fr) minmax(335px, 400px);
-      height: calc(100vh - 94px);
-      min-height: 660px;
-      overflow: hidden;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
     }
 
-    .panel {
+    .index-card {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 13px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .index-card:hover {
+      border-top-color: var(--cobalt);
+      transform: translateY(-2px);
+    }
+
+    .index-top {
       display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      background: var(--bg-canvas);
-      border-right: 1px solid var(--border-hairline);
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+      font-weight: 600;
     }
 
-    .panel:last-child { border-right: none; }
+    .index-title {
+      margin: 0 0 3px;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
 
-    .panel-head {
+    .index-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 14px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border-hairline);
-      flex-shrink: 0;
     }
 
-    .panel-title {
-      font-size: 11.5px;
+    .soak-inline {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--warn);
+      background: var(--warn-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
     }
 
-    .panel-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 11px 14px;
+    /* ---------- Interactive Workbench Band ---------- */
+    .workbench-band {
+      padding: 12px 0 44px;
+      scroll-margin-top: 64px;
+    }
+
+    .section-divider {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0 14px;
+      border-top: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
     }
 
-    .panel-scroll::-webkit-scrollbar,
-    .inspector-body::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .section-divider h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
     }
 
-    .panel-scroll::-webkit-scrollbar-thumb,
-    .inspector-body::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 3px;
-    }
-
-    .section-card {
-      background: var(--bg-panel);
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 10px 11px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-banner.pass {
+      border-color: rgba(13, 148, 104, 0.35);
+      background: linear-gradient(90deg, rgba(13, 148, 104, 0.08), #ffffff 42%);
+    }
+
+    .status-banner.fail {
+      border-color: rgba(217, 56, 78, 0.35);
+      background: linear-gradient(90deg, rgba(217, 56, 78, 0.08), #ffffff 42%);
+    }
+
+    .status-banner.warn {
+      border-color: rgba(180, 83, 9, 0.35);
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.09), #ffffff 42%);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .badge.pass { background: var(--pass-soft); color: var(--pass); border-color: rgba(13, 148, 104, 0.25); }
+    .badge.fail { background: var(--fail-soft); color: var(--fail); border-color: rgba(217, 56, 78, 0.25); }
+    .badge.neutral { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 332px minmax(420px, 1fr) 356px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .paper-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 600;
     }
 
     .field-label {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
     }
 
     .preset-grid {
@@ -382,44 +530,19 @@
 
     .preset-grid button {
       font-size: 12px;
-      padding: 5px 10px;
-      background: var(--bg-elevated);
-      border-radius: 6px;
-      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      border-color: var(--border-hairline);
+      color: var(--ink-secondary);
     }
 
     .preset-grid button.active {
-      background: var(--accent-soft);
-      border-color: rgba(99, 102, 241, 0.55);
-      color: #c7d2fe;
+      background: var(--cobalt-soft);
+      border-color: rgba(29, 91, 245, 0.45);
+      color: var(--cobalt);
       font-weight: 600;
     }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .inline-check {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      user-select: none;
-    }
-
-    .inline-check input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 14px;
-      height: 14px;
-      margin: 0;
-    }
-
-    .slider-wrap { display: flex; align-items: center; gap: 8px; }
-    .slider-wrap input[type="range"] { flex: 1; accent-color: var(--accent); }
 
     .pred-list { display: flex; flex-direction: column; gap: 6px; }
 
@@ -427,23 +550,20 @@
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      padding: 7px 9px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       font-size: 12px;
     }
 
-    .pred-item input[type="checkbox"] {
-      margin-top: 2px;
-      accent-color: var(--accent);
-    }
+    .pred-item input[type="checkbox"] { margin-top: 3px; accent-color: var(--cobalt); }
 
     .pred-tag {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      color: #a5b4fc;
-      background: var(--accent-soft);
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
       padding: 1px 6px;
       border-radius: 4px;
       display: inline-block;
@@ -452,146 +572,109 @@
 
     .confirm-pill {
       font-size: 11.5px;
-      padding: 6px 9px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
-      color: var(--text-secondary);
+      color: var(--ink-secondary);
     }
 
     .confirm-pill.ok {
-      border-color: rgba(16, 185, 129, 0.35);
+      border-color: rgba(13, 148, 104, 0.28);
       background: var(--pass-soft);
-      color: var(--pass-ink);
+      color: var(--pass);
     }
 
-    .action-dock {
-      padding: 9px 14px 11px;
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border-hairline);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .action-dock-row {
+    .btn-row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 8px;
     }
 
-    .btn-repair { width: 100%; padding: 8px 12px; font-size: 13px; }
+    details.compact-tools {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 9px;
+    }
 
-    /* ---------- Center Stage ---------- */
-    .center-stage {
+    details.compact-tools summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    details.compact-tools[open] summary { margin-bottom: 9px; }
+
+    .inline-check {
       display: flex;
-      flex-direction: column;
-      min-height: 0;
-      background: radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.06), transparent 65%), var(--bg-canvas);
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-secondary);
     }
 
-    .status-banner {
+    /* Center Viewport Specimen */
+    .viewport-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border-hairline);
-      background: var(--bg-panel);
-      font-size: 12.5px;
-      font-weight: 500;
-      flex-shrink: 0;
-    }
-
-    .status-banner.pass {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(14, 18, 25, 0.95));
-      color: #d1fae5;
-      border-bottom-color: rgba(16, 185, 129, 0.32);
-    }
-
-    .status-banner.fail {
-      background: linear-gradient(90deg, rgba(244, 63, 94, 0.14), rgba(14, 18, 25, 0.95));
-      color: #ffe4e6;
-      border-bottom-color: rgba(244, 63, 94, 0.34);
-    }
-
-    .status-banner.warn {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(14, 18, 25, 0.95));
-      color: #fef3c7;
-      border-bottom-color: rgba(245, 158, 11, 0.34);
-    }
-
-    .viewport-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 14px;
-      border-bottom: 1px solid var(--border-hairline);
-      background: rgba(14, 18, 25, 0.55);
       flex-wrap: wrap;
-      flex-shrink: 0;
     }
 
     .segmented {
       display: inline-flex;
-      background: var(--bg-input);
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
-      border-radius: 7px;
-      padding: 2px;
+      border-radius: 999px;
+      padding: 3px;
       gap: 2px;
     }
 
     .segmented button {
       border: none;
       background: transparent;
-      padding: 4px 9px;
+      padding: 5px 11px;
       font-size: 12px;
-      color: var(--text-secondary);
-      border-radius: 5px;
+      color: var(--ink-secondary);
+      border-radius: 999px;
     }
 
     .segmented button.active {
-      background: var(--bg-interactive);
-      color: var(--text-primary);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(20, 23, 31, 0.08);
     }
 
-    .canvas-wrap {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 14px;
-      position: relative;
+    .canvas-specimen {
+      border-radius: 14px;
       overflow: hidden;
-    }
-
-    .canvas-frame {
-      position: relative;
-      padding: 8px;
-      border-radius: var(--radius-lg);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hairline);
-      box-shadow: var(--shadow-card);
-      max-height: 100%;
+      background: radial-gradient(circle at 50% 42%, #132c6e 0%, #091330 62%, #060a17 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-specimen);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+    }
+
+    .canvas-stage-inner {
+      padding: 14px 14px 8px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     #gridCanvas {
       display: block;
-      width: min(455px, 100%, calc(100vh - 285px));
+      width: min(420px, 100%);
       height: auto;
       aspect-ratio: 1 / 1;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: crosshair;
-      background: #080b11;
+      background: #070c1c;
     }
 
     .legend-bar {
@@ -599,156 +682,129 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
+      gap: 11px;
+      margin-top: 8px;
       font-size: 11px;
-      color: var(--text-secondary);
+      color: rgba(219, 234, 254, 0.78);
     }
 
     .legend-chip { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
-    .playback-dock {
-      padding: 8px 14px 10px;
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border-hairline);
+    .specimen-caption-bar {
+      width: 100%;
       display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      background: #050812;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(203, 213, 225, 0.85);
     }
 
-    .transport-row { display: flex; align-items: center; gap: 7px; }
-    .transport-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .transport-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .transport-row input[type="range"] { flex: 1; accent-color: var(--cobalt); }
 
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      gap: 8px;
     }
 
     .tel-card {
-      background: var(--bg-elevated);
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 5px 8px;
+      border-radius: 8px;
+      padding: 7px 9px;
       min-width: 0;
     }
 
-    .tel-k { font-size: 10.5px; color: var(--text-muted); }
+    .tel-k { font-size: 10.5px; color: var(--ink-muted); }
 
     .tel-v {
       font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--ink-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* ---------- Right Rail ---------- */
-    .inspector-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 11px 14px;
-      overflow-y: auto;
-      min-height: 0;
-    }
-
+    /* Right Inspector Cards */
     .round-card {
-      background: var(--bg-panel);
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
     .round-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .round-title { font-weight: 600; font-size: 12.5px; color: var(--text-primary); }
+    .round-title { font-weight: 600; font-size: 12.5px; color: var(--ink-primary); }
+    .round-detail { font-size: 12px; color: var(--ink-secondary); line-height: 1.45; }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      font-weight: 600;
-      border: 1px solid var(--border-hairline);
-    }
-
-    .badge.pass { background: var(--pass-soft); color: var(--pass-ink); border-color: rgba(16, 185, 129, 0.35); }
-    .badge.fail { background: var(--fail-soft); color: var(--fail-ink); border-color: rgba(244, 63, 94, 0.35); }
-    .badge.neutral { background: var(--bg-elevated); color: var(--text-secondary); }
-
-    .round-detail { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
-
-    .diff-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .diff-box { display: flex; flex-direction: column; gap: 7px; }
 
     .diff-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
       font-size: 12px;
     }
 
     .diff-delta { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 11px; flex-wrap: wrap; justify-content: flex-end; }
-    .tok-old { color: var(--fail-ink); background: var(--fail-soft); padding: 1px 6px; border-radius: 4px; }
-    .tok-new { color: var(--pass-ink); background: var(--pass-soft); padding: 1px 6px; border-radius: 4px; }
+    .tok-old { color: var(--fail); background: var(--fail-soft); padding: 1px 6px; border-radius: 4px; }
+    .tok-new { color: var(--pass); background: var(--pass-soft); padding: 1px 6px; border-radius: 4px; }
 
     .check-row {
       display: flex;
       flex-direction: column;
       gap: 3px;
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-inset);
       border: 1px solid var(--border-hairline);
-      font-size: 11.5px;
+      font-size: 12px;
     }
 
     .check-row-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .check-diag { color: var(--text-secondary); font-size: 11px; }
+    .check-diag { color: var(--ink-secondary); font-size: 11.5px; }
 
     pre.raw-json {
       margin: 0;
-      padding: 8px 10px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      background: #101522;
+      color: #dbeafe;
+      border-radius: 8px;
       font-family: var(--font-mono);
       font-size: 11px;
       line-height: 1.45;
-      color: var(--text-secondary);
       overflow-x: auto;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    /* ---------- Slide-over Evidence & 4060 Soak Drawer ---------- */
+    /* Slide-over Evidence & 4060 Soak Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 10, 0.72);
+      background: rgba(15, 20, 32, 0.52);
+      backdrop-filter: blur(4px);
       z-index: 60;
       display: none;
       justify-content: flex-end;
@@ -759,23 +815,24 @@
     .drawer-panel {
       width: min(500px, 95vw);
       height: 100%;
-      background: var(--bg-panel);
+      background: var(--bg-paper);
       border-left: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
-      box-shadow: -20px 0 48px rgba(0, 0, 0, 0.5);
+      box-shadow: -20px 0 50px rgba(10, 15, 28, 0.25);
     }
 
     .drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
+      padding: 16px 18px;
+      background: var(--bg-surface);
       border-bottom: 1px solid var(--border-hairline);
     }
 
     .drawer-body {
-      padding: 16px;
+      padding: 18px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -785,148 +842,224 @@
     .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .metric-tile {
-      background: var(--bg-elevated);
+      background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .metric-tile .k { font-size: 11px; color: var(--text-secondary); }
-    .metric-tile .v { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text-primary); }
-    .metric-tile .v.soak { color: var(--warn-ink); }
+    .metric-tile .k { font-size: 11px; color: var(--ink-muted); }
+    .metric-tile .v { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--ink-primary); }
+    .metric-tile .v.soak { color: var(--warn); }
 
-    details.compact-tools {
-      border-top: 1px solid var(--border-hairline);
-      padding-top: 7px;
-      margin-top: 2px;
+    @media (max-width: 1160px) {
+      .container { padding: 0 24px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workbench-grid { grid-template-columns: 320px 1fr; }
+      .panel-right { grid-column: 1 / -1; }
     }
 
-    details.compact-tools summary {
-      cursor: pointer;
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      user-select: none;
-      font-weight: 500;
-    }
-
-    details.compact-tools[open] summary { margin-bottom: 8px; }
-
-    @media (max-width: 1180px) {
-      .workbench { grid-template-columns: 320px 1fr; height: auto; overflow: visible; }
-      .panel-right { grid-column: 1 / -1; border-top: 1px solid var(--border-hairline); }
-      .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .proof-cell:nth-child(2) { border-right: none; }
-      .proof-cell:nth-child(1), .proof-cell:nth-child(2) { border-bottom: 1px solid var(--border-hairline); }
-      #gridCanvas { width: min(440px, 100%); }
-    }
-
-    @media (max-width: 780px) {
-      .topbar { flex-direction: column; align-items: flex-start; padding: 8px 12px; gap: 7px; position: static; }
-      .brand-sub { display: none; }
-      .header-actions { width: 100%; justify-content: flex-start; gap: 6px; }
-      .workbench { grid-template-columns: 1fr; }
-      .panel { border-right: none; border-bottom: 1px solid var(--border-hairline); }
-      .proof-strip { grid-template-columns: 1fr; }
-      .proof-cell { border-right: none; border-bottom: 1px solid var(--border-hairline); padding: 6px 12px; }
+    @media (max-width: 760px) {
+      .container { padding: 0 16px; }
+      .navbar-inner { flex-direction: column; align-items: stretch; gap: 8px; padding: 9px 0; min-height: auto; }
+      .nav-right { width: 100%; justify-content: space-between; gap: 8px; }
+      .nav-links { display: none; }
+      .hero-section { padding: 24px 0 18px; }
+      .specimen-stage { height: 220px; }
+      .specimen-wordmark { font-size: 28px; }
+      .index-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+      .workbench-grid { grid-template-columns: 1fr; }
       .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #gridCanvas { width: min(350px, 100%); }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="3" width="8" height="8" rx="2" stroke="#818cf8" stroke-width="2" />
-          <rect x="13" y="3" width="8" height="8" rx="2" stroke="#34d399" stroke-width="2" />
-          <rect x="3" y="13" width="8" height="8" rx="2" stroke="#38bdf8" stroke-width="2" />
-          <path d="M14 17l2.5 2.5L21 15" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Minimal Editorial Navbar -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand-link" href="#top">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6Z" fill="#1d5bf5" />
         </svg>
-      </div>
-      <div class="brand-title">
-        <h1>LevelProof</h1>
-        <span class="brand-sub">反例驱动（CEGIS）关卡规约验证与可证明修复工作台</span>
+        <span>LEVELPROOF</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#workbenchSection">验证工作台</a>
+          <button id="metricsToggleBtn" type="button" class="nav-text-btn">实证基准 · 4060</button>
+        </div>
+        <span id="modelBadge" class="status-pill">
+          <span class="dot"></span>
+          <span id="modelBadgeText">连接引擎中…</span>
+        </span>
+        <button id="offlineDemoBtn" type="button" class="btn-cobalt">一键确定性修复 →</button>
       </div>
     </div>
-    <div class="header-actions">
-      <span id="modelBadge" class="pill">
-        <span class="dot"></span>
-        <span id="modelBadgeText">连接引擎状态中…</span>
-      </span>
-      <button id="metricsToggleBtn" type="button" class="btn-ghost">实证基准 · 4060</button>
-      <button id="offlineDemoBtn" type="button" class="btn-emerald">一键展示确定性修复</button>
-    </div>
-  </header>
+  </nav>
 
-  <section class="proof-strip" aria-label="核心验证与实测基线">
-    <div class="proof-cell" data-open-drawer="1" title="点击查看完整实测依据">
-      <div class="proof-meta">
-        <span class="proof-label">Godot 4.6.3 / C# 同源内核</span>
-        <span class="proof-sub">40 关 · 168 条轨迹 · 2,833 步</span>
+  <!-- Editorial Gallery Hero & Midnight Specimen -->
+  <section id="top" class="hero-section">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">VERIFICATION ATLAS  /  VOL. 01 · CEGIS</div>
+          <h1 class="hero-title">
+            Level proof,<br />
+            <em>verified</em> by witnesses.
+          </h1>
+          <p class="hero-sub">
+            把设计师的自然语言意图编译成可执行形式化谓词，通过反例驱动（CEGIS）迭代出最小可证明关卡补丁，并对 Godot 4.6.3 / C# 核心状态机保持同源对齐。
+          </p>
+          <div class="hero-cta-row">
+            <a href="#workbenchSection" style="text-decoration:none;">
+              <button type="button" class="btn-cobalt">进入交互验证台 ↓</button>
+            </a>
+            <button id="openDrawerHeroBtn" type="button" class="btn-pill-outline">查看实测报告</button>
+          </div>
+        </div>
+
+        <!-- Deep Midnight-Sapphire Architectural Visual Card -->
+        <div class="specimen-card" aria-label="LevelProof CEGIS 引擎架构视觉">
+          <div class="specimen-stage">
+            <svg class="backdrop-orbit" viewBox="0 0 560 290" fill="none" preserveAspectRatio="xMidYMid slice">
+              <!-- Corner architectural frame ticks -->
+              <path d="M18 30V18H30 M530 18H542V30 M18 260V272H30 M530 272H542V260" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+              <!-- Subtle coordinate star dots -->
+              <circle cx="95" cy="72" r="1.4" fill="rgba(191,219,254,0.45)" />
+              <circle cx="430" cy="64" r="1.8" fill="rgba(191,219,254,0.55)" />
+              <circle cx="152" cy="224" r="1.3" fill="rgba(147,197,253,0.4)" />
+              <circle cx="478" cy="215" r="1.5" fill="rgba(191,219,254,0.5)" />
+              <!-- Precision geometric state rings -->
+              <circle cx="280" cy="145" r="112" stroke="rgba(147,197,253,0.14)" stroke-width="1" />
+              <ellipse cx="280" cy="145" rx="196" ry="62" transform="rotate(-11 280 145)" stroke="rgba(96,165,250,0.24)" stroke-width="1" />
+              <ellipse cx="280" cy="145" rx="164" ry="44" transform="rotate(14 280 145)" stroke="rgba(147,197,253,0.13)" stroke-width="1" stroke-dasharray="3 4" />
+            </svg>
+            <div class="specimen-center">
+              <div class="specimen-wordmark">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="starGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#60A5FA" />
+                      <stop offset="1" stop-color="#3B82F6" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M18 3L21.8 14.2L33 18L21.8 21.8L18 33L14.2 21.8L3 18L14.2 14.2Z" fill="url(#starGrad)" />
+                </svg>
+                <span>LevelProof</span>
+              </div>
+              <div class="specimen-tagline">DETERMINISTIC CEGIS ENGINE · PARITY VERIFIED</div>
+            </div>
+          </div>
+          <div class="specimen-footer">
+            <span>FIG. 01  /  COUNTEREXAMPLE-GUIDED LEVEL SYNTHESIS</span>
+            <span>2026 EDITION</span>
+          </div>
+        </div>
       </div>
-      <span class="proof-value">176 / 176</span>
-    </div>
-    <div class="proof-cell" data-open-drawer="1" title="点击查看完整实测依据">
-      <div class="proof-meta">
-        <span class="proof-label">陌生拓扑规约编译与修复</span>
-        <span class="proof-sub">Stage A 48/48 · Stage C 无回退</span>
+
+      <!-- 4-Column Numbered Editorial Proof Strip -->
+      <div class="index-grid">
+        <div class="index-card" data-open-drawer="1" title="查看 Godot 4.6.3 / C# 同源内核细节">
+          <div class="index-top"><span>#01 · KERNEL PARITY</span><span>↗</span></div>
+          <h3 class="index-title">Godot 4.6.3 / C# 同源</h3>
+          <div class="index-sub">
+            <span>40 关 · 168 轨迹 · 2,833 步</span>
+            <span class="mono" style="color:var(--pass);font-weight:700;">176 / 176</span>
+          </div>
+        </div>
+        <div class="index-card" data-open-drawer="1" title="查看规约编译与混合求解细节">
+          <div class="index-top"><span>#02 · SOLVER SUITE</span><span>↗</span></div>
+          <h3 class="index-title">陌生拓扑规约编译与修复</h3>
+          <div class="index-sub">
+            <span>Stage A 48/48 · Stage C 无回退</span>
+            <span class="mono" style="color:var(--pass);font-weight:700;">31 / 36</span>
+          </div>
+        </div>
+        <div class="index-card" data-open-drawer="1" title="查看同作者 3D 项目只读审计">
+          <div class="index-top"><span>#03 · PROJECT AUDIT</span><span>↗</span></div>
+          <h3 class="index-title">《红沙劫》只读审计</h3>
+          <div class="index-sub">
+            <span>保锁投影一致性</span>
+            <span class="mono" style="color:var(--pass);font-weight:700;">2 / 2 PASS</span>
+          </div>
+        </div>
+        <div class="index-card" data-open-drawer="1" title="RTX 4060 Laptop GPU · Qwen3-8B · 4 路并发本机实测">
+          <div class="index-top"><span>#04 · RTX 4060 SOAK</span><span>↗</span></div>
+          <h3 class="index-title">200 次长稳压测</h3>
+          <div class="index-sub">
+            <span id="soakSubText" data-metric-slot="rtx4060-summary">整次修复 P95 113.09 秒</span>
+            <span class="soak-inline" id="soakStatusPill" data-metric-slot="rtx4060-status">200 / 200</span>
+          </div>
+        </div>
       </div>
-      <span class="proof-value">31 / 36</span>
-    </div>
-    <div class="proof-cell" data-open-drawer="1" title="点击查看完整实测依据">
-      <div class="proof-meta">
-        <span class="proof-label">跨引擎只读投影审计</span>
-        <span class="proof-sub">《红沙劫》保锁 2/2 · 30 PCK</span>
-      </div>
-      <span class="proof-value">2 / 2 PASS</span>
-    </div>
-    <div class="proof-cell" data-open-drawer="1" title="RTX 4060 Laptop GPU · Qwen3-8B · 4 路并发本机实测">
-      <div class="proof-meta">
-        <span class="proof-label">RTX 4060 200次长稳压测</span>
-        <span class="proof-sub" id="soakSubText" data-metric-slot="rtx4060-summary">Qwen3-8B · 4 路 · 整次 P95 113.09 秒</span>
-      </div>
-      <span class="proof-value" id="soakStatusPill" data-metric-slot="rtx4060-status">200 / 200</span>
     </div>
   </section>
 
-  <main class="workbench">
-    <section class="panel panel-left">
-      <div class="panel-head">
-        <span class="panel-title">规约编译与约束输入</span>
-        <span class="mono" style="font-size:11px;color:var(--text-muted);" id="mapDimBadge">7 × 7</span>
+  <!-- Band 2: Interactive Workbench -->
+  <section id="workbenchSection" class="workbench-band">
+    <div class="container">
+      <div class="section-divider">
+        <h2>交互式反例验证与最小修复控制台</h2>
+        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="mapDimBadge">7 × 7 GRID STATE SPACE</span>
       </div>
 
-      <div class="panel-scroll">
-        <div class="section-card">
-          <label class="field-label" for="mapSelect">
-            <span>选择验证基准关卡</span>
-            <span id="bridgeCostSummary" class="mono" style="color:var(--cyan);"></span>
-          </label>
-          <select id="mapSelect"></select>
+      <div id="statusBanner" class="status-banner">
+        <span id="statusBannerText">正在初始化确定性求解引擎…</span>
+        <span id="statusBannerBadge" class="badge neutral">READY</span>
+      </div>
 
-          <div class="field-label" style="margin-top:2px;">
-            <span>典型缺陷与意图场景</span>
+      <div class="workbench-grid">
+        <!-- Left Rail -->
+        <aside class="paper-card">
+          <div class="card-head">
+            <span class="card-kicker">SPEC & CONSTRAINTS</span>
+            <span id="bridgeCostSummary" class="mono" style="font-size:11px;color:var(--cobalt);font-weight:600;"></span>
           </div>
-          <div id="presetRow" class="preset-grid"></div>
 
-          <div id="bridgeControls" style="margin-top:2px;">
+          <div>
+            <label class="field-label" for="mapSelect">选择验证基准关卡</label>
+            <select id="mapSelect"></select>
+          </div>
+
+          <div>
+            <div class="field-label">典型缺陷与意图场景</div>
+            <div id="presetRow" class="preset-grid"></div>
+          </div>
+
+          <div id="bridgeControls">
             <label class="field-label" for="bridgeCost">
-              <span>过桥消耗能量 (tiles[3,2].move_cost)</span>
+              <span>过桥能耗 (tiles[3,2].move_cost)</span>
               <span class="mono" id="bridgeCostVal">2</span>
             </label>
-            <div class="slider-wrap">
-              <input id="bridgeCost" type="range" min="1" max="3" value="2" />
-            </div>
+            <input id="bridgeCost" type="range" min="1" max="3" value="2" style="width:100%;accent-color:var(--cobalt);" />
           </div>
 
+          <div>
+            <label class="field-label" for="intentInput">自然语言设计意图</label>
+            <textarea id="intentInput" rows="3" placeholder="例如：保留过桥耗能 2 的改动，同时保住桥路和下路两条独立可通关路线…"></textarea>
+          </div>
+
+          <div>
+            <div class="field-label">形式化谓词约束集</div>
+            <div id="predList" class="pred-list"></div>
+          </div>
+
+          <div id="predicateConfirmation" class="confirm-pill">请选择场景或点击「编译意图规约」生成约束。</div>
+
+          <div class="btn-row-2">
+            <button id="baselineBtn" type="button">基线反例探测</button>
+            <button id="compileBtn" type="button">编译意图规约</button>
+          </div>
+          <button id="repairBtn" type="button" class="btn-cobalt" style="width:100%;">执行反例驱动修复 (CEGIS)</button>
+
           <details class="compact-tools">
-            <summary>网格编辑与锁定保护（点击右侧网格直接修改）</summary>
+            <summary>网格画刷与保护锁路径（点击右侧画布编辑）</summary>
             <div style="display:flex;flex-direction:column;gap:8px;">
-              <div class="row-2">
+              <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
                 <select id="tileTool" aria-label="画刷工具">
                   <option value="inspect">画刷：检查格子</option>
                   <option value="wall">画刷：放置墙体 (wall)</option>
@@ -938,140 +1071,111 @@
               </div>
               <label class="inline-check">
                 <input id="lockMutationChk" type="checkbox" checked />
-                <span>手动编辑时遵守保护锁边界</span>
+                <span>编辑时遵守锁定字段保护</span>
               </label>
               <div>
-                <label class="field-label" for="locksInput">
-                  <span>锁定字段路径（CEGIS 不可改写）</span>
-                </label>
+                <label class="field-label" for="locksInput">锁定字段（禁止自动修改）</label>
                 <input id="locksInput" type="text" class="mono" placeholder="tiles[3,2].move_cost" />
               </div>
             </div>
           </details>
-        </div>
+        </aside>
 
-        <div class="section-card">
-          <label class="field-label" for="intentInput">
-            <span>自然语言设计意图</span>
-            <span style="font-size:11px;color:var(--text-muted);font-weight:400;">编译为形式化谓词</span>
-          </label>
-          <textarea id="intentInput" rows="3" placeholder="例如：保留过桥耗能 2 的改动，同时保住桥路和下路两条独立可通关路线…"></textarea>
-
-          <div class="field-label">
-            <span>形式化谓词约束集</span>
+        <!-- Center Stage: Midnight Sapphire Blueprint Canvas -->
+        <section class="paper-card">
+          <div class="viewport-top">
+            <div id="viewTabs" class="segmented" role="tablist" aria-label="轨迹视图切换">
+              <button type="button" data-view="before" class="active">修复前基线</button>
+              <button id="afterViewBtn" type="button" data-view="after">修复后验证</button>
+              <button id="secViewBtn" type="button" data-view="secondary">次路线证明</button>
+              <button id="escViewBtn" type="button" data-view="escape">逃逸反例</button>
+            </div>
+            <span id="hoverTileInfo" class="mono" style="font-size:11px;color:var(--ink-muted);">悬停网格查看坐标</span>
           </div>
-          <div id="predList" class="pred-list"></div>
-          <div id="predicateConfirmation" class="confirm-pill">请选择场景或点击「编译意图规约」生成约束。</div>
-        </div>
-      </div>
 
-      <div class="action-dock">
-        <div class="action-dock-row">
-          <button id="baselineBtn" type="button">基线反例探测</button>
-          <button id="compileBtn" type="button" class="btn-primary">编译意图规约</button>
-        </div>
-        <button id="repairBtn" type="button" class="btn-primary btn-repair">执行反例驱动修复 (CEGIS)</button>
-      </div>
-    </section>
-
-    <section class="panel center-stage">
-      <div id="statusBanner" class="status-banner">
-        <span id="statusBannerText">正在初始化确定性求解引擎…</span>
-        <span id="statusBannerBadge" class="badge neutral mono">READY</span>
-      </div>
-
-      <div class="viewport-toolbar">
-        <div id="viewTabs" class="segmented" role="tablist" aria-label="轨迹视图切换">
-          <button type="button" data-view="before" class="active">修复前基线</button>
-          <button id="afterViewBtn" type="button" data-view="after">修复后验证</button>
-          <button id="secViewBtn" type="button" data-view="secondary">次路线证明</button>
-          <button id="escViewBtn" type="button" data-view="escape">逃逸反例</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span id="hoverTileInfo" class="mono" style="font-size:11.5px;color:var(--text-muted);">悬停网格查看坐标与实体</span>
-          <span id="stepText" class="mono" style="font-size:12px;color:var(--text-primary);">STEP 00 / 00</span>
-        </div>
-      </div>
-
-      <div class="canvas-wrap">
-        <div class="canvas-frame">
-          <canvas id="gridCanvas" width="490" height="490"></canvas>
-          <div class="legend-bar">
-            <span class="legend-chip"><span class="swatch" style="background:#2e384d;"></span>墙 wall</span>
-            <span class="legend-chip"><span class="swatch" style="background:#0284c7;"></span>桥 bridge</span>
-            <span class="legend-chip"><span class="swatch" style="background:#7c3aed;"></span>沼泽 swamp</span>
-            <span class="legend-chip"><span class="swatch" style="background:#6366f1;"></span>单行门 one_way</span>
-            <span class="legend-chip"><span class="swatch" style="background:#14b8a6;"></span>补给包 E</span>
-            <span class="legend-chip"><span class="swatch" style="background:#f59e0b;"></span>钥匙/门 K/D</span>
-            <span class="legend-chip"><span class="swatch" style="background:#10b981;"></span>终点 G</span>
+          <div class="canvas-specimen">
+            <div class="canvas-stage-inner">
+              <canvas id="gridCanvas" width="490" height="490"></canvas>
+              <div class="legend-bar">
+                <span class="legend-chip"><span class="swatch" style="background:#263252;"></span>墙 wall</span>
+                <span class="legend-chip"><span class="swatch" style="background:#0284c7;"></span>桥 bridge</span>
+                <span class="legend-chip"><span class="swatch" style="background:#7c3aed;"></span>沼泽 swamp</span>
+                <span class="legend-chip"><span class="swatch" style="background:#6366f1;"></span>单行门 one_way</span>
+                <span class="legend-chip"><span class="swatch" style="background:#14b8a6;"></span>补给 E</span>
+                <span class="legend-chip"><span class="swatch" style="background:#f59e0b;"></span>钥匙/门 K/D</span>
+                <span class="legend-chip"><span class="swatch" style="background:#10b981;"></span>终点 G</span>
+              </div>
+            </div>
+            <div class="specimen-caption-bar">
+              <span>FIG. 02  /  DETERMINISTIC STATE TRACE</span>
+              <span id="stepText">STEP 00 / 00</span>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div class="playback-dock">
-        <div class="transport-row">
-          <button id="playBtn" type="button" class="btn-primary">播放轨迹</button>
-          <button id="prevBtn" type="button">上一步</button>
-          <button id="nextBtn" type="button">下一步</button>
-          <input id="stepSlider" type="range" min="0" max="0" value="0" aria-label="执行步数滑块" />
-        </div>
-        <div class="telemetry-grid">
-          <div class="tel-card">
-            <div class="tel-k">当前位置 (X, Y)</div>
-            <div class="tel-v" id="telPos">-</div>
+          <div class="transport-row">
+            <button id="playBtn" type="button" class="btn-cobalt" style="padding:6px 15px;">播放轨迹</button>
+            <button id="prevBtn" type="button">上一步</button>
+            <button id="nextBtn" type="button">下一步</button>
+            <input id="stepSlider" type="range" min="0" max="0" value="0" aria-label="执行步数滑块" />
           </div>
-          <div class="tel-card">
-            <div class="tel-k">剩余能量 ENERGY</div>
-            <div class="tel-v" id="telEnergy">-</div>
-          </div>
-          <div class="tel-card">
-            <div class="tel-k">钥匙 / 拾取 KEYS</div>
-            <div class="tel-v" id="telKeys">-</div>
-          </div>
-          <div class="tel-card">
-            <div class="tel-k">状态 / 反例事件</div>
-            <div class="tel-v" id="telState">-</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="panel panel-right">
-      <div class="panel-head">
-        <span class="panel-title">CEGIS 证明追踪与语义差分</span>
-        <div style="display:flex;gap:6px;">
-          <button id="exportReproBtn" type="button">导出复现包</button>
-          <button id="exportLevelBtn" type="button">导出关卡</button>
-        </div>
-      </div>
-
-      <div class="inspector-body">
-        <div>
-          <div class="field-label" style="margin-bottom:6px;">
-            <span>修复轮次与反例证人</span>
-            <span id="roundSummaryTag" class="mono" style="color:var(--text-muted);">-</span>
+          <div class="telemetry-grid">
+            <div class="tel-card">
+              <div class="tel-k">当前位置 (X, Y)</div>
+              <div class="tel-v" id="telPos">-</div>
+            </div>
+            <div class="tel-card">
+              <div class="tel-k">剩余能量 ENERGY</div>
+              <div class="tel-v" id="telEnergy">-</div>
+            </div>
+            <div class="tel-card">
+              <div class="tel-k">钥匙 / 拾取 KEYS</div>
+              <div class="tel-v" id="telKeys">-</div>
+            </div>
+            <div class="tel-card">
+              <div class="tel-k">状态 / 反例事件</div>
+              <div class="tel-v" id="telState">-</div>
+            </div>
           </div>
-          <div id="roundsContainer" style="display:flex;flex-direction:column;gap:7px;"></div>
-        </div>
+        </section>
 
-        <div>
-          <div class="field-label" style="margin-bottom:6px;">
-            <span>结构化补丁与谓词验证报告</span>
-            <button id="toggleRawJsonBtn" type="button" style="padding:2px 7px;font-size:11px;">切换原始 JSON</button>
+        <!-- Right Rail: Rounds & Semantic Diff -->
+        <aside class="paper-card panel-right">
+          <div class="card-head">
+            <span class="card-kicker">PROOF TRACE & DIFF</span>
+            <div style="display:flex;gap:6px;">
+              <button id="exportReproBtn" type="button" style="padding:4px 9px;font-size:12px;">导出复现包</button>
+              <button id="exportLevelBtn" type="button" style="padding:4px 9px;font-size:12px;">导出关卡</button>
+            </div>
           </div>
-          <div id="diffView" class="diff-box"></div>
-        </div>
+
+          <div>
+            <div class="field-label">
+              <span>修复轮次与反例证人</span>
+              <span id="roundSummaryTag" class="mono" style="color:var(--ink-muted);">-</span>
+            </div>
+            <div id="roundsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <span>结构化补丁与谓词验证报告</span>
+              <button id="toggleRawJsonBtn" type="button" style="padding:2px 8px;font-size:11px;">原始 JSON</button>
+            </div>
+            <div id="diffView" class="diff-box"></div>
+          </div>
+        </aside>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
   <!-- Evidence & RTX 4060 200-Run Soak Drawer -->
   <aside id="evidenceDrawer" class="drawer-backdrop" aria-hidden="true">
     <div class="drawer-panel">
       <div class="drawer-head">
         <div>
-          <div style="font-size:14px;font-weight:650;">企业级实证与长稳压测基线</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">开发集、陌生拓扑与本机 GPU 压测分别统计</div>
+          <div style="font-size:15px;font-weight:700;">企业级实证与长稳压测基线</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">开发集、陌生拓扑与本机 GPU 压测分别统计</div>
         </div>
         <button id="closeDrawerBtn" type="button">关闭</button>
       </div>
@@ -1079,28 +1183,28 @@
         <div class="metric-grid">
           <div class="metric-tile">
             <span class="k">确定性状态机测试（含 Godot 4.6.3）</span>
-            <span class="v" style="color:var(--pass-ink);">176 / 176</span>
+            <span class="v" style="color:var(--pass);">176 / 176</span>
           </div>
           <div class="metric-tile">
             <span class="k">C# 投影核状态对齐</span>
-            <span class="v" style="color:var(--pass-ink);">40 关 · 2,833 步</span>
+            <span class="v" style="color:var(--pass);">40 关 · 2,833 步</span>
           </div>
           <div class="metric-tile">
             <span class="k">陌生拓扑 Stage A 完整契约</span>
-            <span class="v" style="color:var(--pass-ink);">48 / 48</span>
+            <span class="v" style="color:var(--pass);">48 / 48</span>
           </div>
           <div class="metric-tile">
             <span class="k">陌生拓扑 Stage C 无回退 CEGIS / SMT</span>
-            <span class="v" style="color:var(--pass-ink);">31/36 · 36/36</span>
+            <span class="v" style="color:var(--pass);">31/36 · 36/36</span>
           </div>
         </div>
 
-        <div class="section-card">
-          <div class="field-label">
+        <div class="paper-card">
+          <div class="field-label" style="margin-bottom:0;">
             <span>RTX 4060 Laptop GPU · Qwen3-8B · 本机 4 路并发</span>
-            <span class="badge neutral" id="drawerSoakBadge" data-metric-slot="rtx4060-progress">200 次已完成</span>
+            <span class="badge neutral" id="drawerSoakBadge" data-metric-slot="rtx4060-progress">200 / 200 验证通过</span>
           </div>
-          <div class="metric-grid" style="margin-top:4px;">
+          <div class="metric-grid">
             <div class="metric-tile">
               <span class="k">整次修复 P50 / P95</span>
               <span class="v soak" id="slotLatency" data-metric-slot="latency-p50-p95">39.41 / 113.09 秒</span>
@@ -1118,17 +1222,17 @@
               <span class="v soak" id="slotDegrade" data-metric-slot="degrade-503">1 次验证通过</span>
             </div>
           </div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">
-            单轮模型 P50 / P95 为 14.47 / 37.37 秒，5 秒 P95 目标尚未达到。189/200 次进入多轮，共 527 轮，0 次传输失败。软件版本 29196651；DGX Spark 尚未真机验证。
+          <div style="font-size:12px;color:var(--ink-secondary);">
+            单轮模型 P50 / P95 为 14.47 / 37.37 秒，5 秒 P95 目标尚未达到。189/200 次进入多轮，共 527 轮，0 次传输失败。软件版本 29196651，DGX Spark 尚未真机验证。
           </div>
         </div>
 
-        <div class="section-card">
-          <div class="field-label"><span>同作者 3D 项目只读审计（《红沙劫》）</span></div>
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
-            <div>· 原 3D 场景预检：<span class="mono" style="color:var(--warn-ink);">SCOPE_INSUFFICIENT</span></div>
-            <div>· 多门锁保护与投影一致性：<span class="mono" style="color:var(--pass-ink);">2 / 2 PASS</span></div>
-            <div>· 代理对照构建（独立测试集）：<span class="mono" style="color:var(--text-primary);">PROXY_BASELINE_ONLY · 30 PCK</span></div>
+        <div class="paper-card">
+          <div class="field-label" style="margin-bottom:0;"><span>同作者 3D 项目只读审计（《红沙劫》）</span></div>
+          <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.6;">
+            <div>· 原 3D 场景预检：<span class="mono" style="color:var(--warn);">SCOPE_INSUFFICIENT</span></div>
+            <div>· 多门锁保护与投影一致性：<span class="mono" style="color:var(--pass);">2 / 2 PASS</span></div>
+            <div>· 代理对照构建（独立测试集）：<span class="mono">PROXY_BASELINE_ONLY · 30 PCK</span></div>
           </div>
         </div>
       </div>
@@ -1223,7 +1327,7 @@
       $("statusBannerText").textContent = message;
       const badge = $("statusBannerBadge");
       badge.textContent = badgeText || (tone === "pass" ? "PASS" : tone === "fail" ? "FAIL" : "READY");
-      badge.className = "badge mono " + (tone === "pass" ? "pass" : tone === "fail" ? "fail" : "neutral");
+      badge.className = "badge " + (tone === "pass" ? "pass" : tone === "fail" ? "fail" : "neutral");
     }
 
     async function apiJson(path, opts) {
@@ -1249,14 +1353,14 @@
         const pill = $("modelBadge");
         const text = $("modelBadgeText");
         if (data.llm_configured) {
-          pill.className = "pill live";
+          pill.className = "status-pill live";
           text.textContent = "在线推理 · " + (data.model || "ModelScope");
         } else {
-          pill.className = "pill warn";
-          text.textContent = "确定性求解核在线（离线兜底）";
+          pill.className = "status-pill warn";
+          text.textContent = "确定性核在线（离线兜底）";
         }
       } catch (_) {
-        $("modelBadge").className = "pill warn";
+        $("modelBadge").className = "status-pill warn";
         $("modelBadgeText").textContent = "引擎状态未知";
       }
     }
@@ -1291,7 +1395,7 @@
       if (state.currentLevel) {
         const w = state.currentLevel.width || 7;
         const h = state.currentLevel.height || 7;
-        $("mapDimBadge").textContent = w + " × " + h;
+        $("mapDimBadge").textContent = w + " × " + h + " GRID STATE SPACE";
       }
     }
 
@@ -1427,7 +1531,7 @@
       }
     }
 
-    /* ---------- High-DPI Deterministic Canvas Renderer ---------- */
+    /* ---------- Midnight-Sapphire Blueprint Canvas Renderer ---------- */
     const BOARD_PAD = 18;
 
     function cellCoordsFromPointer(evt) {
@@ -1454,7 +1558,7 @@
       const W = canvas.width;
       const H = canvas.height;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#080b11";
+      ctx.fillStyle = "#070c1c";
       ctx.fillRect(0, 0, W, H);
 
       const level = activeLevel();
@@ -1469,9 +1573,8 @@
       const curState = states[state.stepIdx] || null;
       updateTelemetry(curState, states.length);
 
-      // Axis coordinates along rim
       ctx.font = "600 10px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "#5b6982";
+      ctx.fillStyle = "rgba(147, 197, 253, 0.55)";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (let x = 0; x < cols; x++) {
@@ -1481,8 +1584,7 @@
         ctx.fillText(String(y), 9, BOARD_PAD + (y + 0.5) * cell);
       }
 
-      // Zone subtle tints
-      const zonePalette = ["rgba(56, 189, 248, 0.08)", "rgba(16, 185, 129, 0.08)", "rgba(168, 85, 247, 0.08)"];
+      const zonePalette = ["rgba(56, 189, 248, 0.1)", "rgba(16, 185, 129, 0.1)", "rgba(168, 85, 247, 0.1)"];
       const zoneMap = new Map();
       if (level.zones) {
         Object.entries(level.zones).forEach(([zName, coords], zi) => {
@@ -1495,7 +1597,6 @@
       const startPos = level.rules && level.rules.start;
       const goalPos = level.rules && level.rules.goal;
 
-      // Grid & tiles
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
           const tile = findTile(level, x, y);
@@ -1510,66 +1611,66 @@
           const cy = py + cell / 2;
 
           if (tType === "wall") {
-            ctx.fillStyle = "#222938";
+            ctx.fillStyle = "#1d2847";
             ctx.fillRect(rx, ry, rw, rh);
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+            ctx.strokeStyle = "rgba(147, 197, 253, 0.25)";
             ctx.lineWidth = 1;
             ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
             ctx.beginPath();
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-            ctx.moveTo(rx + 4, ry + 4);
-            ctx.lineTo(rx + rw - 4, ry + rh - 4);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+            ctx.moveTo(rx + 5, ry + 5);
+            ctx.lineTo(rx + rw - 5, ry + rh - 5);
             ctx.stroke();
           } else {
-            ctx.fillStyle = "#101622";
+            ctx.fillStyle = "#0b132b";
             ctx.fillRect(rx, ry, rw, rh);
             const zInfo = zoneMap.get(x + "," + y);
             if (zInfo) {
               ctx.fillStyle = zInfo.tint;
               ctx.fillRect(rx, ry, rw, rh);
             }
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+            ctx.strokeStyle = "rgba(96, 165, 250, 0.13)";
             ctx.lineWidth = 1;
             ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
           }
 
           if (tType === "bridge") {
-            ctx.fillStyle = "rgba(2, 132, 199, 0.26)";
+            ctx.fillStyle = "rgba(2, 132, 199, 0.28)";
             ctx.fillRect(rx, ry, rw, rh);
             ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.6;
             ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
             ctx.fillStyle = "#bae6fd";
             ctx.font = "700 10px 'JetBrains Mono', monospace";
             ctx.fillText("B·E" + (tile.move_cost ?? 2), cx, py + cell - 10);
           } else if (tType === "swamp") {
-            ctx.fillStyle = "rgba(124, 58, 237, 0.22)";
+            ctx.fillStyle = "rgba(124, 58, 237, 0.24)";
             ctx.fillRect(rx, ry, rw, rh);
             ctx.strokeStyle = "#a78bfa";
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.4;
             ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
             ctx.fillStyle = "#ddd6fe";
             ctx.font = "600 10px 'JetBrains Mono', monospace";
             ctx.fillText("S·E" + (tile.move_cost ?? 2), cx, py + cell - 10);
           } else if (tType === "one_way") {
-            ctx.fillStyle = "rgba(99, 102, 241, 0.24)";
+            ctx.fillStyle = "rgba(99, 102, 241, 0.26)";
             ctx.fillRect(rx, ry, rw, rh);
             ctx.strokeStyle = "#818cf8";
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.6;
             ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
             drawChevron(ctx, cx, cy, tile.allow_dir || "N", cell * 0.23, "#e0e7ff");
           }
 
           if (startPos && startPos[0] === x && startPos[1] === y) {
-            ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+            ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
             ctx.fillRect(rx, ry, rw, rh);
-            ctx.fillStyle = "#7dd3fc";
-            ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#93c5fd";
+            ctx.font = "700 10px 'JetBrains Mono', monospace";
             ctx.fillText("START", cx, py + 11);
           }
 
           if (goalPos && goalPos[0] === x && goalPos[1] === y) {
-            ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+            ctx.fillStyle = "rgba(16, 185, 129, 0.2)";
             ctx.fillRect(rx, ry, rw, rh);
             ctx.strokeStyle = "#10b981";
             ctx.lineWidth = 1.8;
@@ -1580,7 +1681,7 @@
           }
 
           if (isPosLocked(level, x, y, locks)) {
-            ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.8)";
             ctx.setLineDash([3, 2]);
             ctx.lineWidth = 1.3;
             ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
@@ -1595,11 +1696,9 @@
         }
       }
 
-      // Collect picked entities up to current step so pickups react interactively!
       const pickedIds = new Set((curState && Array.isArray(curState.pickups)) ? curState.pickups : []);
       const heldKeys = new Set((curState && Array.isArray(curState.keys)) ? curState.keys : []);
 
-      // Entities (energy_pack, key, door)
       (level.entities || []).forEach((ent) => {
         const px = BOARD_PAD + ent.x * cell;
         const py = BOARD_PAD + ent.y * cell;
@@ -1615,7 +1714,7 @@
           ctx.arc(cx, cy, cell * 0.28, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = "#2dd4bf";
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
           ctx.fillStyle = "#99f6e4";
           ctx.font = "700 11px 'JetBrains Mono', monospace";
@@ -1625,7 +1724,7 @@
           const picked = pickedIds.has(ent.id) || (ent.key_id && heldKeys.has(ent.key_id));
           ctx.save();
           ctx.globalAlpha = picked ? 0.25 : 1;
-          ctx.fillStyle = "rgba(245, 158, 11, 0.24)";
+          ctx.fillStyle = "rgba(245, 158, 11, 0.26)";
           ctx.beginPath();
           ctx.arc(cx, cy, cell * 0.25, 0, Math.PI * 2);
           ctx.fill();
@@ -1637,7 +1736,7 @@
           ctx.fillText("KEY", cx, cy);
           ctx.restore();
         } else if (ent.type === "door") {
-          ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+          ctx.fillStyle = "rgba(244, 63, 94, 0.24)";
           ctx.fillRect(px + 6, py + 6, cell - 12, cell - 12);
           ctx.strokeStyle = "#fb7185";
           ctx.lineWidth = 1.6;
@@ -1648,11 +1747,10 @@
         }
       });
 
-      // Trajectory polyline
       if (states.length > 1) {
         ctx.save();
         ctx.beginPath();
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+        ctx.strokeStyle = "rgba(96, 165, 250, 0.28)";
         ctx.lineWidth = 2.4;
         ctx.setLineDash([4, 4]);
         states.forEach((st, idx) => {
@@ -1667,7 +1765,7 @@
         const limit = Math.min(state.stepIdx, states.length - 1);
         if (limit >= 1) {
           ctx.beginPath();
-          ctx.strokeStyle = "#38bdf8";
+          ctx.strokeStyle = "#60a5fa";
           ctx.lineWidth = 3;
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
@@ -1683,7 +1781,6 @@
         ctx.restore();
       }
 
-      // Draw counterexample blocked arrow if at terminal failure step in before view
       if (state.activeView === "before" && state.beforeFailure && state.stepIdx >= states.length - 1 && states.length > 0) {
         const fc = state.beforeFailure.from_coord;
         const tc = state.beforeFailure.to_coord;
@@ -1691,7 +1788,7 @@
           ctx.save();
           ctx.beginPath();
           ctx.strokeStyle = "#f43f5e";
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.6;
           ctx.setLineDash([4, 3]);
           ctx.moveTo(BOARD_PAD + (fc[0] + 0.5) * cell, BOARD_PAD + (fc[1] + 0.5) * cell);
           ctx.lineTo(BOARD_PAD + (tc[0] + 0.5) * cell, BOARD_PAD + (tc[1] + 0.5) * cell);
@@ -1700,20 +1797,19 @@
         }
       }
 
-      // Player beacon
       if (curState) {
         const ax = BOARD_PAD + (curState.x + 0.5) * cell;
         const ay = BOARD_PAD + (curState.y + 0.5) * cell;
         const isTerminalFail = state.activeView === "before" && state.beforeStatus !== "PASS" && state.stepIdx >= states.length - 1;
         ctx.beginPath();
-        ctx.fillStyle = isTerminalFail ? "rgba(244, 63, 94, 0.34)" : "rgba(56, 189, 248, 0.34)";
+        ctx.fillStyle = isTerminalFail ? "rgba(244, 63, 94, 0.36)" : "rgba(96, 165, 250, 0.36)";
         ctx.arc(ax, ay, cell * 0.34, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.fillStyle = isTerminalFail ? "#f43f5e" : "#38bdf8";
+        ctx.fillStyle = isTerminalFail ? "#f43f5e" : "#60a5fa";
         ctx.arc(ax, ay, cell * 0.21, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#080b11";
+        ctx.fillStyle = "#060a17";
         ctx.font = "700 11px 'JetBrains Mono', monospace";
         ctx.fillText("P", ax, ay + 0.5);
       }
@@ -1755,7 +1851,7 @@
         empty.appendChild(head);
         const detailText = state.beforeFailure
           ? ("终止步骤 " + state.beforeFailure.step + "：" + state.beforeFailure.reason)
-          : (state.lastReport ? "已直接应用确定性证明闭环。下方可检查每条谓词的 SAT/FAIL 证明证据。" : "点击右上角「一键展示确定性修复」或下方「执行反例驱动修复 (CEGIS)」。");
+          : (state.lastReport ? "已直接应用确定性证明闭环。下方可检查每条谓词的 SAT/FAIL 证明证据。" : "点击顶部「一键确定性修复」或左侧「执行反例驱动修复 (CEGIS)」。");
         empty.appendChild(el("div", "round-detail", detailText));
         box.appendChild(empty);
         return;
@@ -1781,7 +1877,7 @@
         const det = document.createElement("details");
         const sum = el("summary", "", "查看本轮详细字段");
         sum.style.fontSize = "11px";
-        sum.style.color = "var(--text-muted)";
+        sum.style.color = "var(--ink-muted)";
         sum.style.cursor = "pointer";
         det.appendChild(sum);
         det.appendChild(el("pre", "raw-json", JSON.stringify(rd, null, 2)));
@@ -1922,7 +2018,7 @@
         setStatusBanner("意图编译完成（共 " + state.predicates.length + " 条谓词），可直接启动 CEGIS 修复。", "pass", "COMPILED");
       } catch (err) {
         if (err.status === 503) {
-          setStatusBanner("模型编译器当前不可用（503），可点击右上角「一键展示确定性修复」查看离线完整 CEGIS 验证。", "warn", "503 FALLBACK");
+          setStatusBanner("模型编译器当前不可用（503），可点击顶部「一键确定性修复」查看离线完整 CEGIS 验证。", "warn", "503 FALLBACK");
         } else {
           setStatusBanner("意图编译失败：" + err.message, "fail", "ERROR");
         }
@@ -1974,6 +2070,7 @@
       try {
         const res = await apiJson("/api/evaluate?mode=" + encodeURIComponent(mode) + "&cost=" + encodeURIComponent(cost));
         applyVerificationResult(res, "确定性闭环");
+        $("workbenchSection").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
         setStatusBanner("离线演示请求失败：" + err.message, "fail", "ERROR");
       } finally {
@@ -2003,7 +2100,7 @@
           }),
         });
 
-        let finalResult = initial.job_id ? null : initial;
+        let finalResult = initial?.job_id ? null : initial;
         if (initial && initial.job_id) {
           const deadline = started + 530000;
           while (Date.now() < deadline) {
@@ -2017,14 +2114,14 @@
             }
           }
         }
-        if (finalResult === null) {
+        if (!finalResult) {
           setStatusBanner("等待修复结果超时，已保留当前地图与轨迹。", "warn", "TIMEOUT");
           return;
         }
         applyVerificationResult(finalResult, "CEGIS 修复");
       } catch (err) {
         if (err.status === 503) {
-          setStatusBanner("在线推理服务返回 503，确定性内核已保留基线验证；可点击右上角「一键展示确定性修复」。", "warn", "503 FALLBACK");
+          setStatusBanner("在线推理服务返回 503，确定性内核已保留基线验证；可点击顶部「一键确定性修复」。", "warn", "503 FALLBACK");
         } else {
           setStatusBanner("CEGIS 修复中断：" + err.message, "fail", "ERROR");
         }
@@ -2033,7 +2130,6 @@
       }
     }
 
-    /* ---------- Playback Controls ---------- */
     function stopPlay() {
       state.playing = false;
       if (state.timer) {
@@ -2159,13 +2255,13 @@
       $("gridCanvas").addEventListener("mousemove", (evt) => {
         const hit = cellCoordsFromPointer(evt);
         state.hoverCell = hit;
-        $("hoverTileInfo").textContent = hit ? ("坐标 (" + hit.x + ", " + hit.y + ") · " + hit.type) : "悬停网格查看坐标与实体";
+        $("hoverTileInfo").textContent = hit ? ("坐标 (" + hit.x + ", " + hit.y + ") · " + hit.type) : "悬停网格查看坐标";
         drawViewport();
       });
 
       $("gridCanvas").addEventListener("mouseleave", () => {
         state.hoverCell = null;
-        $("hoverTileInfo").textContent = "悬停网格查看坐标与实体";
+        $("hoverTileInfo").textContent = "悬停网格查看坐标";
         drawViewport();
       });
 
@@ -2218,6 +2314,7 @@
       };
 
       $("metricsToggleBtn").addEventListener("click", openDrawer);
+      $("openDrawerHeroBtn").addEventListener("click", openDrawer);
       $("closeDrawerBtn").addEventListener("click", closeDrawer);
       $("evidenceDrawer").addEventListener("click", (evt) => {
         if (evt.target === $("evidenceDrawer")) closeDrawer();
