@@ -3,7 +3,7 @@ from collections.abc import Callable
 import json
 import re
 from pydantic import BaseModel, ValidationError
-from agent.llm_client import build_llm_client, extract_json, model_options, response_model_id
+from agent.llm_client import build_llm_client, create_json_completion, extract_json, response_model_id
 from core.schema import Level, Predicate
 
 
@@ -118,12 +118,7 @@ def compile_intent_to_predicates(
     behavioral: list[Predicate] = []
     last_err: Exception | None = None
     for attempt in range(2):
-        resp = client.chat.completions.create(
-            model=model,
-            temperature=0.0,
-            **model_options(CompiledIntent),
-            messages=messages,
-        )
+        resp = create_json_completion(client, model, CompiledIntent, messages=messages, temperature=0.0)
         if observe_model is not None:
             observe_model(response_model_id(resp))
         if observe_usage is not None:

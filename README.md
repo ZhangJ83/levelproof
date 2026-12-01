@@ -47,7 +47,8 @@ python app.py
 * **接入真实模型**：配置 OpenAI 兼容环境变量后重启，即可使用「编译意图」与「CEGIS Agent 修复」：
   * `LLM_API_KEY`：API 密钥（本地推理可设为 `local`）
   * `LLM_BASE_URL`：默认 `https://api-inference.modelscope.cn/v1`（Ollama 可设为 `http://127.0.0.1:11434/v1`）
-  * `LLM_MODEL`：默认 `Qwen/Qwen3-8B`
+  * `LLM_MODEL`：魔搭 API-Inference 默认 `Qwen/Qwen3.8-Flash-Next`。Spark 私有化方案仍使用 `Qwen/Qwen3-8B`，历史实验保留原模型记录。
+  * `LLM_FALLBACK_MODELS`：可选，逗号分隔。魔搭默认依次尝试 `Qwen/Qwen3.5-35B-A3B`、`Qwen/Qwen3.8-27B`。设为 `off` 可关闭。
 
 ## 验证、CLI 与 8 任务消融实验
 

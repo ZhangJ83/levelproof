@@ -8,7 +8,7 @@ from typing import Literal
 from openai import OpenAIError
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 from agent.intent_compiler import compile_intent_to_predicates
-from agent.llm_client import build_llm_client, extract_json, model_options, response_model_id
+from agent.llm_client import build_llm_client, create_json_completion, extract_json, response_model_id
 from core.engine import DIRS, GridEngine
 from core.patcher import apply_patch, check_lock_violations, level_sha256, validate_patch_placement
 from core.patch_ranker import rank_candidates
@@ -689,12 +689,7 @@ def run_cegis_repair(
         temp = temps[min(r - 1, len(temps) - 1)]
         request_start = time.perf_counter()
         try:
-            resp = client.chat.completions.create(
-                model=model,
-                temperature=temp,
-                **model_options(response_schema),
-                messages=messages,
-            )
+            resp = create_json_completion(client, model, response_schema, messages=messages, temperature=temp)
         except OpenAIError as error:
             if not retain_failed_requests:
                 raise

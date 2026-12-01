@@ -12,6 +12,7 @@ from openai import OpenAIError
 from pydantic import BaseModel, Field, ValidationError
 import uvicorn
 
+from agent.llm_client import configured_model
 from agent.intent_compiler import compile_intent_to_predicates, validate_behavioral_predicates
 from agent.repair_loop import run_cegis_repair
 from core.engine import GridEngine
@@ -239,7 +240,7 @@ def get_health() -> dict[str, Any]:
     return {
         "ok": True,
         "llm_configured": bool(os.getenv("LLM_API_KEY")),
-        "model": os.getenv("LLM_MODEL", "Qwen/Qwen3-8B"),
+        "model": configured_model(),
         "base_url": os.getenv("LLM_BASE_URL", "https://api-inference.modelscope.cn/v1"),
     }
 
