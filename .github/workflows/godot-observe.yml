@@ -1,0 +1,129 @@
+name: LevelProof Godot observation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'pilot/**'
+      - 'addons/**'
+      - 'examples/signal_dispatch/**'
+      - 'eval/ci_owned_projects.py'
+      - 'agent/**'
+      - 'adapters/godot/**'
+      - 'core/**'
+      - 'tests/**'
+      - 'cli.py'
+      - 'requirements*.txt'
+      - 'pyproject.toml'
+      - '.github/workflows/godot-observe.yml'
+
+concurrency:
+  group: levelproof-observe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Fetch pinned Godot runtime
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip \
+            -o "$RUNNER_TEMP/godot.zip"
+          printf '%s  %s\n' 'd0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3' "$RUNNER_TEMP/godot.zip" | sha256sum --check --strict -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          godot="$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64"
+          chmod +x "$godot"
+          printf 'LEVELPROOF_GODOT_BIN=%s\n' "$godot" >> "$GITHUB_ENV"
+      - name: Install a software display for replay frames
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri
+      - name: Run source-only public checkout regression tests
+        run: >
+          python -m pytest -q tests/test_levelproof.py tests/test_p0_semantics.py
+          tests/test_godot_adapter.py tests/test_godot_tag_ids.py tests/test_second_project.py
+          tests/test_cloud_model_compat.py tests/test_async_repair.py
+      - name: Record three contracts against Godot builds
+        if: always()
+        run: |
+          mkdir -p observation/observations
+          export LIBGL_ALWAYS_SOFTWARE=1
+          for name in amber sluice crosswind; do
+            runner=(python)
+            capture=()
+            if command -v xvfb-run >/dev/null && command -v xauth >/dev/null; then
+              runner=(xvfb-run -a python)
+              capture=(--capture-dir "observation/captures/$name")
+            fi
+            "${runner[@]}" cli.py godot-check --project pilot/godot --godot-bin "$LEVELPROOF_GODOT_BIN" \
+              --scene "res://levels/$name.tscn" --contract "pilot/contracts/$name.json" \
+              --out "observation/observations/$name.json" "${capture[@]}"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+
+          root = Path("observation")
+          contracts = []
+          for file in sorted((root / "observations").glob("*.json")):
+              report = json.loads(file.read_bytes())
+              predicates = json.loads(Path(f"pilot/contracts/{file.stem}.json").read_bytes())
+              report["contract"] = {"id": file.stem, "predicates": predicates}
+              capture = report.get("capture", {"status": "CAPTURE_UNAVAILABLE"})
+              for frame in capture.get("files", []):
+                  frame["path"] = f"captures/{file.stem}/{frame['name']}"
+              file.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+              contracts.append({"contract_id": file.stem, "evidence": file.relative_to(root).as_posix(),
+                                "status": report["status"], "capture": capture["status"]})
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          receipt = {"mode": "OBSERVE", "commit": head, "contracts": contracts}
+          (root / "summary.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+          PY
+      - name: Observe Signal Dispatch and Red Sand Trial logical projections
+        if: always()
+        run: python -m eval.ci_owned_projects --godot-bin "$LEVELPROOF_GODOT_BIN" --out observation/owned-projects
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levelproof-observation
+          path: observation/
+          if-no-files-found: warn
+
+
+  observation-comment:
+    needs: report
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v8
+        env:
+          LEVELPROOF_JOB_RESULT: ${{ needs.report.result }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const pr = context.payload.pull_request;
+            const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+            const verdict = process.env.LEVELPROOF_JOB_RESULT;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: pr.number,
+              body: `LevelProof observation for \`${pr.head.sha.slice(0, 8)}\` finished with **${verdict}**. [Godot replays and regression results](${run}).`
+            });
+
