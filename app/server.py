@@ -5,13 +5,14 @@ import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAIError
 from pydantic import BaseModel, Field, ValidationError
 import uvicorn
 
+from app.repair_jobs import RepairJobs
 from agent.llm_client import configured_model
 from agent.intent_compiler import compile_intent_to_predicates, validate_behavioral_predicates
 from agent.repair_loop import run_cegis_repair
@@ -322,9 +323,19 @@ def post_compile(body: dict[str, Any]) -> dict[str, Any]:
     return _handle_agent_endpoint("/api/compile", body)
 
 
+repair_jobs = RepairJobs(lambda path, body: _handle_agent_endpoint(path, body))
+
+
 @app.post("/api/repair")
-def post_repair(body: dict[str, Any]) -> dict[str, Any]:
+def post_repair(body: dict[str, Any], prefer: str = Header(default="")):
+    if "respond-async" in {token.strip().casefold() for token in prefer.split(",")}:
+        return repair_jobs.submit(body)
     return _handle_agent_endpoint("/api/repair", body)
+
+
+@app.get("/api/repair/jobs/{job_id}")
+def get_repair_job(job_id: str):
+    return repair_jobs.read(job_id)
 
 
 @app.post("/api/repair/confirmed")

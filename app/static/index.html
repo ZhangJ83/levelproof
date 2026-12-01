@@ -660,6 +660,22 @@ $("compileBtn").onclick = async () => {
   }
 };
 
+async function requestRepair(body) {
+  const result = await apiJson("/api/repair", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Prefer": "respond-async"},
+    body: JSON.stringify(body),
+  });
+  if (!result.job_id) return result;
+  const end = Date.now() + 530000;
+  while (Date.now() < end) {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    const update = await apiJson("/api/repair/jobs/" + encodeURIComponent(result.job_id), {cache: "no-store"});
+    if (update.status !== "pending") return update;
+  }
+  throw new Error("在线模型响应超时，请稍后重试。");
+}
+
 $("repairBtn").onclick = async () => {
   if (!$("predicateConfirmation")?.checked) return;
   if (state.compiledInputs !== compilationInputs()) {
@@ -677,14 +693,10 @@ $("repairBtn").onclick = async () => {
   $("statusBanner").className = "status-banner";
   $("statusBanner").textContent = "正在运行 CEGIS 提案与反例闭环验证…";
   try {
-    const data = await apiJson("/api/repair", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
+    const data = await requestRepair({
         ...JSON.parse(state.compiledInputs),
         predicates: checked,
-      }),
-    });
+      });
     renderResult(data);
     if (data.repair_status === "LLM_SERVICE_UNAVAILABLE") {
       $("statusBanner").textContent = "模型建议暂不可用。下方保留已确认契约的确定性验证和回放。";
