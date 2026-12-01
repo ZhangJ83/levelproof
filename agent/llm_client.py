@@ -118,7 +118,11 @@ def create_json_completion(client: OpenAI, model: str, schema: type[BaseModel], 
     options = model_options(schema)
     if hosted:
         # Some providers require the prompt to explicitly mention JSON in JSON mode.
-        messages = [{"role": "system", "content": "Return only a valid JSON object."}, *messages]
+        instruction = "Return only a valid JSON object."
+        if messages and messages[0].get("role") == "system" and isinstance(messages[0].get("content"), str):
+            messages = [dict(messages[0], content=f"{messages[0]['content']}\n{instruction}"), *messages[1:]]
+        else:
+            messages = [{"role": "system", "content": instruction}, *messages]
     candidates = fallback_models(client, model)
     for index, candidate in enumerate(candidates):
         request_options = options.copy()
