@@ -1,0 +1,13 @@
+config_version=5
+
+[application]
+config/name="Labyrinth Relay"
+run/main_scene="res://levels/amber.tscn"
+
+[display]
+window/size/viewport_width=900
+window/size/viewport_height=660
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.04, 0.07, 0.1, 1)

@@ -34,6 +34,15 @@ def extract_json(text: str) -> dict:
     return candidates[-1]
 
 
+def configured_model() -> str:
+    return os.getenv("LLM_MODEL", "Qwen/Qwen3-8B")
+
+
+def response_model_id(response) -> str | None:
+    model = getattr(response, "model", None)
+    return model if isinstance(model, str) and model.strip() else None
+
+
 def build_llm_client() -> tuple[OpenAI, str]:
     """统一客户端：线上走魔搭/云端 API，DGX Spark 本地无缝切换 SGLang (http://model:30000/v1)。"""
     api_key = os.getenv("LLM_API_KEY")
@@ -46,8 +55,7 @@ def build_llm_client() -> tuple[OpenAI, str]:
         timeout=timeout,
         max_retries=0,
     )
-    model = os.getenv("LLM_MODEL", "Qwen/Qwen3-8B")
-    return client, model
+    return client, configured_model()
 
 
 def model_options(schema: type[BaseModel]) -> dict:

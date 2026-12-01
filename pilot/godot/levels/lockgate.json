@@ -1,0 +1,21 @@
+{
+  "level_id": "lockgate",
+  "name": "03 · Lockgate",
+  "width": 9,
+  "height": 5,
+  "random_seed": 42,
+  "rules": {
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      7,
+      1
+    ],
+    "initial_energy": 13,
+    "max_energy": 18,
+    "max_steps": 36,
+    "base_move_cost": 1
+  }
+}

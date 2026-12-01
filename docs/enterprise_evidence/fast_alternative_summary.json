@@ -1,0 +1,41 @@
+{
+  "software_sha256": "3b3e6fa8dba82c8cfebb9dbf926f94796e90cd2e165d379d088b4623ffe633b0",
+  "pytest_passed": 176,
+  "measurement_scope": "LOCAL_ALTERNATIVE_ONLY",
+  "report_paths": {
+    "cuda": "alternative_cuda_report.json",
+    "proxy": "commercial/proxy_baseline_report.json",
+    "holdout": "procedural_holdout_report.json",
+    "nazhe": "nazhe_game/nazhe_game_audit_report.json",
+    "ci": "ci_20_commit_replay_report.json",
+    "public": "competition_public_verification.json",
+    "order_smoke": "current_ordered_menu_smoke.json"
+  },
+  "report_sha256": {
+    "cuda": "a867381dd607100e88c12b649cbc9247b9d191d11a0d5a6ef7f5e9c09ac2cf86",
+    "proxy": "75013876e1892b283a5d2c2fd34ff9264ae524d92a4346b65707edd70b8b0be1",
+    "holdout": "14afa6b4f59cfd7250b1f9084a5f5204f51c38e37fb43fcc920e50ad183dd696",
+    "nazhe": "1d4199259dc723997c99ca0e8daebbdc11b0597072905e711529151d61b52eec",
+    "ci": "29562935a3e2f039043d82382bce58071861a6276606234d08d5c5cc92ce40e0",
+    "public": "be42ad6c43198f5847e8e26e160a87c3a6aae9487c461651dcb724d024770d36",
+    "order_smoke": "78c26fd1e615a86d6aa2ab4377caf2459aa0bc56c3ad934b759115c8664386c7"
+  },
+  "freeze_packages": {
+    "07015f1c": {
+      "software_sha256": "07015f1cb8db55eb67b8b71a6235cd2e52769a8bbc2924cb11cc23e28c9a0e1e",
+      "zip_sha256": "1a6c0548b9435f69e65a2ae823b368cf8fcd3f0d9b3fd62a422aa936dec3a9d2",
+      "path": "docs/enterprise_evidence/blind_review/evaluation-software-07015f1c.zip"
+    },
+    "88b6e037": {
+      "software_sha256": "88b6e03784b5ab8148f7fcf07639496f7a24ac705cbfe734e429f33721eb3218",
+      "zip_sha256": "2f481beab073b7dedb71e737a22c6f98515390e93e56ec2ac13fe36bee1b6a9c",
+      "path": "docs/enterprise_evidence/blind_review/evaluation-software-88b6e037.zip"
+    },
+    "3b3e6fa8": {
+      "software_sha256": "3b3e6fa8dba82c8cfebb9dbf926f94796e90cd2e165d379d088b4623ffe633b0",
+      "zip_sha256": "9acd73e05030b46c4ba087ee51ee5e659abeae624b41edc528e6afe10210c1ec",
+      "path": "docs/enterprise_evidence/blind_review/evaluation-software-3b3e6fa8.zip"
+    }
+  },
+  "formal_submission_confirmed": false
+}

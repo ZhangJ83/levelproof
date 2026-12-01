@@ -1,0 +1,14 @@
+id: dispatch-yard
+scene: res://levels/dispatch.tscn
+mode: OBSERVE
+watch:
+  - levels/dispatch-rules.json
+intent: Keep the configured starting battery, and preserve a winning route that visits the signal station.
+predicates:
+  - type: solvable
+  - type: all_win_pass_zone
+    zone: signal_station
+  - type: locked_fields
+    paths:
+      - rules.initial_energy
+

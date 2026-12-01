@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LevelProof 验证工作台</title>
+  <link rel="stylesheet" href="/static/studio.css">
+  <script src="/static/studio.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="/studio"><span class="mark" aria-hidden="true"></span>LevelProof</a>
+      <a class="text-link" href="/">轨迹与补丁查看器 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">关卡验证</div>
+        <h1>验证工作台</h1>
+      </div>
+      <span id="mode-pill" class="pill neutral">观察模式</span>
+    </section>
+    <div class="workspace">
+      <aside aria-labelledby="case-heading" class="sidebar">
+        <h2 id="case-heading">关卡案例</h2>
+        <div id="cases" class="case-list"></div>
+      </aside>
+      <section class="content" aria-labelledby="active-title">
+        <div class="case-head">
+          <div>
+            <p id="project" class="eyebrow"></p>
+            <h2 id="active-title">正在读取证据</h2>
+          </div>
+          <span id="case-state" class="pill neutral"></span>
+        </div>
+        <nav id="roles" class="tabs" aria-label="审阅角色">
+          <button type="button" data-role="designer" aria-pressed="true">策划</button>
+          <button type="button" data-role="qa" aria-pressed="false">QA</button>
+          <button type="button" data-role="engineer" aria-pressed="false">工程师</button>
+          <button type="button" data-role="owner" aria-pressed="false">负责人</button>
+        </nav>
+        <div id="panel" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="review-dialog">
+    <form id="review-form">
+      <h2 id="dialog-title">提交审阅</h2>
+      <label for="reason">理由</label>
+      <textarea id="reason" required maxlength="500" rows="3"></textarea>
+      <label for="token">工作台令牌</label>
+      <input id="token" type="password" autocomplete="off" required>
+      <div id="dialog-feedback" role="status"></div>
+      <div class="button-row">
+        <button type="button" id="cancel-review" class="button">取消</button>
+        <button type="submit" id="save-review" class="button primary">保存记录</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
+

@@ -1,0 +1,393 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://game.gd" id="1"]
+[node name="DispatchYard" type="Node2D"]
+script = ExtResource("1")
+metadata/lp_rules = "res://levels/dispatch-rules.json"
+
+[node name="Marker_0_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 0
+
+[node name="Marker_1_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-1-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 1
+metadata/lp_y = 0
+
+[node name="Marker_2_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-2-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 2
+metadata/lp_y = 0
+
+[node name="Marker_3_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-3-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 3
+metadata/lp_y = 0
+
+[node name="Marker_4_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-4-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 4
+metadata/lp_y = 0
+
+[node name="Marker_5_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-5-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 5
+metadata/lp_y = 0
+
+[node name="Marker_6_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-6-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 6
+metadata/lp_y = 0
+
+[node name="Marker_7_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-7-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 7
+metadata/lp_y = 0
+
+[node name="Marker_8_0" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-0"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 0
+
+[node name="Marker_0_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 1
+
+[node name="Marker_1_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-1-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 1
+metadata/lp_y = 1
+
+[node name="Marker_2_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-2-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 2
+metadata/lp_y = 1
+
+[node name="Marker_3_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-3-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 3
+metadata/lp_y = 1
+
+[node name="Marker_4_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-4-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 4
+metadata/lp_y = 1
+
+[node name="Marker_5_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-5-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 5
+metadata/lp_y = 1
+
+[node name="Marker_6_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-6-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 6
+metadata/lp_y = 1
+
+[node name="Marker_7_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-7-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 7
+metadata/lp_y = 1
+
+[node name="Marker_8_1" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-1"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 1
+
+[node name="Marker_0_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-2"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 2
+
+[node name="Marker_1_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-1-2"
+metadata/lp_type = "wall"
+metadata/lp_x = 1
+metadata/lp_y = 2
+
+[node name="Marker_2_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-2-2"
+metadata/lp_type = "wall"
+metadata/lp_x = 2
+metadata/lp_y = 2
+
+[node name="Marker_3_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-3-2"
+metadata/lp_type = "wall"
+metadata/lp_x = 3
+metadata/lp_y = 2
+
+[node name="Marker_7_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-7-2"
+metadata/lp_type = "wall"
+metadata/lp_x = 7
+metadata/lp_y = 2
+
+[node name="Marker_8_2" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-2"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 2
+
+[node name="Marker_0_3" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-3"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 3
+
+[node name="Marker_2_3" type="Node" parent="."]
+metadata/lp_group = "lp_entity"
+metadata/lp_id = "yard-pass"
+metadata/lp_type = "key"
+metadata/lp_key = "copper"
+metadata/lp_x = 2
+metadata/lp_y = 3
+
+[node name="Marker_3_3" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "east-lane"
+metadata/lp_type = "one_way"
+metadata/lp_dir = "E"
+metadata/lp_x = 3
+metadata/lp_y = 3
+
+[node name="Marker_4_3" type="Node" parent="."]
+metadata/lp_group = "lp_zone"
+metadata/lp_id = "signal-marker"
+metadata/lp_zone = "signal_station"
+metadata/lp_x = 4
+metadata/lp_y = 3
+
+[node name="Marker_6_3" type="Node" parent="."]
+metadata/lp_group = "lp_entity"
+metadata/lp_id = "delivery-gate"
+metadata/lp_type = "door"
+metadata/lp_key = "copper"
+metadata/lp_x = 6
+metadata/lp_y = 3
+
+[node name="Marker_8_3" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-3"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 3
+
+[node name="Marker_0_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 4
+
+[node name="Marker_3_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-3-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 3
+metadata/lp_y = 4
+
+[node name="Marker_4_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-4-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 4
+metadata/lp_y = 4
+
+[node name="Marker_5_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-5-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 5
+metadata/lp_y = 4
+
+[node name="Marker_6_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-6-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 6
+metadata/lp_y = 4
+
+[node name="Marker_7_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-7-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 7
+metadata/lp_y = 4
+
+[node name="Marker_8_4" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-4"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 4
+
+[node name="Marker_0_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 5
+
+[node name="Marker_1_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-1-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 1
+metadata/lp_y = 5
+
+[node name="Marker_2_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-2-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 2
+metadata/lp_y = 5
+
+[node name="Marker_3_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-3-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 3
+metadata/lp_y = 5
+
+[node name="Marker_4_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-4-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 4
+metadata/lp_y = 5
+
+[node name="Marker_5_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-5-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 5
+metadata/lp_y = 5
+
+[node name="Marker_6_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-6-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 6
+metadata/lp_y = 5
+
+[node name="Marker_7_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-7-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 7
+metadata/lp_y = 5
+
+[node name="Marker_8_5" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-5"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 5
+
+[node name="Marker_0_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-0-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 0
+metadata/lp_y = 6
+
+[node name="Marker_1_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-1-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 1
+metadata/lp_y = 6
+
+[node name="Marker_2_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-2-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 2
+metadata/lp_y = 6
+
+[node name="Marker_3_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-3-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 3
+metadata/lp_y = 6
+
+[node name="Marker_4_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-4-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 4
+metadata/lp_y = 6
+
+[node name="Marker_5_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-5-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 5
+metadata/lp_y = 6
+
+[node name="Marker_6_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-6-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 6
+metadata/lp_y = 6
+
+[node name="Marker_7_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-7-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 7
+metadata/lp_y = 6
+
+[node name="Marker_8_6" type="Node" parent="."]
+metadata/lp_group = "lp_tile"
+metadata/lp_id = "wall-8-6"
+metadata/lp_type = "wall"
+metadata/lp_x = 8
+metadata/lp_y = 6

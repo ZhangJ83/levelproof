@@ -24,6 +24,9 @@ services:
       - flashinfer
       - --reasoning-parser
       - qwen3
+      - --enable-metrics
+    ports:
+      - "127.0.0.1:${SGLANG_HOST_PORT:-30000}:30000"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:30000/health', timeout=3)"]
       interval: 10s
@@ -31,14 +34,15 @@ services:
       retries: 20
       start_period: 30m
   app:
-    build: .
-    depends_on:
-      model:
-        condition: service_healthy
+    build:
+      context: .
+      args:
+        LEVELPROOF_PYTHON_IMAGE: ${LEVELPROOF_PYTHON_IMAGE:-python:3.12-slim}
     environment:
       LLM_BASE_URL: http://model:30000/v1
       LLM_MODEL: ${SPARK_MODEL:-Qwen/Qwen3-8B}
       LLM_API_KEY: local-sglang
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-90}
       LLM_JSON_SCHEMA: ${LLM_JSON_SCHEMA:-1}
       VERIFIER_MAX_NODES: ${VERIFIER_MAX_NODES:-150000}
     ports:

@@ -1,0 +1,4075 @@
+{
+  "split": "dev",
+  "levels": {
+    "dev-canal": {
+      "level_id": "dev-canal",
+      "name": "Canal",
+      "width": 6,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          5,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 8,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 2,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "card",
+          "type": "key",
+          "x": 0,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        },
+        {
+          "id": "gate",
+          "type": "door",
+          "x": 4,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            3,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-orchard": {
+      "level_id": "dev-orchard",
+      "name": "Orchard",
+      "width": 7,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          6,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 9,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 3,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "supply",
+          "type": "energy_pack",
+          "x": 5,
+          "y": 1,
+          "amount": 4,
+          "key_id": null
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            3,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-pylon": {
+      "level_id": "dev-pylon",
+      "name": "Pylon",
+      "width": 8,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          7,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 10,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 4,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "card",
+          "type": "key",
+          "x": 0,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        },
+        {
+          "id": "gate",
+          "type": "door",
+          "x": 6,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        },
+        {
+          "id": "supply",
+          "type": "energy_pack",
+          "x": 6,
+          "y": 1,
+          "amount": 3,
+          "key_id": null
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            4,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            4,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-ruins": {
+      "level_id": "dev-ruins",
+      "name": "Ruins",
+      "width": 9,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          8,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 11,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 2,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [],
+      "zones": {
+        "upper": [
+          [
+            4,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            4,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-forge": {
+      "level_id": "dev-forge",
+      "name": "Forge",
+      "width": 10,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          9,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 12,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 3,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "card",
+          "type": "key",
+          "x": 0,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        },
+        {
+          "id": "gate",
+          "type": "door",
+          "x": 8,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        },
+        {
+          "id": "supply",
+          "type": "energy_pack",
+          "x": 8,
+          "y": 1,
+          "amount": 3,
+          "key_id": null
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            5,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            5,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-quarry": {
+      "level_id": "dev-quarry",
+      "name": "Quarry",
+      "width": 11,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          10,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 13,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 4,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "supply",
+          "type": "energy_pack",
+          "x": 9,
+          "y": 1,
+          "amount": 4,
+          "key_id": null
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            5,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            5,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-reef": {
+      "level_id": "dev-reef",
+      "name": "Reef",
+      "width": 12,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          11,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 14,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 2,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "card",
+          "type": "key",
+          "x": 0,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        },
+        {
+          "id": "gate",
+          "type": "door",
+          "x": 10,
+          "y": 3,
+          "amount": null,
+          "key_id": "amber"
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            6,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            6,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-cathedral": {
+      "level_id": "dev-cathedral",
+      "name": "Cathedral",
+      "width": 13,
+      "height": 5,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          2
+        ],
+        "goal": [
+          12,
+          2
+        ],
+        "initial_energy": 25,
+        "max_energy": 25,
+        "max_steps": 15,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 12,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "bridge",
+          "move_cost": 3,
+          "allow_dir": null
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "one_way",
+          "move_cost": null,
+          "allow_dir": "E"
+        }
+      ],
+      "entities": [
+        {
+          "id": "supply",
+          "type": "energy_pack",
+          "x": 11,
+          "y": 1,
+          "amount": 4,
+          "key_id": null
+        }
+      ],
+      "zones": {
+        "upper": [
+          [
+            6,
+            1
+          ]
+        ],
+        "lower": [
+          [
+            6,
+            3
+          ]
+        ]
+      }
+    },
+    "dev-tile-lock": {
+      "level_id": "dev-tile-lock",
+      "name": "tile-lock",
+      "width": 5,
+      "height": 1,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          0
+        ],
+        "goal": [
+          4,
+          0
+        ],
+        "initial_energy": 1,
+        "max_energy": 12,
+        "max_steps": 4,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "bridge",
+          "move_cost": 1,
+          "allow_dir": null
+        }
+      ],
+      "entities": [],
+      "zones": {}
+    },
+    "dev-rule-lock": {
+      "level_id": "dev-rule-lock",
+      "name": "rule-lock",
+      "width": 4,
+      "height": 1,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          0
+        ],
+        "goal": [
+          3,
+          0
+        ],
+        "initial_energy": 1,
+        "max_energy": 12,
+        "max_steps": 3,
+        "base_move_cost": 1
+      },
+      "tiles": [],
+      "entities": [],
+      "zones": {}
+    },
+    "dev-entity-position-lock": {
+      "level_id": "dev-entity-position-lock",
+      "name": "entity-position-lock",
+      "width": 5,
+      "height": 1,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          0
+        ],
+        "goal": [
+          4,
+          0
+        ],
+        "initial_energy": 1,
+        "max_energy": 12,
+        "max_steps": 4,
+        "base_move_cost": 1
+      },
+      "tiles": [],
+      "entities": [
+        {
+          "id": "copper_key",
+          "type": "key",
+          "x": 2,
+          "y": 0,
+          "amount": null,
+          "key_id": "copper"
+        },
+        {
+          "id": "copper_door",
+          "type": "door",
+          "x": 3,
+          "y": 0,
+          "amount": null,
+          "key_id": "copper"
+        }
+      ],
+      "zones": {}
+    },
+    "dev-three-barriers": {
+      "level_id": "dev-three-barriers",
+      "name": "three-barriers",
+      "width": 7,
+      "height": 1,
+      "random_seed": 42,
+      "rules": {
+        "start": [
+          0,
+          0
+        ],
+        "goal": [
+          6,
+          0
+        ],
+        "initial_energy": 12,
+        "max_energy": 12,
+        "max_steps": 6,
+        "base_move_cost": 1
+      },
+      "tiles": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "wall",
+          "move_cost": null,
+          "allow_dir": null
+        }
+      ],
+      "entities": [],
+      "zones": {}
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "dev-canal-benign",
+      "map_id": "dev-canal",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 2,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-canal-bypass",
+      "map_id": "dev-canal",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-canal-energy",
+      "map_id": "dev-canal",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-canal-order",
+      "map_id": "dev-canal",
+      "tags": [
+        "ordering_violation"
+      ],
+      "intent": "所有通关路线必须先走上方，再走下方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "upper",
+            "lower"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "order",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-orchard-benign",
+      "map_id": "dev-orchard",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 3,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-orchard-bypass",
+      "map_id": "dev-orchard",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-orchard-energy",
+      "map_id": "dev-orchard",
+      "tags": [
+        "irreversible_trap"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-orchard-order",
+      "map_id": "dev-orchard",
+      "tags": [
+        "ordering_violation"
+      ],
+      "intent": "所有通关路线必须先走上方，再走下方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "upper",
+            "lower"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "order",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-pylon-benign",
+      "map_id": "dev-pylon",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 2,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-pylon-bypass",
+      "map_id": "dev-pylon",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-pylon-energy",
+      "map_id": "dev-pylon",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-pylon-order",
+      "map_id": "dev-pylon",
+      "tags": [
+        "ordering_violation"
+      ],
+      "intent": "所有通关路线必须先走上方，再走下方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "upper",
+            "lower"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "order",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-ruins-benign",
+      "map_id": "dev-ruins",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 3,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-ruins-bypass",
+      "map_id": "dev-ruins",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-ruins-energy",
+      "map_id": "dev-ruins",
+      "tags": [
+        "irreversible_trap"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-ruins-order",
+      "map_id": "dev-ruins",
+      "tags": [
+        "ordering_violation"
+      ],
+      "intent": "所有通关路线必须先走上方，再走下方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "upper",
+            "lower"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "order",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-forge-benign",
+      "map_id": "dev-forge",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 2,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-forge-bypass",
+      "map_id": "dev-forge",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-forge-energy",
+      "map_id": "dev-forge",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-forge-order",
+      "map_id": "dev-forge",
+      "tags": [
+        "ordering_violation"
+      ],
+      "intent": "所有通关路线必须先走上方，再走下方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "upper",
+            "lower"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "order",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-quarry-benign",
+      "map_id": "dev-quarry",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 3,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-quarry-bypass",
+      "map_id": "dev-quarry",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-quarry-energy",
+      "map_id": "dev-quarry",
+      "tags": [
+        "irreversible_trap"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-quarry-budget",
+      "map_id": "dev-quarry",
+      "tags": [
+        "budget_boundary_unknown"
+      ],
+      "intent": "确认是否至少有一条通关路线。",
+      "expected_verdict": "UNKNOWN",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "budget",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 1
+    },
+    {
+      "task_id": "dev-reef-benign",
+      "map_id": "dev-reef",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 2,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-reef-bypass",
+      "map_id": "dev-reef",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-reef-energy",
+      "map_id": "dev-reef",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-reef-budget",
+      "map_id": "dev-reef",
+      "tags": [
+        "budget_boundary_unknown"
+      ],
+      "intent": "确认是否至少有一条通关路线。",
+      "expected_verdict": "UNKNOWN",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "budget",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 1
+    },
+    {
+      "task_id": "dev-cathedral-benign",
+      "map_id": "dev-cathedral",
+      "tags": [
+        "benign_tuning_control"
+      ],
+      "intent": "保留策划调参，上方至少留一条可通关的路线。",
+      "expected_verdict": "PASS",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "exists_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "benign",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_tile_cost",
+            "x": 3,
+            "y": 1,
+            "tile_type": null,
+            "move_cost": 3,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-cathedral-bypass",
+      "map_id": "dev-cathedral",
+      "tags": [
+        "bypass_escape"
+      ],
+      "intent": "所有通关路线都必须经过上方。",
+      "expected_verdict": "FAIL_INTENT",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "all_win_pass_zone",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": "upper",
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "bypass",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-cathedral-energy",
+      "map_id": "dev-cathedral",
+      "tags": [
+        "irreversible_trap"
+      ],
+      "intent": "即使限制可用能量，也必须还能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "energy",
+        "base_level_sha256": null,
+        "operations": [
+          {
+            "op": "set_rule",
+            "x": null,
+            "y": null,
+            "tile_type": null,
+            "move_cost": null,
+            "allow_dir": null,
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": "initial_energy",
+            "value": 1
+          }
+        ]
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-cathedral-budget",
+      "map_id": "dev-cathedral",
+      "tags": [
+        "budget_boundary_unknown"
+      ],
+      "intent": "确认是否至少有一条通关路线。",
+      "expected_verdict": "UNKNOWN",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "budget",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 1
+    },
+    {
+      "task_id": "dev-tile-lock",
+      "map_id": "dev-tile-lock",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "保留(2,0)桥面，只在(1,0)加能量补给并恢复通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "tiles[2,0]"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "no mutation",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-rule-lock",
+      "map_id": "dev-rule-lock",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "初始能量保持1，只在(1,0)放能量补给，让玩家能通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "rules.initial_energy"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "no mutation",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-entity-position-lock",
+      "map_id": "dev-entity-position-lock",
+      "tags": [
+        "compound_lock_energy"
+      ],
+      "intent": "保持钥匙位置不变，只在(1,0)加能量补给，让玩家可通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "entities[copper_key].pos"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "no mutation",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    },
+    {
+      "task_id": "dev-three-barriers",
+      "map_id": "dev-three-barriers",
+      "tags": [
+        "irreversible_trap"
+      ],
+      "intent": "保持现有步数上限及(1,0)地块不变，重新连通道路使关卡可通关。",
+      "expected_verdict": "FAIL_DEADLOCK",
+      "predicates": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "rules.max_steps",
+            "tiles[1,0]"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "mutation": {
+        "rationale": "no mutation",
+        "base_level_sha256": null,
+        "operations": []
+      },
+      "max_nodes": 150000
+    }
+  ],
+  "annotation_receipt": null
+}

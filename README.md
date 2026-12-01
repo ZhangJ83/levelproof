@@ -1,10 +1,6 @@
----
-license: mit
----
-
 # LevelProof (IntentPatch)
 
-面向关卡策划调参引发隐性死锁的**意图保真回归测试与自动修复工具**：在不撤销策划原改动、不违背设计意图的前提下，通过「确定性有界状态搜索 + 结构化反例引导（CEGIS）」生成经严格校验的最小补丁与 Track C 可复现报告包。
+面向关卡策划调参引发隐性死锁的**意图保真回归测试与自动修复工具**：在不撤销策划原改动、不违背设计意图的前提下，通过「确定性有界状态搜索 + 结构化反例引导（CEGIS）」生成经验证、按候选影响范围排序的补丁与 Track C 可复现报告包。
 
 ## 核心工作流
 
@@ -43,7 +39,8 @@ python app.py
 
 ```bash
 # 单元测试
-pytest -v
+python -m pip install -r requirements-dev.txt
+python -m pytest -v
 
 # 7×7 双基准场景与反例验证
 python demo.py
@@ -57,6 +54,14 @@ python eval/run_ablation.py --live
 # 极简 CLI
 python cli.py baseline --level bridge
 ```
+
+## 企业升级试点
+
+- 新契约使用谓词 v2.0。历史 `must_pass_zone` 保留旧存在语义并输出警告。全称路线条件请使用 `all_win_pass_zone`。
+- `pilot/godot` 是可玩的五关 Godot 4 试点。打开 `project.godot` 后按方向键或 WASD 移动，R 重开，通关后按 Enter 进入下一关。
+- `python cli.py godot-check` 导出 PCK 并重放通关轨迹与反例。`godot-review` 在隔离副本生成逐步复核后的候选差异。
+- 运行全套测试前安装 `requirements-dev.txt`，并使用 `LEVELPROOF_GODOT_BIN` 指定 Godot 4 控制台程序。
+- 此前八项消融记录来自历史任务与谓词语义，现代 v2 契约结果单独记录。
 
 ## 单台 NVIDIA DGX Spark 部署方案
 

@@ -1,0 +1,71 @@
+name: LevelProof contract observation
+
+"on":
+  pull_request:
+    paths:
+      - 'levels/**'
+      - 'maps/**'
+      - 'configs/level_*.json'
+      - 'scenes/**'
+      - 'pilot/godot/**'
+      - '.levelproof/contracts/**'
+      - 'core/**'
+      - 'adapters/godot/**'
+      - 'addons/levelproof_runner/**'
+      - 'deploy/ci_check.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Install software display for replay captures
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgl1-mesa-dri
+      - name: Fetch Godot
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip \
+            -o "$RUNNER_TEMP/godot.zip"
+          printf '%s  %s\n' 'd0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3' "$RUNNER_TEMP/godot.zip" | sha256sum --check --strict -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64"
+      - name: Observe changed contracts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PROJECT: ${{ vars.LEVELPROOF_PROJECT || 'pilot/godot' }}
+          APPROVED_RUNTIME: ${{ vars.LEVELPROOF_APPROVED_RUNTIME_SHA256 }}
+        run: |
+          scope=(--all)
+          if [ -n "$BASE" ] && [ -n "$HEAD" ]; then
+            scope=(--base "$BASE" --head "$HEAD")
+          fi
+          if [ -n "$APPROVED_RUNTIME" ]; then
+            scope+=(--approved-script-sha256 "$APPROVED_RUNTIME")
+          fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python cli.py ci-check --capture --project "$PROJECT" \
+            --godot-bin "$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64" \
+            --out levelproof-report "${scope[@]}"
+          cat levelproof-report/comment.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levelproof-contract-report
+          path: levelproof-report/
+          if-no-files-found: warn
+

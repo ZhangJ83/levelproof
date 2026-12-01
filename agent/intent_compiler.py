@@ -1,7 +1,9 @@
 from __future__ import annotations
+from collections.abc import Callable
 import json
+import re
 from pydantic import BaseModel, ValidationError
-from agent.llm_client import build_llm_client, extract_json, model_options
+from agent.llm_client import build_llm_client, extract_json, model_options, response_model_id
 from core.schema import Level, Predicate
 
 
@@ -9,31 +11,66 @@ class CompiledIntent(BaseModel):
     predicates: list[Predicate]
 
 
-_ALLOWED_BEHAVIORAL = {"solvable", "must_pass_zone", "only_pass_zone", "require_distinct_routes"}
+BEHAVIORAL_PREDICATES = {
+    "solvable", "exists_pass_zone", "all_win_pass_zone", "only_pass_zone",
+    "ordered_pass", "joint_pass_zones", "require_distinct_routes", "route_budget_guard",
+}
 
 
-def _validate_compiled_predicates(level: Level, raw_preds: list[Predicate]) -> list[Predicate]:
-    behavioral: list[Predicate] = []
-    for p in raw_preds:
-        if p.type not in _ALLOWED_BEHAVIORAL:
+def validate_behavioral_predicates(level: Level, predicates: list[Predicate], *, allow_legacy: bool = False) -> list[Predicate]:
+    behavioral = []
+    for pred in predicates:
+        if pred.type in {"locked_fields", "max_edit_cost"}:
             continue
-        if p.type in ("must_pass_zone", "only_pass_zone"):
-            if not p.zone or p.zone not in level.zones:
-                raise ValueError(f"谓词 {p.type} 引用了未知区域 {p.zone!r}，可选区域：{list(level.zones)}")
-        elif p.type == "require_distinct_routes":
-            if (
-                not p.zone_a
-                or not p.zone_b
-                or p.zone_a not in level.zones
-                or p.zone_b not in level.zones
-                or p.zone_a == p.zone_b
-            ):
-                raise ValueError(
-                    f"谓词 require_distinct_routes 区域无效 ({p.zone_a!r}, {p.zone_b!r})，可选区域：{list(level.zones)}"
-                )
-        if p.type != "solvable":
-            behavioral.append(p)
+        if pred.type not in BEHAVIORAL_PREDICATES and not (allow_legacy and pred.type == "must_pass_zone"):
+            raise ValueError(f"无效验收谓词：{pred.type}，请重新编译。")
+        missing = set(pred.referenced_zones()) - level.zones.keys()
+        if missing:
+            raise ValueError(f"谓词 {pred.type} 引用了未知区域：{sorted(missing)}")
+        if pred.type != "solvable":
+            behavioral.append(pred)
     return behavioral
+
+
+# Deliberately narrow. Ambiguous natural language still goes through the model.
+BARE_SOLVABILITY = re.compile(
+    r"(?:确认(?:一下)?是否(?:至少)?有一条通关路线|(?:仍须|必须|需要)?(?:还能|可以|能够|可以正常)通关|"
+    r"verify (?:that )?(?:the level is solvable|there is (?:at least )?one winning route))",
+    re.IGNORECASE,
+)
+
+
+def normalize_compiled_behavior(level: Level, predicates: list[Predicate], intent: str) -> list[Predicate]:
+    """Drop compiler placeholders while retaining meaningful designer-specified bounds."""
+    if BARE_SOLVABILITY.fullmatch(intent.strip().rstrip("。.!！?？")):
+        return []
+    normalized = []
+    # A rule-preservation request or a reduced initial balance is not a numeric
+    # bound on a winning route. Require a metric and a stated numeric quantity.
+    value = r"(?:\d+|[零一二两三四五六七八九十百千万]+)"
+    step_bound = bool(re.search(rf"(?:(?:步数|通关步数|steps?).{{0,14}}{value}|{value}\s*步(?:以内|以上|以下|内|通关)?|{value}\s*(?:moves?|steps?))", intent, re.I))
+    energy_bound = bool(re.search(rf"(?:(?:剩余能量|能量余量|remaining energy).{{0,14}}{value}|{value}.{{0,10}}(?:剩余能量|能量余量|remaining energy))", intent, re.I))
+    for predicate in predicates:
+        if predicate.type == "route_budget_guard":
+            if not step_bound and not energy_bound:
+                continue
+            bounds = {"min_steps": predicate.min_steps if step_bound else None,
+                      "max_steps": predicate.max_steps if step_bound else None,
+                      "max_remaining_energy": predicate.max_remaining_energy if energy_bound else None}
+            if all(value is None for value in bounds.values()):
+                continue
+            predicate = predicate.model_copy(update=bounds)
+            # A stated numeric value may be a deliberate cap on future edits even if
+            # the current map already enforces it. Preserve these contracts.
+            values = (predicate.min_steps, predicate.max_steps, predicate.max_remaining_energy)
+            stated = any(value is not None and re.search(rf"(?<!\d){value}(?!\d)", intent)
+                         for value in values)
+            if not stated and (predicate.min_steps is None or predicate.min_steps == 0) and (
+                predicate.max_steps is None or predicate.max_steps >= level.rules.max_steps
+            ) and (predicate.max_remaining_energy is None or predicate.max_remaining_energy >= level.rules.max_energy):
+                continue
+        normalized.append(predicate)
+    return normalized
 
 
 def compile_intent_to_predicates(
@@ -41,25 +78,31 @@ def compile_intent_to_predicates(
     user_intent: str,
     locked_fields: list[str],
     edit_budget: int = 3,
+    *,
+    observe_model: Callable[[str | None], None] | None = None,
+    observe_usage: Callable[[int | None, int | None], None] | None = None,
 ) -> list[Predicate]:
     """Compile natural-language designer intent into verifiable LevelProof predicates."""
     client, model = build_llm_client()
-    sys_prompt = (
-        "你是关卡验收条件编译器。根据关卡区域列表和策划自然语言意图，"
-        "输出 JSON 对象 {\"predicates\": [...]}。\n"
-        "仅允许输出以下行为谓词：\n"
-        "1) {\"type\": \"only_pass_zone\", \"zone\": \"区域名\"} — 仅允许经由某区域通关，禁止旁路；\n"
-        "2) {\"type\": \"require_distinct_routes\", \"zone_a\": \"区域A\", \"zone_b\": \"区域B\"} — 两条路线各自可独立通关；\n"
-        "3) {\"type\": \"must_pass_zone\", \"zone\": \"区域名\"} — 必须经过某区域通关。\n"
-        "区域名必须严格从输入的 zones 中选取，不要编造不存在的区域，也不要输出 locked_fields/max_edit_cost。\n"
-        "示例1：zones=['bridge_route','lower_route','north_corridor']，意图'两条路线各自独立通关' -> "
-        "{\"predicates\":[{\"type\":\"require_distinct_routes\",\"zone_a\":\"bridge_route\",\"zone_b\":\"lower_route\"}]}\n"
-        "示例2：zones=['bridge_route','lower_route']，意图'让下路成为唯一可通关路线' -> "
-        "{\"predicates\":[{\"type\":\"only_pass_zone\",\"zone\":\"lower_route\"}]}\n"
-        "示例3：zones=['key_route','west_passage']，意图'拿完钥匙后经西侧密道返回通关' -> "
-        "{\"predicates\":[{\"type\":\"must_pass_zone\",\"zone\":\"key_route\"},{\"type\":\"only_pass_zone\",\"zone\":\"west_passage\"}]}\n"
-        "仅输出 JSON。"
-    )
+    sys_prompt = """
+你将关卡策划意图转换成 LevelProof v2.0 条件。返回 {"predicates": [...]}，只写用户实际要求的路线或难度条件。
+系统始终另行检查可通关、锁字段和编辑预算。如果意图只要求仍然能通关，或者只描述调参，没有具体路线、顺序或数值边界，返回 {"predicates": []}。不要从区域列表猜测要求。
+
+1. 路线存在性。至少有一种可通关方式经过某区域，使用 exists_pass_zone，并填 zone。
+2. 路线全称性。每条通关路线都必须经过某区域、只允许经过某区域或不能绕过，使用 all_win_pass_zone，并填 zone。
+3. 顺序。先经过 A 再经过 B，使用一个 ordered_pass，填 sequence=[A,B]。所有通关路线须遵守时填 quantifier=all_winning；只要求有一条时填 exists。不能拆成两个区域条件，不能把顺序写入 zones。
+4. 同一路线联合条件。要求同一条路径经过 A 和 B 但没有先后时，使用一个 joint_pass_zones，填 zones=[A,B] 和 quantifier。
+5. 独立路线。允许两条路线独立通关时，使用 require_distinct_routes，填 zone_a、zone_b 和 isolation_mode。默认 zone_exclusive。仅明确要求互不共用通道边或补给时，使用 edge_disjoint 或 supply_independent。
+6. 数值边界。只在明确给出通关步数或剩余能量限制时，使用 route_budget_guard，填写合适的 min_steps、max_steps、max_remaining_energy 和 quantifier。
+
+示例
+- 意图“下调体力后仍须能通关”，zones=[east_room,west_room] -> {"predicates":[]}
+- “至少保留一条经过东室的通关路”，zones=[east_room,west_room] -> {"predicates":[{"type":"exists_pass_zone","zone":"east_room"}]}
+- “所有路线都得先拿到铜房的物品，再经过西厅”，zones=[copper_room,west_hall] -> {"predicates":[{"type":"ordered_pass","sequence":["copper_room","west_hall"],"quantifier":"all_winning"}]}
+- “至少有一条路线同时经过两厅”，zones=[east_hall,west_hall] -> {"predicates":[{"type":"joint_pass_zones","zones":["east_hall","west_hall"],"quantifier":"exists"}]}
+
+只可引用输入 zones 中的区域 ID。禁止输出已废弃的 must_pass_zone。字段只写该类型需要的参数。只输出 JSON。
+""".strip()
     messages = [
         {"role": "system", "content": sys_prompt},
         {
@@ -81,10 +124,17 @@ def compile_intent_to_predicates(
             **model_options(CompiledIntent),
             messages=messages,
         )
+        if observe_model is not None:
+            observe_model(response_model_id(resp))
+        if observe_usage is not None:
+            usage = getattr(resp, "usage", None)
+            observe_usage(getattr(usage, "prompt_tokens", None), getattr(usage, "completion_tokens", None))
         raw = resp.choices[0].message.content or "{}"
         try:
             compiled = CompiledIntent.model_validate(extract_json(raw))
-            behavioral = _validate_compiled_predicates(level, compiled.predicates)
+            behavioral = normalize_compiled_behavior(
+                level, validate_behavioral_predicates(level, compiled.predicates), user_intent
+            )
             last_err = None
             break
         except (ValueError, ValidationError) as err:

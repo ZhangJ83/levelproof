@@ -1,0 +1,22 @@
+services:
+  app:
+    environment:
+      LEVELPROOF_STUDIO_ROOT: /srv/levelproof/evidence
+      LEVELPROOF_STUDIO_REVIEWERS: /run/levelproof/reviewers.json
+      LEVELPROOF_STUDIO_LEDGER: /var/lib/levelproof/studio.sqlite
+    volumes:
+      - type: bind
+        source: ${LEVELPROOF_STUDIO_EVIDENCE:?Set an absolute path to the approved evidence directory}
+        target: /srv/levelproof/evidence
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${LEVELPROOF_STUDIO_ROSTER:?Set an absolute path to the private identities JSON}
+        target: /run/levelproof/reviewers.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - studio-ledger:/var/lib/levelproof
+volumes:
+  studio-ledger:

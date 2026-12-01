@@ -1,0 +1,42 @@
+levelproof_contract_observe:
+  image: python:3.12-bookworm
+  stage: test
+  variables:
+    GIT_DEPTH: "0"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - levels/**/*
+        - maps/**/*
+        - configs/level_*.json
+        - scenes/**/*
+        - pilot/godot/**/*
+        - .levelproof/contracts/**/*
+        - core/**/*
+        - adapters/godot/**/*
+        - addons/levelproof_runner/**/*
+        - deploy/ci_check.py
+  script:
+    - |
+      apt-get update
+      apt-get install -y --no-install-recommends curl git unzip libgl1 libx11-6 libxinerama1 libxrandr2 libxcursor1 libxi6 libasound2 libgl1-mesa-dri xvfb xauth
+      python -m pip install -r requirements.txt
+      godot_root=$(mktemp -d)
+      curl --fail --silent --show-error --location --retry 3 \
+        https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip \
+        -o "$godot_root/godot.zip"
+      printf '%s  %s\n' 'd0bc2113065e481c9c2c2b2c37daa4e8be3fe9e27f0ab9ab0b6096e9a37907f3' "$godot_root/godot.zip" | sha256sum --check --strict -
+      unzip -q "$godot_root/godot.zip" -d "$godot_root"
+      chmod +x "$godot_root/Godot_v4.6.3-stable_linux.x86_64"
+      set -- --base "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --head "$CI_COMMIT_SHA"
+      if [ -n "${LEVELPROOF_APPROVED_RUNTIME_SHA256:-}" ]; then
+        set -- "$@" --approved-script-sha256 "$LEVELPROOF_APPROVED_RUNTIME_SHA256"
+      fi
+      LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python cli.py ci-check --capture --project "${LEVELPROOF_PROJECT:-pilot/godot}" --godot-bin "$godot_root/Godot_v4.6.3-stable_linux.x86_64" \
+        --out levelproof-report "$@"
+      cat levelproof-report/comment.md
+  artifacts:
+    when: always
+    paths:
+      - levelproof-report/
+

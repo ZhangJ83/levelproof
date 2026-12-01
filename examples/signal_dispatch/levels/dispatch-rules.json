@@ -1,0 +1,21 @@
+{
+  "level_id": "dispatch-yard",
+  "name": "Yard 04",
+  "width": 9,
+  "height": 7,
+  "random_seed": 217,
+  "rules": {
+    "start": [
+      1,
+      3
+    ],
+    "goal": [
+      7,
+      3
+    ],
+    "initial_energy": 9,
+    "max_energy": 12,
+    "max_steps": 10,
+    "base_move_cost": 1
+  }
+}

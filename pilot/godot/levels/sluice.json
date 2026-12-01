@@ -1,0 +1,21 @@
+{
+  "level_id": "sluice",
+  "name": "02 · West Sluice",
+  "width": 9,
+  "height": 5,
+  "random_seed": 42,
+  "rules": {
+    "start": [
+      1,
+      3
+    ],
+    "goal": [
+      7,
+      3
+    ],
+    "initial_energy": 15,
+    "max_energy": 18,
+    "max_steps": 36,
+    "base_move_cost": 1
+  }
+}

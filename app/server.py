@@ -1,5 +1,6 @@
 """FastAPI server for LevelProof (Track A / Track C interactive workbench)."""
 from __future__ import annotations
+from collections import Counter
 import os
 from pathlib import Path
 from typing import Any
@@ -11,18 +12,20 @@ from openai import OpenAIError
 from pydantic import BaseModel, Field, ValidationError
 import uvicorn
 
-from agent.intent_compiler import compile_intent_to_predicates
+from agent.intent_compiler import compile_intent_to_predicates, validate_behavioral_predicates
 from agent.repair_loop import run_cegis_repair
 from core.engine import GridEngine
-from core.patcher import apply_patch, check_lock_violations, validate_patch_placement
-from core.schema import Level, PatchProposal, Predicate, ReproBundle
+from core.patcher import apply_patch, check_lock_violations, normalize_lock_paths, validate_patch_placement
+from core.schema import ConfirmedRepairPayload, ConstraintLock, Level, PatchProposal, Predicate, ReproBundle
 from core.verifier import bfs_search, verify_level
+from app.studio import router as studio_router
 from scenarios import PRESET_INTENTS, bridge_fixture, load_scenario, one_way_fixture
 
 STATIC_DIR = Path(__file__).with_name("static")
 INDEX_PAGE = STATIC_DIR / "index.html"
 
-app = FastAPI(title="LevelProof", version="1.0")
+app = FastAPI(title="LevelProof", version="2.0")
+app.include_router(studio_router)
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -48,14 +51,16 @@ def _build_traces(repaired: Level, report: ReproBundle) -> tuple[list[dict], lis
     return primary_trace, secondary_trace
 
 
-def make_result(level: Level, repaired: Level, diff: list[dict], report: ReproBundle) -> dict[str, Any]:
-    before = bfs_search(level)
+def make_result(level: Level, repaired: Level, diff: list[dict], report: ReproBundle, *,
+                max_nodes: int = 150_000) -> dict[str, Any]:
+    before = bfs_search(level, max_nodes=max_nodes)
     after_trace, secondary_trace = _build_traces(repaired, report)
     return {
         "before": level.model_dump(mode="json"),
         "after": repaired.model_dump(mode="json"),
         "before_status": before.status.value,
         "before_trace": GridEngine(level).replay(before.actions),
+        "before_failure_event": before.terminal_failure_event.model_dump(mode="json") if before.terminal_failure_event else None,
         "after_trace": after_trace,
         "secondary_trace": secondary_trace,
         "diff": diff,
@@ -113,20 +118,35 @@ def _resolve_level_and_locks(body: dict[str, Any]) -> tuple[Level, list[str]]:
     return _agent_level_from_mode(body.get("mode"), body.get("cost"))
 
 
+def _positional_locks(level: Level, locks: list[ConstraintLock]) -> list[ConstraintLock]:
+    if any(not (0 <= lock.x < level.width and 0 <= lock.y < level.height) for lock in locks):
+        raise ValueError("位置锁的坐标必须在关卡内。")
+    return list({(lock.type, lock.x, lock.y, lock.radius): lock for lock in locks}.values())
+
+
 def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
     intent = body.get("intent")
     if not isinstance(intent, str) or not 1 <= len(intent.strip()) <= 500:
         raise ValueError("请输入 1–500 字的设计意图。")
     level, locks = _resolve_level_and_locks(body)
     edit_budget = body.get("edit_budget", 3)
-    if type(edit_budget) is not int or not 1 <= edit_budget <= 10:
-        raise ValueError("edit_budget 须为 1–10 的整数。")
-
-    if not os.getenv("LLM_API_KEY"):
-        raise RuntimeError("模型未配置（LLM_API_KEY 未设置）。可点击「离线预设演示」体验完整验证与回放。")
+    if type(edit_budget) is not int or not 0 <= edit_budget <= 10:
+        raise ValueError("edit_budget 须为 0–10 的整数。")
+    raw_positions = body.get("constraint_locks", [])
+    if not isinstance(raw_positions, list):
+        raise ValueError("constraint_locks 必须是位置锁数组。")
+    positions = _positional_locks(level, [ConstraintLock.model_validate(item) for item in raw_positions])
 
     if path == "/api/compile":
+        locks, errors = normalize_lock_paths(locks)
+        if errors:
+            raise ValueError("；".join(errors))
+        if not os.getenv("LLM_API_KEY"):
+            raise RuntimeError("模型未配置（LLM_API_KEY 未设置）。可点击「离线预设演示」体验完整验证与回放。")
         predicates = compile_intent_to_predicates(level, intent.strip(), locks, edit_budget=edit_budget)
+        if positions:
+            predicates = [item for item in predicates if item.type != "locked_fields"]
+            predicates.append(Predicate(type="locked_fields", paths=locks, constraint_locks=positions))
         return {"predicates": [p.model_dump(mode="json", exclude_none=True) for p in predicates]}
 
     raw = body.get("predicates")
@@ -134,22 +154,48 @@ def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("请先编译并确认至少一条验收条件。")
     predicates = [Predicate.model_validate(item) for item in raw]
 
-    allowed_behavioral = {"solvable", "must_pass_zone", "only_pass_zone", "require_distinct_routes"}
-    behavioral = [p for p in predicates if p.type in allowed_behavioral]
-    for predicate in behavioral:
-        zones = (predicate.zone_a, predicate.zone_b) if predicate.type == "require_distinct_routes" else (predicate.zone,)
-        if predicate.type != "solvable" and any(zone not in level.zones for zone in zones):
-            raise ValueError(f"验收条件引用了无效区域：{zones}。")
+    behavioral = validate_behavioral_predicates(level, predicates, allow_legacy=True)
 
     confirmed = [
         Predicate(type="solvable"),
         *[p for p in behavioral if p.type != "solvable"],
     ]
-    if locks:
-        confirmed.append(Predicate(type="locked_fields", paths=locks))
-    confirmed.append(Predicate(type="max_edit_cost", budget=edit_budget))
+    received_locks = [item for item in predicates if item.type == "locked_fields"]
+    locks, errors = normalize_lock_paths([*locks, *(path for item in received_locks for path in item.paths)])
+    if errors:
+        raise ValueError("；".join(errors))
+    positions = _positional_locks(level, [*positions, *(lock for item in received_locks for lock in item.constraint_locks)])
+    if locks or positions:
+        confirmed.append(Predicate(type="locked_fields", paths=locks, constraint_locks=positions))
+    budgets = [item.budget for item in predicates if item.type == "max_edit_cost"]
+    confirmed.append(Predicate(type="max_edit_cost", budget=min([edit_budget, *budgets])))
 
-    result = run_cegis_repair(level, confirmed, intent.strip())
+    return repair_confirmed(level, confirmed, intent.strip())
+
+
+def repair_confirmed(level: Level, predicates: list[Predicate], intent: str, *,
+                     max_nodes: int = 150_000) -> dict[str, Any]:
+    result = None
+    if os.getenv("LLM_API_KEY"):
+        try:
+            result = run_cegis_repair(level, predicates, intent, max_nodes=max_nodes, retain_failed_requests=True)
+        except OpenAIError:
+            pass
+    requests = result.model_requests if result is not None else []
+    completed = [item for item in requests if item.transport_error is None]
+    activity = {
+        "attempted": len(requests),
+        "completed": len(completed),
+        "models": dict(Counter(item.response_model for item in completed if item.response_model is not None)),
+    }
+    if result is None or result.transport_error:
+        baseline = result.baseline_report if result is not None else verify_level(
+            level, predicates, base_level=level, max_nodes=max_nodes)
+        response = make_result(level, level, [], baseline, max_nodes=max_nodes)
+        response.update(agent_success=False, rounds=[], rejected_outputs=[],
+                        repair_status="LLM_SERVICE_UNAVAILABLE", model_activity=activity)
+        return response
+
     last_round = result.rounds[-1] if result.rounds else None
     if result.success and result.final_level is not None:
         response = make_result(
@@ -157,17 +203,24 @@ def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
             result.final_level,
             last_round.diffs if last_round else [],
             last_round.report if last_round else result.baseline_report,
+            max_nodes=max_nodes,
         )
     else:
         response = make_result(
             level,
             level,
             [],
-            last_round.report if last_round else result.baseline_report,
+            result.baseline_report,
+            max_nodes=max_nodes,
         )
     response["agent_success"] = result.success
+    response["repair_status"] = (
+        "SUGGESTION_VERIFIED" if result.success and result.rounds else
+        "NOT_NEEDED" if result.success else "NO_VERIFIED_REPAIR"
+    )
     response["rounds"] = [r.model_dump(mode="json") for r in result.rounds]
     response["rejected_outputs"] = result.rejected_outputs
+    response["model_activity"] = activity
     return response
 
 
@@ -271,6 +324,18 @@ def post_compile(body: dict[str, Any]) -> dict[str, Any]:
 @app.post("/api/repair")
 def post_repair(body: dict[str, Any]) -> dict[str, Any]:
     return _handle_agent_endpoint("/api/repair", body)
+
+
+@app.post("/api/repair/confirmed")
+def post_confirmed_repair(payload: ConfirmedRepairPayload) -> dict[str, Any]:
+    try:
+        validate_behavioral_predicates(payload.level, payload.predicates)
+        _positional_locks(payload.level, [lock for predicate in payload.predicates for lock in predicate.constraint_locks])
+        if not payload.intent.strip() or any(item.schema_version != "2.0" for item in payload.predicates):
+            raise ValueError("Confirmed repair requires intent and v2 predicates")
+        return repair_confirmed(payload.level, payload.predicates, payload.intent.strip(), max_nodes=payload.max_nodes)
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)[:300]) from error
 
 
 def main() -> None:

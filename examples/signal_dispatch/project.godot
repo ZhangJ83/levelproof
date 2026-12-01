@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+config/name="Signal Dispatch"
+run/main_scene="res://levels/dispatch.tscn"
+
+[display]
+window/size/viewport_width=860
+window/size/viewport_height=720
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.99, 0.95, 0.86, 1)
+

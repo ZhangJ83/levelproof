@@ -199,6 +199,7 @@ const state = {
   mapKey: "bridge",
   workingLevel: null,
   compiledPredicates: [],
+  compiledInputs: null,
   result: null,
   activeView: "before",
   step: 0,
@@ -216,7 +217,17 @@ function stopPlay() {
 
 function getLocks() {
   if (!$("lockMutationChk").checked && state.mapKey === "bridge") return [];
-  return $("locksInput").value.split(",").map(s => s.trim()).filter(Boolean);
+  // A tile field contains a comma inside its coordinate brackets.
+  return $("locksInput").value.split(/,(?![^\[]*\])/).map(s => s.trim()).filter(Boolean);
+}
+
+function compilationInputs() {
+  return JSON.stringify({
+    level: state.workingLevel,
+    intent: $("intentInput").value,
+    locked_fields: getLocks(),
+    edit_budget: 3,
+  });
 }
 
 function currentTrace() {
@@ -396,13 +407,37 @@ function renderPredicates(preds) {
     const text = document.createElement("div");
     const code = document.createElement("code");
     code.textContent = p.type;
-    const desc = p.zone || (p.zone_a ? `${p.zone_a} ⇄ ${p.zone_b}` : "") || (p.paths?.join(", ") || "") || (p.budget ? `预算≤${p.budget}` : "");
-    text.append(code, document.createTextNode(desc ? ` ${desc}` : ""));
+    const scope = p.quantifier === "exists" ? "至少一条通关路线" : "所有通关路线";
+    const descriptions = {
+      solvable: "至少有一种方法能通关",
+      exists_pass_zone: `至少一条通关路线经过 ${p.zone}`,
+      all_win_pass_zone: `所有通关路线都必须经过 ${p.zone}`,
+      only_pass_zone: `所有通关路线都必须经过 ${p.zone}`,
+      must_pass_zone: `历史规则，仅检查是否有一条通关路线经过 ${p.zone}`,
+      ordered_pass: `${scope}依次经过 ${p.sequence?.join(" → ")}`,
+      joint_pass_zones: `${scope}在同一轨迹经过 ${p.zones?.join("、")}`,
+      require_distinct_routes: `${p.zone_a} 与 ${p.zone_b} 独立通关（${p.isolation_mode}）`,
+      route_budget_guard: `${scope}满足步数 ${p.min_steps ?? "不限"} 至 ${p.max_steps ?? "不限"}，剩余能量上限 ${p.max_remaining_energy ?? "不限"}`,
+      locked_fields: "保留 " + [...(p.paths || []), ...(p.constraint_locks || []).map(lock =>
+        lock.type === "immutable_tile_behavior" ? `格 (${lock.x},${lock.y}) 的行为` :
+        `格 (${lock.x},${lock.y}) 周围 ${lock.radius} 格禁止放置补偿补给`)].join("、"),
+      max_edit_cost: `编辑代价不超过 ${p.budget}`,
+    };
+    text.append(code, document.createTextNode(` ${descriptions[p.type] ?? ""}`));
     row.append(cb, text);
     box.append(row);
   });
-  $("predList").replaceChildren(box);
-  $("repairBtn").disabled = false;
+  const confirmation = document.createElement("label");
+  confirmation.className = "pred-item";
+  const agreed = document.createElement("input");
+  agreed.type = "checkbox";
+  agreed.id = "predicateConfirmation";
+  confirmation.append(agreed, document.createTextNode("我已核对勾选的验收条件"));
+  const repair = $("repairBtn");
+  box.addEventListener("change", () => { agreed.checked = false; repair.disabled = true; });
+  agreed.addEventListener("change", () => { repair.disabled = !agreed.checked; });
+  $("predList").replaceChildren(box, confirmation);
+  repair.disabled = true;
 }
 
 function renderResult(res) {
@@ -600,21 +635,20 @@ $("baselineBtn").onclick = async () => {
 };
 
 $("compileBtn").onclick = async () => {
+  state.compiledInputs = null;
   $("repairBtn").disabled = true;
   $("compileBtn").disabled = true;
   try {
     $("statusBanner").className = "status-banner";
     $("statusBanner").textContent = "正在调用模型编译意图谓词…";
+    const inputs = compilationInputs();
     const data = await apiJson("/api/compile", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        level: state.workingLevel,
-        intent: $("intentInput").value,
-        locked_fields: getLocks(),
-        edit_budget: 3,
-      }),
+      body: inputs,
     });
+    if (inputs !== compilationInputs()) throw new Error("关卡、意图或锁字段已修改，请重新编译。");
+    state.compiledInputs = inputs;
     renderPredicates(data.predicates || []);
     $("statusBanner").className = "status-banner";
     $("statusBanner").textContent = "谓词已编译，请勾选确认后运行 CEGIS 修复。";
@@ -627,8 +661,16 @@ $("compileBtn").onclick = async () => {
 };
 
 $("repairBtn").onclick = async () => {
+  if (!$("predicateConfirmation")?.checked) return;
+  if (state.compiledInputs !== compilationInputs()) {
+    $("predicateConfirmation").checked = false;
+    $("repairBtn").disabled = true;
+    $("statusBanner").className = "status-banner fail";
+    $("statusBanner").textContent = "关卡、意图或锁字段已修改，请重新编译并确认。";
+    return;
+  }
   const checked = [];
-  $("predList").querySelectorAll("input[type=checkbox]").forEach(cb => {
+  $("predList").querySelectorAll("input[data-idx]").forEach(cb => {
     if (cb.checked) checked.push(state.compiledPredicates[Number(cb.dataset.idx)]);
   });
   $("repairBtn").disabled = true;
@@ -639,19 +681,19 @@ $("repairBtn").onclick = async () => {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        level: state.workingLevel,
-        intent: $("intentInput").value,
+        ...JSON.parse(state.compiledInputs),
         predicates: checked,
-        locked_fields: getLocks(),
-        edit_budget: 3,
       }),
     });
     renderResult(data);
+    if (data.repair_status === "LLM_SERVICE_UNAVAILABLE") {
+      $("statusBanner").textContent = "模型建议暂不可用。下方保留已确认契约的确定性验证和回放。";
+    }
   } catch (err) {
     $("statusBanner").className = "status-banner fail";
     $("statusBanner").textContent = err.message;
   } finally {
-    $("repairBtn").disabled = false;
+    $("repairBtn").disabled = !$("predicateConfirmation")?.checked;
   }
 };
 
