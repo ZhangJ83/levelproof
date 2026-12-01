@@ -2,6 +2,20 @@
 
 面向关卡策划调参引发隐性死锁的**意图保真回归测试与自动修复工具**：在不撤销策划原改动、不违背设计意图的前提下，通过「确定性有界状态搜索 + 结构化反例引导（CEGIS）」生成经验证、按候选影响范围排序的补丁与 Track C 可复现报告包。
 
+## 3 分钟复用 Godot 验证
+
+[在线创空间](https://modelscope.cn/studios/yingchu/levelproof) · [B 站实录](https://www.bilibili.com/video/BV1Yt1RzrEXm/) · [创作手记](https://www.modelscope.cn/posts/439566) · [DGX Spark 部署方案](deploy/dgx-spark/README.md)
+
+安装 Python 依赖并准备 Godot 4.6.3 后，在仓库根目录运行。把 `godot` 换成你机器上的 Godot 控制台程序路径。
+
+```bash
+python -m pip install -r requirements.txt
+python cli.py godot-preflight --project pilot/godot --scene res://levels/amber.tscn
+python cli.py godot-check --project pilot/godot --godot-bin godot --scene res://levels/amber.tscn --contract pilot/contracts/amber.json --out amber-observation.json
+```
+
+示例使用已登记的网格运行时。接入自己的关卡时，先按接入指南标记格点、实体与区域，再把路径换成自己的场景和契约。预检可定位适配范围之外的节点和脚本。检查报告包含确定性判定、反例和实际 PCK 回放。[Godot 接入指南](docs/godot_integration.md)
+
 ## 核心工作流
 
 ```text
