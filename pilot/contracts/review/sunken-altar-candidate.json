@@ -1,0 +1,56 @@
+{
+  "scope": "same-author isolated logical projection candidate",
+  "status": "READY_FOR_REVIEW",
+  "layout": "sunken_altar",
+  "patch": {
+    "rationale": "Restore the injected crossing",
+    "base_level_sha256": "ccabba8b8e05873ef307d1f31947c4faa899550229b746bbdaa92185b3e278a4",
+    "operations": [
+      {
+        "op": "set_tile",
+        "x": 3,
+        "y": 1,
+        "tile_type": "one_way",
+        "move_cost": null,
+        "allow_dir": "E",
+        "entity": null,
+        "entity_id": null,
+        "to_x": null,
+        "to_y": null,
+        "field": null,
+        "value": null
+      }
+    ]
+  },
+  "diff": [
+    {
+      "op": "set_tile",
+      "at": [
+        3,
+        1
+      ],
+      "before": {
+        "x": 3,
+        "y": 1,
+        "type": "one_way",
+        "move_cost": null,
+        "allow_dir": "N"
+      },
+      "after": {
+        "x": 3,
+        "y": 1,
+        "type": "one_way",
+        "move_cost": null,
+        "allow_dir": "E"
+      }
+    }
+  ],
+  "godot_replay": {
+    "verified": true,
+    "build_sha256": "03ffac9e1a5a15519777113977764080c03c59e4fdf30b861679bcc633d6f93b",
+    "replayed_steps": 16,
+    "lock_violation": false
+  },
+  "original_3d_source_unchanged": true,
+  "native_3d_runtime_parity": false
+}
