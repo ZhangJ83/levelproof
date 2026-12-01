@@ -2,6 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
+import pytest
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +108,7 @@ def test_extract_json_handles_think_blocks_with_braces():
     assert parsed == {"predicates": [{"type": "solvable"}]}
 
 
+@pytest.mark.timeout(2)
 def test_fastapi_endpoints(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     client = TestClient(app)
@@ -143,3 +145,33 @@ def test_fastapi_endpoints(monkeypatch):
     assert r_base.json()["before_status"] == "UNSAT"
     assert r_base.json()["repro_bundle"]["overall_status"] == "FAIL_DEADLOCK"
 
+
+
+def test_compile_and_repair_keep_reviewed_position_locks_and_stricter_budget(monkeypatch):
+    from app import server
+
+    level = load_scenario("bridge")
+    payload = {"level": level.model_dump(mode="json"), "intent": "保留此格", "edit_budget": 3,
+               "locked_fields": ["tiles[3,2].move_cost"],
+               "constraint_locks": [{"type": "immutable_tile_behavior", "x": 3, "y": 2}]}
+    monkeypatch.setenv("LLM_API_KEY", "compile-control")
+    monkeypatch.setattr(server, "compile_intent_to_predicates", lambda *_args, **_kw: [
+        Predicate(type="solvable"), Predicate(type="max_edit_cost", budget=3),
+    ])
+    with TestClient(app) as client:
+        compiled = client.post("/api/compile", json=payload)
+        assert compiled.status_code == 200
+        predicates = compiled.json()["predicates"]
+        lock = next(item for item in predicates if item["type"] == "locked_fields")
+        assert lock["paths"] == ["tiles[3,2].move_cost"]
+        assert lock["constraint_locks"][0]["type"] == "immutable_tile_behavior"
+        predicates.append({"type": "max_edit_cost", "budget": 0})
+        monkeypatch.delenv("LLM_API_KEY")
+        reviewed = client.post("/api/repair", json={**payload, "constraint_locks": [], "predicates": predicates})
+        assert reviewed.status_code == 200
+        rules = {row["predicate"]["type"]: row["predicate"] for row in reviewed.json()["report"]["predicate_results"]}
+        assert rules["locked_fields"]["paths"] == lock["paths"]
+        assert rules["locked_fields"]["constraint_locks"] == lock["constraint_locks"]
+        assert rules["max_edit_cost"]["budget"] == 0
+        bad = {**payload, "predicates": predicates, "constraint_locks": [{"type": "immutable_tile_behavior", "x": 99, "y": 2}]}
+        assert client.post("/api/repair", json=bad).status_code == 422
