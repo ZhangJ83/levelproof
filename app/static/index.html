@@ -396,13 +396,35 @@ function renderPredicates(preds) {
     const text = document.createElement("div");
     const code = document.createElement("code");
     code.textContent = p.type;
-    const desc = p.zone || (p.zone_a ? `${p.zone_a} ⇄ ${p.zone_b}` : "") || (p.paths?.join(", ") || "") || (p.budget ? `预算≤${p.budget}` : "");
-    text.append(code, document.createTextNode(desc ? ` ${desc}` : ""));
+    const scope = p.quantifier === "exists" ? "至少一条通关路线" : "所有通关路线";
+    const descriptions = {
+      solvable: "至少有一种方法能通关",
+      exists_pass_zone: `至少一条通关路线经过 ${p.zone}`,
+      all_win_pass_zone: `所有通关路线都必须经过 ${p.zone}`,
+      only_pass_zone: `所有通关路线都必须经过 ${p.zone}`,
+      must_pass_zone: `历史规则，仅检查是否有一条通关路线经过 ${p.zone}`,
+      ordered_pass: `${scope}依次经过 ${p.sequence?.join(" → ")}`,
+      joint_pass_zones: `${scope}在同一轨迹经过 ${p.zones?.join("、")}`,
+      require_distinct_routes: `${p.zone_a} 与 ${p.zone_b} 独立通关（${p.isolation_mode}）`,
+      route_budget_guard: `${scope}满足步数 ${p.min_steps ?? "不限"} 至 ${p.max_steps ?? "不限"}，剩余能量上限 ${p.max_remaining_energy ?? "不限"}`,
+      locked_fields: `保留锁定字段 ${p.paths?.join("、")}`,
+      max_edit_cost: `编辑代价不超过 ${p.budget}`,
+    };
+    text.append(code, document.createTextNode(` ${descriptions[p.type] ?? ""}`));
     row.append(cb, text);
     box.append(row);
   });
-  $("predList").replaceChildren(box);
-  $("repairBtn").disabled = false;
+  const confirmation = document.createElement("label");
+  confirmation.className = "pred-item";
+  const agreed = document.createElement("input");
+  agreed.type = "checkbox";
+  agreed.id = "predicateConfirmation";
+  confirmation.append(agreed, document.createTextNode("我已核对勾选的验收条件"));
+  const repair = $("repairBtn");
+  box.addEventListener("change", () => { agreed.checked = false; repair.disabled = true; });
+  agreed.addEventListener("change", () => { repair.disabled = !agreed.checked; });
+  $("predList").replaceChildren(box, confirmation);
+  repair.disabled = true;
 }
 
 function renderResult(res) {
@@ -627,8 +649,9 @@ $("compileBtn").onclick = async () => {
 };
 
 $("repairBtn").onclick = async () => {
+  if (!$("predicateConfirmation")?.checked) return;
   const checked = [];
-  $("predList").querySelectorAll("input[type=checkbox]").forEach(cb => {
+  $("predList").querySelectorAll("input[data-idx]").forEach(cb => {
     if (cb.checked) checked.push(state.compiledPredicates[Number(cb.dataset.idx)]);
   });
   $("repairBtn").disabled = true;
@@ -651,7 +674,7 @@ $("repairBtn").onclick = async () => {
     $("statusBanner").className = "status-banner fail";
     $("statusBanner").textContent = err.message;
   } finally {
-    $("repairBtn").disabled = false;
+    $("repairBtn").disabled = !$("predicateConfirmation")?.checked;
   }
 };
 

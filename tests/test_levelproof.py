@@ -2,6 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
+import pytest
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -107,6 +108,7 @@ def test_extract_json_handles_think_blocks_with_braces():
     assert parsed == {"predicates": [{"type": "solvable"}]}
 
 
+@pytest.mark.timeout(2)
 def test_fastapi_endpoints(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     client = TestClient(app)

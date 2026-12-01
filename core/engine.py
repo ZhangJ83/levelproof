@@ -1,5 +1,5 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import random
 from typing import Any, Optional
 from core.schema import Entity, Level, Tile
@@ -20,12 +20,14 @@ class CanonicalState:
     pickup_mask: int
     key_mask: int
     zone_mask: int
+    seq_stage: int = 0
 
 
 class GridEngine:
     """确定性无头仿真引擎，同一 (level, random_seed, action_sequence) 100% 可复现。"""
 
-    def __init__(self, level: Level, tracked_zones: list[str] | None = None):
+    def __init__(self, level: Level, tracked_zones: list[str] | None = None, sequence: list[str] | None = None):
+        self.sequence = sequence or []
         self.level = level
         self.rng = random.Random(level.random_seed)
         self.tile_map: dict[tuple[int, int], Tile] = {(t.x, t.y): t for t in level.tiles}
@@ -61,6 +63,12 @@ class GridEngine:
             for coord in coords:
                 self.cell_all_zones.setdefault(coord, set()).add(z_name)
 
+    def _advance_sequence(self, state: CanonicalState) -> CanonicalState:
+        stage = state.seq_stage
+        if stage < len(self.sequence) and self.sequence[stage] in self.cell_all_zones.get((state.x, state.y), ()):
+            return replace(state, seq_stage=stage + 1)
+        return state
+
     def initial_state(self) -> CanonicalState:
         sx, sy = self.level.rules.start
         z_mask = self.cell_zone_mask.get((sx, sy), 0)
@@ -73,7 +81,7 @@ class GridEngine:
             energy = min(self.level.rules.max_energy, energy + (ent.amount or 0))
         if (sx, sy) in self.key_at:
             k_mask |= 1 << self.key_at[(sx, sy)]
-        return CanonicalState(sx, sy, energy, p_mask, k_mask, z_mask)
+        return self._advance_sequence(CanonicalState(sx, sy, energy, p_mask, k_mask, z_mask))
 
     def decode_state(self, state: CanonicalState) -> dict[str, Any]:
         """Convert canonical bitmasks into human-readable state fields."""
@@ -138,7 +146,8 @@ class GridEngine:
         if (nx, ny) in self.key_at:
             new_kmask |= 1 << self.key_at[(nx, ny)]
 
-        return CanonicalState(nx, ny, new_energy, new_pmask, new_kmask, new_zmask), None
+        next_state = CanonicalState(nx, ny, new_energy, new_pmask, new_kmask, new_zmask, state.seq_stage)
+        return self._advance_sequence(next_state), None
 
     def replay(self, actions: list[str]) -> list[dict[str, Any]]:
         """用于前端回放与 Track C 复现校验。"""

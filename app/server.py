@@ -11,7 +11,7 @@ from openai import OpenAIError
 from pydantic import BaseModel, Field, ValidationError
 import uvicorn
 
-from agent.intent_compiler import compile_intent_to_predicates
+from agent.intent_compiler import compile_intent_to_predicates, validate_behavioral_predicates
 from agent.repair_loop import run_cegis_repair
 from core.engine import GridEngine
 from core.patcher import apply_patch, check_lock_violations, validate_patch_placement
@@ -22,7 +22,7 @@ from scenarios import PRESET_INTENTS, bridge_fixture, load_scenario, one_way_fix
 STATIC_DIR = Path(__file__).with_name("static")
 INDEX_PAGE = STATIC_DIR / "index.html"
 
-app = FastAPI(title="LevelProof", version="1.0")
+app = FastAPI(title="LevelProof", version="2.0")
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -56,6 +56,7 @@ def make_result(level: Level, repaired: Level, diff: list[dict], report: ReproBu
         "after": repaired.model_dump(mode="json"),
         "before_status": before.status.value,
         "before_trace": GridEngine(level).replay(before.actions),
+        "before_failure_event": before.terminal_failure_event.model_dump(mode="json") if before.terminal_failure_event else None,
         "after_trace": after_trace,
         "secondary_trace": secondary_trace,
         "diff": diff,
@@ -134,12 +135,7 @@ def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("请先编译并确认至少一条验收条件。")
     predicates = [Predicate.model_validate(item) for item in raw]
 
-    allowed_behavioral = {"solvable", "must_pass_zone", "only_pass_zone", "require_distinct_routes"}
-    behavioral = [p for p in predicates if p.type in allowed_behavioral]
-    for predicate in behavioral:
-        zones = (predicate.zone_a, predicate.zone_b) if predicate.type == "require_distinct_routes" else (predicate.zone,)
-        if predicate.type != "solvable" and any(zone not in level.zones for zone in zones):
-            raise ValueError(f"验收条件引用了无效区域：{zones}。")
+    behavioral = validate_behavioral_predicates(level, predicates, allow_legacy=True)
 
     confirmed = [
         Predicate(type="solvable"),
@@ -163,7 +159,7 @@ def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
             level,
             level,
             [],
-            last_round.report if last_round else result.baseline_report,
+            result.baseline_report,
         )
     response["agent_success"] = result.success
     response["rounds"] = [r.model_dump(mode="json") for r in result.rounds]

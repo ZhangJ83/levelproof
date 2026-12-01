@@ -5,19 +5,40 @@
     "title": "图1-下路唯一(桥耗能2)",
     "intent": "保留过桥耗能 2 的改动，把过桥做成死路陷阱，让下路成为唯一可通关路线。",
     "mutations": [
-      {"op": "set_tile_cost", "x": 3, "y": 2, "move_cost": 2}
+      {
+        "op": "set_tile_cost",
+        "x": 3,
+        "y": 2,
+        "move_cost": 2
+      }
     ],
-    "locked_fields": ["tiles[3,2].move_cost"],
+    "locked_fields": [
+      "tiles[3,2].move_cost"
+    ],
     "behavioral_predicates": [
-      {"type": "only_pass_zone", "zone": "lower_route"}
+      {
+        "type": "only_pass_zone",
+        "zone": "lower_route",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "仅在下路补给 +3 能量，保持桥耗能 2 形成陷阱，并排除北侧逃逸路。",
       "operations": [
-        {"op": "add_entity", "entity": {"id": "e_ref_1", "type": "energy_pack", "x": 2, "y": 5, "amount": 3}}
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_1",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 5,
+            "amount": 3
+          }
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m1_t2_both_routes_cost2",
@@ -25,20 +46,51 @@
     "title": "图1-双路独立(桥耗能2)",
     "intent": "保留过桥耗能 2 的改动，同时保住桥路和下路两条独立可通关路线，让玩家自由选择。",
     "mutations": [
-      {"op": "set_tile_cost", "x": 3, "y": 2, "move_cost": 2}
+      {
+        "op": "set_tile_cost",
+        "x": 3,
+        "y": 2,
+        "move_cost": 2
+      }
     ],
-    "locked_fields": ["tiles[3,2].move_cost"],
+    "locked_fields": [
+      "tiles[3,2].move_cost"
+    ],
     "behavioral_predicates": [
-      {"type": "require_distinct_routes", "zone_a": "bridge_route", "zone_b": "lower_route"}
+      {
+        "type": "require_distinct_routes",
+        "zone_a": "bridge_route",
+        "zone_b": "lower_route",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "在桥前与下路分别精准补充能量，保住两条独立可通关路线。",
       "operations": [
-        {"op": "add_entity", "entity": {"id": "e_ref_b", "type": "energy_pack", "x": 2, "y": 2, "amount": 1}},
-        {"op": "add_entity", "entity": {"id": "e_ref_l", "type": "energy_pack", "x": 2, "y": 5, "amount": 3}}
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_b",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 2,
+            "amount": 1
+          }
+        },
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_l",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 5,
+            "amount": 3
+          }
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m1_t3_lower_only_cost3",
@@ -46,19 +98,40 @@
     "title": "图1-下路唯一(桥耗能3)",
     "intent": "保留过桥耗能 3 的改动，让下路成为唯一可通关路线，不可通过桥路或北路绕过。",
     "mutations": [
-      {"op": "set_tile_cost", "x": 3, "y": 2, "move_cost": 3}
+      {
+        "op": "set_tile_cost",
+        "x": 3,
+        "y": 2,
+        "move_cost": 3
+      }
     ],
-    "locked_fields": ["tiles[3,2].move_cost"],
+    "locked_fields": [
+      "tiles[3,2].move_cost"
+    ],
     "behavioral_predicates": [
-      {"type": "only_pass_zone", "zone": "lower_route"}
+      {
+        "type": "only_pass_zone",
+        "zone": "lower_route",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "在下路放置 +3 能量包，桥路与北路依然能量不足。",
       "operations": [
-        {"op": "add_entity", "entity": {"id": "e_ref_3", "type": "energy_pack", "x": 3, "y": 5, "amount": 3}}
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_3",
+            "type": "energy_pack",
+            "x": 3,
+            "y": 5,
+            "amount": 3
+          }
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m1_t4_both_routes_cost3",
@@ -66,20 +139,51 @@
     "title": "图1-双路独立(桥耗能3)",
     "intent": "保留过桥耗能 3 的改动，保证桥路与下路两条独立路线都可以顺利通关。",
     "mutations": [
-      {"op": "set_tile_cost", "x": 3, "y": 2, "move_cost": 3}
+      {
+        "op": "set_tile_cost",
+        "x": 3,
+        "y": 2,
+        "move_cost": 3
+      }
     ],
-    "locked_fields": ["tiles[3,2].move_cost"],
+    "locked_fields": [
+      "tiles[3,2].move_cost"
+    ],
     "behavioral_predicates": [
-      {"type": "require_distinct_routes", "zone_a": "bridge_route", "zone_b": "lower_route"}
+      {
+        "type": "require_distinct_routes",
+        "zone_a": "bridge_route",
+        "zone_b": "lower_route",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "桥前补充 +2 能量且下路补充 +3 能量。",
       "operations": [
-        {"op": "add_entity", "entity": {"id": "e_ref_b3", "type": "energy_pack", "x": 2, "y": 2, "amount": 2}},
-        {"op": "add_entity", "entity": {"id": "e_ref_l3", "type": "energy_pack", "x": 2, "y": 5, "amount": 3}}
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_b3",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 2,
+            "amount": 2
+          }
+        },
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_l3",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 5,
+            "amount": 3
+          }
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m1_t5_bridge_only_swamp_blocked",
@@ -87,20 +191,47 @@
     "title": "图1-桥路唯一(下路阻断)",
     "intent": "保留过桥耗能 2 与下路沼泽高耗能 6 的改动，让桥路成为唯一可通关路线。",
     "mutations": [
-      {"op": "set_tile_cost", "x": 3, "y": 2, "move_cost": 2},
-      {"op": "set_tile_cost", "x": 3, "y": 5, "move_cost": 6}
+      {
+        "op": "set_tile_cost",
+        "x": 3,
+        "y": 2,
+        "move_cost": 2
+      },
+      {
+        "op": "set_tile_cost",
+        "x": 3,
+        "y": 5,
+        "move_cost": 6
+      }
     ],
-    "locked_fields": ["tiles[3,2].move_cost", "tiles[3,5].move_cost"],
+    "locked_fields": [
+      "tiles[3,2].move_cost",
+      "tiles[3,5].move_cost"
+    ],
     "behavioral_predicates": [
-      {"type": "only_pass_zone", "zone": "bridge_route"}
+      {
+        "type": "only_pass_zone",
+        "zone": "bridge_route",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "仅在桥前 (2,2) 放置 +1 能量包，不拉高初始能量以免北路逃逸。",
       "operations": [
-        {"op": "add_entity", "entity": {"id": "e_ref_b_only", "type": "energy_pack", "x": 2, "y": 2, "amount": 1}}
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_b_only",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 2,
+            "amount": 1
+          }
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m2_t1_west_secret_return",
@@ -108,18 +239,36 @@
     "title": "图2-单向门锁死(西侧密道唯一返回)",
     "intent": "保留东侧单向门与钥匙红门位置，打通西侧密道让玩家拿完红钥匙后必须经由西侧密道返回通关。",
     "mutations": [],
-    "locked_fields": ["tiles[4,2]", "entities[k1]", "entities[d1]"],
+    "locked_fields": [
+      "tiles[4,2]",
+      "entities[k1]",
+      "entities[d1]"
+    ],
     "behavioral_predicates": [
-      {"type": "must_pass_zone", "zone": "key_route"},
-      {"type": "only_pass_zone", "zone": "west_passage"}
+      {
+        "type": "ordered_pass",
+        "sequence": [
+          "key_route",
+          "west_passage"
+        ],
+        "quantifier": "all_winning",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "将西侧阻断墙 (1,2) 设为向南单向密道。",
       "operations": [
-        {"op": "set_tile", "x": 1, "y": 2, "tile_type": "one_way", "allow_dir": "S"}
+        {
+          "op": "set_tile",
+          "x": 1,
+          "y": 2,
+          "tile_type": "one_way",
+          "allow_dir": "S"
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m2_t2_west_must_pass",
@@ -127,18 +276,35 @@
     "title": "图2-单向门锁死(取钥+西侧通路)",
     "intent": "保留东侧单向门，保证玩家拿到红钥匙后能顺利经由西侧密道返回并开红门通关。",
     "mutations": [],
-    "locked_fields": ["tiles[4,2]", "entities[k1]", "entities[d1]"],
+    "locked_fields": [
+      "tiles[4,2]",
+      "entities[k1]",
+      "entities[d1]"
+    ],
     "behavioral_predicates": [
-      {"type": "must_pass_zone", "zone": "key_route"},
-      {"type": "must_pass_zone", "zone": "west_passage"}
+      {
+        "type": "ordered_pass",
+        "sequence": [
+          "key_route",
+          "west_passage"
+        ],
+        "quantifier": "all_winning",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "打通西侧密道 (1,2) 为可通行地面。",
       "operations": [
-        {"op": "set_tile", "x": 1, "y": 2, "tile_type": "floor"}
+        {
+          "op": "set_tile",
+          "x": 1,
+          "y": 2,
+          "tile_type": "floor"
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   },
   {
     "task_id": "m2_t3_low_energy_and_oneway",
@@ -146,20 +312,51 @@
     "title": "图2-单向门+能量不足复合死锁",
     "intent": "保留东侧单向门、红钥匙和红门位置，修通西侧密道并补足返程能量使玩家顺利通关。",
     "mutations": [
-      {"op": "set_rule", "field": "initial_energy", "value": 12}
+      {
+        "op": "set_rule",
+        "field": "initial_energy",
+        "value": 12
+      }
     ],
-    "locked_fields": ["tiles[4,2]", "entities[k1]", "entities[d1]"],
+    "locked_fields": [
+      "tiles[4,2]",
+      "entities[k1]",
+      "entities[d1]"
+    ],
     "behavioral_predicates": [
-      {"type": "must_pass_zone", "zone": "key_route"},
-      {"type": "only_pass_zone", "zone": "west_passage"}
+      {
+        "type": "ordered_pass",
+        "sequence": [
+          "key_route",
+          "west_passage"
+        ],
+        "quantifier": "all_winning",
+        "schema_version": "2.0"
+      }
     ],
     "edit_budget": 3,
     "reference_patch": {
       "rationale": "打开西侧密道 (1,2) 并沿途放置 +4 能量包补足 16 步消耗。",
       "operations": [
-        {"op": "set_tile", "x": 1, "y": 2, "tile_type": "one_way", "allow_dir": "S"},
-        {"op": "add_entity", "entity": {"id": "e_ref_ow", "type": "energy_pack", "x": 2, "y": 1, "amount": 4}}
+        {
+          "op": "set_tile",
+          "x": 1,
+          "y": 2,
+          "tile_type": "one_way",
+          "allow_dir": "S"
+        },
+        {
+          "op": "add_entity",
+          "entity": {
+            "id": "e_ref_ow",
+            "type": "energy_pack",
+            "x": 2,
+            "y": 1,
+            "amount": 4
+          }
+        }
       ]
-    }
+    },
+    "predicate_schema_version": "2.0"
   }
 ]
