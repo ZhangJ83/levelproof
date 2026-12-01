@@ -1,0 +1,1069 @@
+{
+  "scope": "same-author discrete logic projections",
+  "cases": [
+    {
+      "name": "dais_height",
+      "fixtures": {
+        "level_id": "dais_height",
+        "name": "dais_height",
+        "width": 8,
+        "height": 3,
+        "random_seed": 42,
+        "rules": {
+          "start": [
+            0,
+            1
+          ],
+          "goal": [
+            7,
+            1
+          ],
+          "initial_energy": 12,
+          "max_energy": 12,
+          "max_steps": 8,
+          "base_move_cost": 1
+        },
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "type": "one_way",
+            "move_cost": null,
+            "allow_dir": "N"
+          }
+        ],
+        "entities": [],
+        "zones": {
+          "approach": [
+            [
+              1,
+              1
+            ]
+          ],
+          "raised_surface": [
+            [
+              3,
+              1
+            ]
+          ],
+          "crossing": [
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      },
+      "contract": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "approach",
+            "raised_surface",
+            "crossing"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "rules.max_steps",
+            "rules.initial_energy",
+            "tiles[0,0]"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "max_edit_cost",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": 1,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "patch": {
+        "rationale": "Restore the injected crossing",
+        "base_level_sha256": "cf14be92710c214a3859df928e886216a20a595dd5d44fe52a505ee32552ead9",
+        "operations": [
+          {
+            "op": "set_tile",
+            "x": 3,
+            "y": 1,
+            "tile_type": "one_way",
+            "move_cost": null,
+            "allow_dir": "E",
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "sunken_altar",
+      "fixtures": {
+        "level_id": "sunken_altar",
+        "name": "sunken_altar",
+        "width": 8,
+        "height": 3,
+        "random_seed": 42,
+        "rules": {
+          "start": [
+            0,
+            1
+          ],
+          "goal": [
+            7,
+            1
+          ],
+          "initial_energy": 12,
+          "max_energy": 12,
+          "max_steps": 8,
+          "base_move_cost": 1
+        },
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "type": "one_way",
+            "move_cost": null,
+            "allow_dir": "N"
+          }
+        ],
+        "entities": [],
+        "zones": {
+          "anchor": [
+            [
+              1,
+              1
+            ]
+          ],
+          "redirect_spout": [
+            [
+              3,
+              1
+            ]
+          ],
+          "escape_ledge": [
+            [
+              5,
+              1
+            ]
+          ],
+          "winch": [
+            [
+              7,
+              1
+            ]
+          ]
+        }
+      },
+      "contract": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "anchor",
+            "redirect_spout",
+            "escape_ledge",
+            "winch"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "rules.max_steps",
+            "rules.initial_energy",
+            "tiles[0,0]"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "max_edit_cost",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": 1,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "patch": {
+        "rationale": "Restore the injected crossing",
+        "base_level_sha256": "9fdd7c4c7e6506e7bff09133b1fc7aecbce423c388db126f0b24ef3ce2c47eb0",
+        "operations": [
+          {
+            "op": "set_tile",
+            "x": 3,
+            "y": 1,
+            "tile_type": "one_way",
+            "move_cost": null,
+            "allow_dir": "E",
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "scout_rescue",
+      "fixtures": {
+        "level_id": "scout_rescue",
+        "name": "scout_rescue",
+        "width": 8,
+        "height": 3,
+        "random_seed": 42,
+        "rules": {
+          "start": [
+            0,
+            1
+          ],
+          "goal": [
+            7,
+            1
+          ],
+          "initial_energy": 12,
+          "max_energy": 12,
+          "max_steps": 8,
+          "base_move_cost": 1
+        },
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "type": "one_way",
+            "move_cost": null,
+            "allow_dir": "N"
+          }
+        ],
+        "entities": [],
+        "zones": {
+          "hook_wagon": [
+            [
+              1,
+              1
+            ]
+          ],
+          "free_scout": [
+            [
+              3,
+              1
+            ]
+          ],
+          "safe_exit": [
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      },
+      "contract": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "hook_wagon",
+            "free_scout",
+            "safe_exit"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "rules.max_steps",
+            "rules.initial_energy",
+            "tiles[0,0]"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "max_edit_cost",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": 1,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "patch": {
+        "rationale": "Restore the injected crossing",
+        "base_level_sha256": "86e73f94ee77c19ffacf4eac30193d2150eddc91d4970aca84ff8f6e7eaa224f",
+        "operations": [
+          {
+            "op": "set_tile",
+            "x": 3,
+            "y": 1,
+            "tile_type": "one_way",
+            "move_cost": null,
+            "allow_dir": "E",
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "wind_gallery",
+      "fixtures": {
+        "level_id": "wind_gallery",
+        "name": "wind_gallery",
+        "width": 8,
+        "height": 3,
+        "random_seed": 42,
+        "rules": {
+          "start": [
+            0,
+            1
+          ],
+          "goal": [
+            7,
+            1
+          ],
+          "initial_energy": 12,
+          "max_energy": 12,
+          "max_steps": 8,
+          "base_move_cost": 1
+        },
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "type": "wall",
+            "move_cost": null,
+            "allow_dir": null
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "type": "one_way",
+            "move_cost": null,
+            "allow_dir": "N"
+          }
+        ],
+        "entities": [],
+        "zones": {
+          "brake_gust": [
+            [
+              1,
+              1
+            ]
+          ],
+          "cross_gallery": [
+            [
+              3,
+              1
+            ]
+          ],
+          "exit_past_guard": [
+            [
+              5,
+              1
+            ]
+          ]
+        }
+      },
+      "contract": [
+        {
+          "schema_version": "2.0",
+          "type": "solvable",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "ordered_pass",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [
+            "brake_gust",
+            "cross_gallery",
+            "exit_past_guard"
+          ],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "locked_fields",
+          "quantifier": "all_winning",
+          "paths": [
+            "rules.max_steps",
+            "rules.initial_energy",
+            "tiles[0,0]"
+          ],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": null,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        },
+        {
+          "schema_version": "2.0",
+          "type": "max_edit_cost",
+          "quantifier": "all_winning",
+          "paths": [],
+          "constraint_locks": [],
+          "zone": null,
+          "zones": [],
+          "sequence": [],
+          "isolation_mode": "zone_exclusive",
+          "zone_a": null,
+          "zone_b": null,
+          "budget": 1,
+          "min_steps": null,
+          "max_steps": null,
+          "max_remaining_energy": null
+        }
+      ],
+      "patch": {
+        "rationale": "Restore the injected crossing",
+        "base_level_sha256": "c371889629247c5172b0759fd529904450a45b63403dc7ce6b06c0a20620d24d",
+        "operations": [
+          {
+            "op": "set_tile",
+            "x": 3,
+            "y": 1,
+            "tile_type": "one_way",
+            "move_cost": null,
+            "allow_dir": "E",
+            "entity": null,
+            "entity_id": null,
+            "to_x": null,
+            "to_y": null,
+            "field": null,
+            "value": null
+          }
+        ]
+      }
+    }
+  ]
+}
+
