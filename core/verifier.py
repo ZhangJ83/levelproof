@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from core.engine import CanonicalState, DIRS, GridEngine
-from core.patcher import apply_patch, check_lock_violations, level_sha256, validate_patch_placement
+from core.patcher import apply_patch, check_lock_violations, level_sha256, normalize_lock_paths, validate_patch_placement
 from core.schema import (
     FailureEvent, Level, PatchProposal, Predicate, PredicateReport, ReproBundle,
     SearchResult, SearchStatus, PREDICATE_SCHEMA_VERSION, VERIFIER_ENGINE_VERSION,
@@ -240,6 +240,9 @@ def verify_level(
                 if patch:
                     violations.extend(check_lock_violations(patch, pred.paths, base_level=base_level,
                                                            constraints=pred.constraint_locks))
+                else:
+                    _, malformed = normalize_lock_paths(pred.paths)
+                    violations.extend(malformed)
                 passed = not violations
                 diagnostic = "未触碰锁定约束。" if passed else f"非法修改锁定约束：{', '.join(dict.fromkeys(violations))}"
             else:

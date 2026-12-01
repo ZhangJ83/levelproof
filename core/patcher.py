@@ -2,6 +2,7 @@ from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
 import json
+import re
 from core.schema import ConstraintLock, Level, PatchOp, PatchProposal, Tile
 
 
@@ -32,6 +33,33 @@ def _matches_lock(touched: str, lock: str) -> bool:
                for sep in (".", "["))
 
 
+TILE_LOCK = re.compile(r"tiles\s*\[\s*([+-]?[0-9]+)\s*,\s*([+-]?[0-9]+)\s*\](?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*))?")
+
+
+def normalize_lock_paths(locked_fields: list[str]) -> tuple[list[str], list[str]]:
+    paths, errors = [], []
+    for raw in locked_fields:
+        path = raw.strip()
+        if not path:
+            errors.append("锁定字段不能为空。")
+            continue
+        if re.match(r"tiles\s*\[", path):
+            match = TILE_LOCK.fullmatch(path)
+            if not match:
+                errors.append(f"无效的地块锁定字段：{raw}")
+                continue
+            x, y, field = match.groups()
+            try:
+                path = f"tiles[{int(x)},{int(y)}]"
+            except ValueError:
+                errors.append(f"无效的地块锁定字段：{raw}")
+                continue
+            if field:
+                path += f".{field}"
+        paths.append(path)
+    return list(dict.fromkeys(paths)), errors
+
+
 def check_lock_violations(
     patch: PatchProposal,
     locked_fields: list[str],
@@ -43,11 +71,16 @@ def check_lock_violations(
     if constraints and base_level is None:
         return ["位置约束需要原始关卡。"]
     entities = {e.id: e for e in base_level.entities} if base_level else {}
-    violations: list[str] = []
+    paths, violations = normalize_lock_paths(locked_fields)
 
     for op in patch.operations:
         touched_paths = _op_touched_paths(op)
-        entity = op.entity or entities.get(op.entity_id)
+        # Resolve the same entity as apply_patch. Only add_entity uses the embedded object.
+        entity = None
+        if op.op == "add_entity":
+            entity = op.entity
+        elif op.op in {"move_entity", "remove_entity"}:
+            entity = entities.get(op.entity_id)
         origin = dest = None
         if op.op in {"set_tile", "set_tile_cost"} and op.x is not None and op.y is not None:
             dest = op.x, op.y
@@ -62,7 +95,7 @@ def check_lock_violations(
                 touched_paths += [f"entities[{e.id}]" for e in entities.values()
                                   if (e.x, e.y) == dest and e.id != entity.id]
 
-        for lock in locked_fields:
+        for lock in paths:
             if any(_matches_lock(touched, lock) for touched in touched_paths):
                 violations.append(f"{op.op} 触碰了 {lock}")
         for constraint in constraints or []:

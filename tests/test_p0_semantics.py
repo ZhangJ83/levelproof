@@ -4,7 +4,7 @@ import pytest
 
 from agent.intent_compiler import validate_behavioral_predicates
 from core.engine import GridEngine
-from core.patch_ranker import rank_candidates
+from core.patch_ranker import rank_candidates, winning_edges
 from core.patcher import apply_patch, level_sha256, validate_patch_placement
 from core.schema import ConstraintLock, Level, PatchProposal, Predicate, ReproBundle, SearchStatus, Tile
 from core.verifier import bfs_search, verify_level
@@ -205,3 +205,100 @@ def test_report_does_not_certify_unrelated_level():
     level = grid()
     patch = supply_patch(level)
     assert verify_level(level, [Predicate(type="solvable")], patch=patch, base_level=level).overall_status == "FAIL_PATCH_INVALID"
+
+
+@pytest.mark.parametrize(("kind", "lock_x"), [("no_compensate_adjacent", 1), ("immutable_tile_behavior", 3)])
+def test_position_locks_audit_the_entity_that_will_be_moved(kind, lock_x):
+    from core.schema import Entity
+
+    level = grid()
+    level.width = 5
+    level.rules.goal = (4, 0)
+    level.entities = [Entity(id="actual-pack", x=3, y=0, type="energy_pack", amount=3)]
+    patch = PatchProposal(rationale="Check authoritative entity", operations=[{
+        "op": "move_entity", "entity_id": "actual-pack", "to_x": 2, "to_y": 0,
+        "entity": {"id": "decorative", "x": 4, "y": 0, "type": "key", "key_id": "unused"},
+    }])
+    predicate = Predicate(type="locked_fields", constraint_locks=[ConstraintLock(type=kind, x=lock_x, y=0)])
+    assert not validate_patch_placement(level, patch)
+    edited, _ = apply_patch(level, patch)
+    assert (edited.entities[0].x, edited.entities[0].type) == (2, "energy_pack")
+    result = verify_level(edited, [predicate], patch=patch, base_level=level)
+    assert result.overall_status == "FAIL_LOCK"
+
+
+def test_goal_witness_exposes_lost_route_even_without_named_zones():
+    level = grid()
+    level.height = 2
+    predicate = Predicate(type="solvable")
+    ops = [
+        {"op": "set_tile", "x": 1, "y": 0, "tile_type": "wall"},
+        {"op": "set_tile_cost", "x": 1, "y": 0, "move_cost": 2},
+    ]
+    candidates = []
+    for op in ops:
+        patch = PatchProposal(rationale="Local ranking control", operations=[op])
+        edited, diff = apply_patch(level, patch)
+        report = verify_level(edited, [predicate], patch=patch, base_level=level)
+        assert report.overall_passed
+        candidates.append((patch, edited, diff, report))
+    first, second = rank_candidates(level, candidates, [predicate], 100)
+    assert first[0].operations[0].op == "set_tile_cost"
+    assert first[3].blast_radius_summary["goal_witness"]["legacy_witness_preserved"] is True
+    lost = second[3].blast_radius_summary["goal_witness"]
+    assert lost["baseline_steps"] == 2 and lost["candidate_steps"] == 4
+    assert lost["legacy_witness_preserved"] is False
+
+    patch, edited, diff, receipt = candidates[0]
+    unknown, = rank_candidates(level, [candidates[0]], [predicate], 0)
+    assert unknown[3].blast_radius_summary["goal_witness"]["unverified"] is True
+    changed = edited.model_copy(deep=True)
+    changed.rules.initial_energy += 1
+    assert rank_candidates(level, [(patch, changed, diff, receipt)], [predicate], 100) == []
+
+
+def test_winning_topology_ranks_new_detour_even_when_shortest_route_is_unchanged():
+    level = grid(tiles=[Tile(x=0, y=1, type="wall")])
+    level.height = 2
+    level.rules.max_steps = 4
+    predicate = Predicate(type="solvable")
+    candidates = []
+    for op in (
+        {"op": "set_tile", "x": 0, "y": 1, "tile_type": "floor", "edit_cost": 1},
+        {"op": "set_tile_cost", "x": 1, "y": 0, "move_cost": 2, "edit_cost": 2},
+    ):
+        patch = PatchProposal(rationale="Topology control", operations=[op])
+        edited, diff = apply_patch(level, patch)
+        report = verify_level(edited, [predicate], patch=patch, base_level=level)
+        candidates.append((patch, edited, diff, report))
+    kept, opened = rank_candidates(level, candidates, [predicate], 200)
+    assert kept[0].operations[0].op == "set_tile_cost"
+    impact = opened[3].blast_radius_summary
+    assert impact["goal_witness"]["legacy_witness_preserved"]
+    assert not impact["goal_witness"]["shorter_winning_route"]
+    assert ((0, 0), (0, 1)) in impact["winning_topology"]["new_edges_outside_intended_zones"]
+    assert ((2, 0), (2, 1)) not in winning_edges(GridEngine(opened[1]), 200)
+    assert winning_edges(GridEngine(opened[1]), 0) is None
+    level.rules.max_steps = 2
+    assert winning_edges(GridEngine(level), 200) == {((0, 0), (1, 0)), ((1, 0), (2, 0))}
+
+
+@pytest.mark.parametrize("path", ["tiles[1, 0].move_cost", " tiles [ 01, +0 ] . move_cost "])
+def test_coordinate_field_lock_matches_common_spacing_and_numeric_spellings(path):
+    level = grid()
+    predicate = Predicate(type="locked_fields", paths=[path])
+    patch = PatchProposal(rationale="Change a protected tile", operations=[
+        {"op": "set_tile_cost", "x": 1, "y": 0, "move_cost": 2},
+    ])
+    edited, _ = apply_patch(level, patch)
+    result = verify_level(edited, [predicate], patch=patch, base_level=level)
+    assert result.overall_status == "FAIL_LOCK"
+    assert "tiles[1,0].move_cost" in result.predicate_results[0].diagnostic
+
+
+def test_malformed_coordinate_lock_fails_before_any_patch():
+    level = grid()
+    predicate = Predicate(type="locked_fields", paths=["tiles[1", "0].move_cost"])
+    result = verify_level(level, [Predicate(type="solvable"), predicate])
+    assert result.overall_status == "FAIL_LOCK"
+    assert "无效" in result.predicate_results[-1].diagnostic
