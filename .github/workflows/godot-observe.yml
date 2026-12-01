@@ -28,7 +28,6 @@ jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,4 +103,27 @@ jobs:
           name: levelproof-observation
           path: observation/
           if-no-files-found: warn
+
+
+  observation-comment:
+    needs: report
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v8
+        env:
+          LEVELPROOF_JOB_RESULT: ${{ needs.report.result }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const pr = context.payload.pull_request;
+            const run = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`;
+            const verdict = process.env.LEVELPROOF_JOB_RESULT;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: pr.number,
+              body: `LevelProof observation for \`${pr.head.sha.slice(0, 8)}\` finished with **${verdict}**. [Godot replays and regression results](${run}).`
+            });
 
