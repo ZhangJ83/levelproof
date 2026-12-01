@@ -4,7 +4,8 @@ import json
 import re
 from pydantic import BaseModel, ValidationError
 from agent.llm_client import build_llm_client, create_json_completion, extract_json, response_model_id
-from core.schema import Level, Predicate
+from agent.protection import resolve_protection
+from core.schema import ConstraintLock, Level, Predicate
 
 
 class CompiledIntent(BaseModel):
@@ -79,10 +80,15 @@ def compile_intent_to_predicates(
     locked_fields: list[str],
     edit_budget: int = 3,
     *,
+    approved_baseline: Level | None = None,
+    positional_locks: list[ConstraintLock] | None = None,
     observe_model: Callable[[str | None], None] | None = None,
     observe_usage: Callable[[int | None, int | None], None] | None = None,
 ) -> list[Predicate]:
     """Compile natural-language designer intent into verifiable LevelProof predicates."""
+    locked_fields, positions = resolve_protection(
+        level, user_intent, locked_fields, approved_baseline=approved_baseline, positional_locks=positional_locks,
+    )
     client, model = build_llm_client()
     sys_prompt = """
 你将关卡策划意图转换成 LevelProof v2.0 条件。返回 {"predicates": [...]}，只写用户实际要求的路线或难度条件。
@@ -144,7 +150,7 @@ def compile_intent_to_predicates(
         raise ValueError(f"意图编译未生成有效谓词：{last_err}")
 
     preds = [Predicate(type="solvable"), *behavioral]
-    if locked_fields:
-        preds.append(Predicate(type="locked_fields", paths=locked_fields))
+    if locked_fields or positions:
+        preds.append(Predicate(type="locked_fields", paths=locked_fields, constraint_locks=positions))
     preds.append(Predicate(type="max_edit_cost", budget=edit_budget))
     return preds

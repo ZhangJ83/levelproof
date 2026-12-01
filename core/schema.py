@@ -1,7 +1,7 @@
 from __future__ import annotations
 from enum import Enum
 from typing import Any, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 PREDICATE_SCHEMA_VERSION = '2.0'
 VERIFIER_ENGINE_VERSION = 'grid-engine-0.2.0'
@@ -28,6 +28,21 @@ class Entity(BaseModel):
     y: int
     amount: Optional[int] = None   # energy_pack
     key_id: Optional[str] = None   # key / door
+
+    chance_percent: int | None = Field(default=None, strict=True, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def validate_chance(self):
+        if self.chance_percent is not None and self.type != "energy_pack":
+            raise ValueError("Only energy packs can declare a seeded spawn chance.")
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        fields = handler(self)
+        if self.chance_percent is None:
+            fields.pop("chance_percent", None)
+        return fields
 
 
 class Rules(BaseModel):

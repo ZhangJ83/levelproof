@@ -4,10 +4,10 @@ from collections.abc import Iterator
 from itertools import islice
 import json
 import time
-from typing import Literal
 from openai import OpenAIError
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from agent.intent_compiler import compile_intent_to_predicates
+from agent.topology_solver import topology_diagnosis, solve_local_requirements
 from agent.llm_client import build_llm_client, create_json_completion, extract_json, response_model_id
 from core.engine import DIRS, GridEngine
 from core.patcher import apply_patch, check_lock_violations, level_sha256, validate_patch_placement
@@ -394,6 +394,15 @@ def candidate_repairs(
         if report.overall_passed:
             accepted.append((patch, edited, diff, report))
 
+    if any(not row.passed and row.predicate.type in {"ordered_pass", "solvable"}
+           for row in baseline.predicate_results):
+        diagnosis = topology_diagnosis(level, predicates, node_limit=min(max_nodes, 3500))
+        proposals, _, _ = solve_local_requirements(diagnosis)
+        for ops in proposals:
+            verify_operations(ops)
+    if accepted:
+        return rank_candidates(level, accepted, predicates, min(max_nodes, 8000))
+
     for ops in alternatives[:300]:
         verify_operations(ops)
     ordered = next((row.predicate for row in baseline.predicate_results
@@ -546,35 +555,6 @@ def repair_counterexamples(level: Level, baseline: ReproBundle, hints: list[dict
 
 
 
-def _ordered_edit_choices(level: Level, detail: dict, predicates: list[Predicate]) -> dict:
-    """Translate measured topology into independent edit choices, without validating a full combination."""
-    probes = detail.get("ordered_connector_probes") or []
-    if not probes:
-        return {}
-    probe = probes[0]
-    x, y = probe["separator"]
-    roles = {"connect_passages": [{"op": "set_tile", "x": x, "y": y, "tile_type": "one_way",
-                                    "allow_dir": probe["entry_direction"]}]}
-    if probe["steps"] > level.rules.max_steps:
-        roles["fit_witness_length"] = [{"op": "set_rule", "field": "max_steps", "value": probe["steps"]}]
-    door = probe.get("door_block")
-    if door:
-        roles["make_required_key_reachable"] = [
-            {"op": "move_entity", "entity_id": key["id"], "to_x": x, "to_y": y}
-            for key in door["key_entities"] for x, y in door["free_route_cells_before_door"][:2]
-        ]
-    for corridor in detail["separate_shortcut_corridors"]:
-        roles["cut_route_without_" + corridor["omits"]] = [
-            {"op": "set_tile", "x": x, "y": y, "tile_type": "wall"}
-            for x, y in corridor["unshared_cut_cells"][:2]
-        ]
-    locks = [path for pred in predicates if pred.type == "locked_fields" for path in pred.paths]
-    positional = [lock for pred in predicates if pred.type == "locked_fields" for lock in pred.constraint_locks]
-    return {goal: [op for op in options if not check_lock_violations(
-        PatchProposal(rationale="diagnostic atom", operations=[op]), locks, level, constraints=positional
-    )] for goal, options in roles.items()}
-
-
 def run_cegis_repair(
     broken_level: Level,
     predicates: list[Predicate],
@@ -597,8 +577,8 @@ def run_cegis_repair(
     sys_prompt = (
         "你是确定性关卡修复 Agent。请输出严格符合 PatchProposal Schema 的 JSON："
         "{\"rationale\": \"...\", \"operations\": [...] }。\n"
-        "允许操作 op（操作越少越好，通常只需 1–2 个操作）：\n"
-        "- add_entity: entity={id, type('energy_pack'|'key'|'door'), x, y, amount}（补能量首选此操作！禁止放在墙#、起点S、终点G或已有实体上；不要随意新增多余钥匙）\n"
+        "允许操作 op（操作越少越好，必要时在同一补丁修复多处独立阻塞）：\n"
+        "- add_entity: entity={id,type,x,y,amount或key_id}；type='key'或'door'时必须填写与门一致的 key_id，amount 仅用于 energy_pack（补能量首选此操作！禁止放在墙#、起点S、终点G或已有实体上；不要随意新增多余钥匙）\n"
         "- set_tile: x, y, tile_type ('floor'|'wall'|'bridge'|'one_way'|'swamp'), 仅当 tile_type='one_way' 时填写 allow_dir('N'|'S'|'E'|'W')；禁止无变化的重复操作或改动锁定坐标；未锁定的平地可以改墙以切断违规捷径。\n"
         "- set_tile_cost: x, y, move_cost（禁止对 locked_fields 中的坐标调用）\n"
         "- remove_entity: entity_id\n"
@@ -611,50 +591,53 @@ def run_cegis_repair(
         "3. 若存在 require_distinct_routes(zone_a, zone_b)，需保证两条路径各自独立满足（如分别为每条缺能路线在各自的 candidate_pickup_cells 放置 energy_pack）。\n"
         "4. 若存在 only_pass_zone(zone)，切勿提高 initial_energy 导致旁路/桥路逃逸，也不要封堵 locked_fields 里的格子，仅在目标路线定点补给或打通对应密道。\n"
         "5. 若某路线 status_at_max_energy=UNSAT 且给出 obstacle_analysis.loop_closing_walls，优先用 set_tile 将其中 in_zones 包含目标区域的墙体改为 floor（或对应方向的 one_way）。\n"
-        "6. 对 all_win_pass_zone：找出绕过目标区的路，保留合法路径并切断绕路。可把违规分支的空地变成墙，或让分支需要目标区已有的钥匙。\n"
+        "6. 对 all_win_pass_zone：找出绕过目标区的路，保留合法路径并切断绕路。每条独立违规分支选一个最早且不在合法路上的空格改为墙，不要封禁整条支路。\n"
         "7. 对 ordered_pass：同时保证存在正确顺序的路线，以及不存在错误顺序的通关路线。若诊断给出 ordered_connector_probes，优先选择一个 connector；按 entry_direction 设单向，若带 door_block，把该钥匙移到给出的门前空格；若 steps 超出原步数且规则未锁，调整 max_steps。分别处理 separate_shortcut_corridors，按证据封闭每个独立违规分支的空格，勿封合法路线使用的格。将必要操作合为一个补丁，不要重复写现有墙或原规则值。\n"
-        "8. 若验证器打回，必须依据 failed_predicates 实质性修改（例如删掉违规的 set_tile、增加不足的 amount、或改开目标区域的墙），禁止重复相同操作。仅输出 JSON。"
+        "8. topology_diagnosis 列出同一投影路线上的全部 blocking_segments。依序处理所有独立阻塞，单向冲突可改为允许方向或保留费用的 floor。遇门时必须先拿指定钥匙，缺失钥匙可在门前通道合法空格补回。补能需在能量耗尽前已有能力到达的位置拾取。不要把投影路线当作已经通过验证。\n"
+        "9. 若验证器打回，必须依据 failed_predicates 实质性修改（例如删掉违规的 set_tile、增加不足的 amount、或改开目标区域的墙），禁止重复相同操作。仅输出 JSON。"
     )
 
     hints = route_diagnostics(broken_level, predicates, max_nodes) if use_feedback or allow_fallback else []
     counterexamples = repair_counterexamples(broken_level, baseline, hints, max_nodes) if use_feedback else []
-    ordered = next((item for item in counterexamples if item.get("ordered_connector_probes")), None)
-    ordered_choices = _ordered_edit_choices(broken_level, ordered, predicates) if ordered else {}
-    menu = {}
-    menu_by_id = {}
-    for index, (role, operations) in enumerate(ordered_choices.items(), 1):
-        options = []
-        for i, operation in enumerate(operations, 1):
-            option_id = f"E{index}.{i}"
-            menu_by_id[option_id] = operation
-            options.append({"id": option_id, **operation})
-        if options:
-            menu[role] = options
-    response_schema = PatchProposal
-    if menu:
-        # Each field is an independent choice. Only the complete model output is verified.
-        response_schema = create_model(
-            "OrderedEditSelection", __config__=ConfigDict(extra="forbid"),
-            **{role: (Literal[tuple(option["id"] for option in options)], ...) for role, options in menu.items()},
-        )
+    topology = {}
+    if use_feedback and any(not row.passed and row.predicate.type in {"ordered_pass", "solvable"}
+                            for row in baseline.predicate_results):
+        diagnosis = topology_diagnosis(broken_level, predicates, node_limit=min(max_nodes, 3500))
+        _, cores, available = solve_local_requirements(diagnosis)
+        topology = {"solver_available": available, "unsat_cores": cores,
+                    "relaxed_witnesses": diagnosis["relaxed_witnesses"][:1]}
+    witness = next(iter(topology.get("relaxed_witnesses", ())), None)
+    behavior = {p.type for p in predicates} - {"locked_fields", "max_edit_cost"}
+    if behavior == {"solvable"} and witness and witness["blocking_segments"]:
         sys_prompt = (
-            "Choose one listed option ID for each role. Return a JSON object with the exact role names as keys "
-            "and an ID from that role as its value. Every role is required. No comments or arrays. "
-            "Your combined choices are checked on the original map. If rejected, revise at least one selectable role."
+            "用一份 JSON PatchProposal 修好关卡。遵守给定锁与预算。"
+            "查看 topology_diagnosis.relaxed_witnesses[0].blocking_segments，逐条读完并在同一个 operations 数组中覆盖每个连续断点。"
+            "同一路线有多个 wall 或 one_way 时，对每条 at 都提交 set_tile。示例为 set_tile(x=2, y=3, tile_type=floor)。坐标必须使用 x 和 y。"
+            "遇到 locked_door，钥匙必须放在门前可达空格，entity.key_id 必须逐字等于 missing_key_type，entity.id 则是新且唯一的标识。"
+            '例如 {"op":"add_entity","entity":{"id":"new_key","type":"key","key_id":"blue","x":2,"y":3}}。'
+            "补丁必须基于原始关卡。重试时为原补丁中正确的操作保留相同操作，并在同一数组修正遗漏或错误。"
+            "输出仅含 rationale 和 operations 的 JSON。"
         )
-    general_context = {
-        "ascii_grid": _ascii_map(broken_level),
-        "level": broken_level.model_dump(exclude_none=True, exclude={"tiles"}),
-        "non_floor_tile_rules": [
-            tile.model_dump(exclude_none=True) for tile in broken_level.tiles if tile.type != "wall"
-        ],
-        "route_diagnostics": hints if use_feedback else [],
-    }
+    if behavior == {"solvable"} and witness and witness.get("energy_break") and not witness["blocking_segments"]:
+        sys_prompt = (
+            "输出 JSON PatchProposal 包含 rationale 和 operations。找 topology_diagnosis 中的 energy_break。"
+            "能量不足时，补给必须放在目标格耗能失败之前已经能踩到的空格。"
+            "使用 conservative_supply_amount 和 empty_reachable_cells。"
+            "如果首段无空格而给出 reachable_cell_blocked_by_key，在同一补丁先 move_entity 将钥匙移到门前后续空格，"
+            "再用 add_entity 把 energy_pack 放在钥匙的原格。保护所有 locked_fields 和位置锁。"
+            "不要修改被锁定的初始能量或地块费用。"
+        )
     context = {
-        "edit_choices": menu,
-        "order": ordered["required_order_or_zone"] if ordered else [],
-        "required_route": ordered["cut_reference_route"] if ordered else [],
-    } if menu else general_context
+        "ascii_grid": _ascii_map(broken_level),
+        "rules": broken_level.rules.model_dump(exclude_none=True),
+        "zones": broken_level.zones,
+        "entities": [item.model_dump(exclude_none=True) for item in broken_level.entities],
+        "non_floor_tile_rules": [
+            tile.model_dump(exclude_none=True) for tile in broken_level.tiles
+            if tile.type == "one_way" or tile.move_cost is not None
+        ],
+        "route_diagnostics": hints if use_feedback and not topology else [],
+    }
     messages = [
         {"role": "system", "content": sys_prompt},
         {
@@ -665,13 +648,11 @@ def run_cegis_repair(
                     "locked_fields": locked_fields,
                     "predicates": [p.model_dump(exclude_none=True) for p in predicates],
                     **context,
-                    "structured_counterexamples": counterexamples if not menu else [
-                        {"predicate": ordered["predicate"], "counterexample": ordered["counterexample"],
-                         "shortcut_only_cells": ordered["shortcut_only_cells"]}
-                    ],
+                    "structured_counterexamples": counterexamples,
+                    "topology_diagnosis": topology,
                     "baseline_failure": [
                         p.model_dump(exclude_defaults=True) for p in baseline.predicate_results
-                        if use_feedback and not menu and not p.passed
+                        if use_feedback and not p.passed
                     ],
                 },
                 ensure_ascii=False,
@@ -689,7 +670,7 @@ def run_cegis_repair(
         temp = temps[min(r - 1, len(temps) - 1)]
         request_start = time.perf_counter()
         try:
-            resp = create_json_completion(client, model, response_schema, messages=messages, temperature=temp)
+            resp = create_json_completion(client, model, PatchProposal, messages=messages, temperature=temp)
         except OpenAIError as error:
             if not retain_failed_requests:
                 raise
@@ -705,16 +686,11 @@ def run_cegis_repair(
             elapsed_ms=(time.perf_counter() - request_start) * 1000,
             prompt_tokens=getattr(usage, "prompt_tokens", None), completion_tokens=getattr(usage, "completion_tokens", None),
             response_model=response_model_id(resp), raw_content=raw if capture_responses else None,
-            response_schema=response_schema.__name__,
+            response_schema=PatchProposal.__name__,
         ))
         try:
             decoded = extract_json(raw)
-            if menu:
-                selected = response_schema.model_validate(decoded).model_dump()
-                proposal = PatchProposal(rationale="Model selected spatial edits for ordered route",
-                                         operations=[menu_by_id[selected[role]] for role in menu])
-            else:
-                proposal = PatchProposal.model_validate(decoded)
+            proposal = PatchProposal.model_validate(decoded)
             if proposal.base_level_sha256 is None:
                 proposal = proposal.model_copy(update={"base_level_sha256": base_hash})
         except (ValueError, ValidationError) as error:
@@ -740,7 +716,7 @@ def run_cegis_repair(
             structural_errors=struct_errs,
             base_level=broken_level,
             max_nodes=max_nodes,
-            model_identity={"provider": "openai-compatible", "model": model, "temperature": temp, "prompt_version": "repair-2.2"},
+            model_identity={"provider": "openai-compatible", "model": model, "temperature": temp, "prompt_version": "repair-3.2"},
         )
         verify_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         rounds.append(RoundLog(round_idx=r, proposal=proposal, diffs=diffs, report=report, verify_ms=verify_ms))
@@ -765,16 +741,14 @@ def run_cegis_repair(
         prev_ops_json = cur_ops_json
 
         failed_feedback = [
-            pr.model_dump(exclude_none=True, include={"predicate", "evidence_kind", "escape_coords",
-                                                     "terminal_failure_event"} if menu else None)
+            pr.model_dump(exclude_none=True)
             for pr in report.predicate_results if not pr.passed
         ]
-        instruction = "请基于上述确定性反例重新提出完整补丁（基于原始坏关卡），不可累积上一轮错误修改。"
+        instruction = "请基于原图提出完整补丁。保留上一轮正确的操作，改正错误项，并在同一 operations 数组补上切实遗漏的操作。"
         if repeated:
             instruction = "警告：你本轮提出了与上一轮完全相同的操作！请必须改变坐标、操作类型或数值，禁止重复。"
 
-        messages.append({"role": "assistant", "content": raw if menu else
-                         json.dumps(proposal.model_dump(exclude_none=True), ensure_ascii=False)})
+        messages.append({"role": "assistant", "content": json.dumps(proposal.model_dump(exclude_none=True), ensure_ascii=False)})
         messages.append(
             {
                 "role": "user",

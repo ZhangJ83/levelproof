@@ -15,9 +15,10 @@ import uvicorn
 from app.repair_jobs import RepairJobs
 from agent.llm_client import configured_model
 from agent.intent_compiler import compile_intent_to_predicates, validate_behavioral_predicates
+from agent.protection import resolve_protection
 from agent.repair_loop import run_cegis_repair
 from core.engine import GridEngine
-from core.patcher import apply_patch, check_lock_violations, normalize_lock_paths, validate_patch_placement
+from core.patcher import apply_patch, check_lock_violations, validate_patch_placement
 from core.schema import ConfirmedRepairPayload, ConstraintLock, Level, PatchProposal, Predicate, ReproBundle
 from core.verifier import bfs_search, verify_level
 from app.studio import router as studio_router
@@ -139,16 +140,28 @@ def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("constraint_locks 必须是位置锁数组。")
     positions = _positional_locks(level, [ConstraintLock.model_validate(item) for item in raw_positions])
 
+    previous = body.get("approved_baseline")
+    approved_baseline = Level.model_validate(previous) if previous is not None else None
+
     if path == "/api/compile":
-        locks, errors = normalize_lock_paths(locks)
-        if errors:
-            raise ValueError("；".join(errors))
         if not os.getenv("LLM_API_KEY"):
             raise RuntimeError("模型未配置（LLM_API_KEY 未设置）。可点击「离线预设演示」体验完整验证与回放。")
-        predicates = compile_intent_to_predicates(level, intent.strip(), locks, edit_budget=edit_budget)
+        options = {}
+        if approved_baseline is not None:
+            options["approved_baseline"] = approved_baseline
         if positions:
+            options["positional_locks"] = positions
+        predicates = compile_intent_to_predicates(level, intent.strip(), locks, edit_budget=edit_budget, **options)
+        if locks or positions or approved_baseline is not None:
+            authored = [item for item in predicates if item.type == "locked_fields"]
+            locks, positions = resolve_protection(
+                level, intent.strip(), [*locks, *(field for item in authored for field in item.paths)],
+                approved_baseline=approved_baseline,
+                positional_locks=[*positions, *(lock for item in authored for lock in item.constraint_locks)],
+            )
             predicates = [item for item in predicates if item.type != "locked_fields"]
-            predicates.append(Predicate(type="locked_fields", paths=locks, constraint_locks=positions))
+            if locks or positions:
+                predicates.append(Predicate(type="locked_fields", paths=locks, constraint_locks=positions))
         return {"predicates": [p.model_dump(mode="json", exclude_none=True) for p in predicates]}
 
     raw = body.get("predicates")
@@ -163,10 +176,11 @@ def agent_request(path: str, body: dict[str, Any]) -> dict[str, Any]:
         *[p for p in behavioral if p.type != "solvable"],
     ]
     received_locks = [item for item in predicates if item.type == "locked_fields"]
-    locks, errors = normalize_lock_paths([*locks, *(path for item in received_locks for path in item.paths)])
-    if errors:
-        raise ValueError("；".join(errors))
-    positions = _positional_locks(level, [*positions, *(lock for item in received_locks for lock in item.constraint_locks)])
+    locks, positions = resolve_protection(
+        level, intent.strip(), [*locks, *(path for item in received_locks for path in item.paths)],
+        approved_baseline=approved_baseline,
+        positional_locks=_positional_locks(level, [*positions, *(lock for item in received_locks for lock in item.constraint_locks)]),
+    )
     if locks or positions:
         confirmed.append(Predicate(type="locked_fields", paths=locks, constraint_locks=positions))
     budgets = [item.budget for item in predicates if item.type == "max_edit_cost"]
@@ -190,12 +204,18 @@ def repair_confirmed(level: Level, predicates: list[Predicate], intent: str, *,
         "completed": len(completed),
         "models": dict(Counter(item.response_model for item in completed if item.response_model is not None)),
     }
+    performance = {
+        "inference_ms": round(sum(item.elapsed_ms for item in completed), 3),
+        "round_inference_ms": [round(item.elapsed_ms, 3) for item in completed],
+        "prompt_tokens": sum(item.prompt_tokens or 0 for item in completed) if completed and
+                         all(item.prompt_tokens is not None for item in completed) else None,
+    }
     if result is None or result.transport_error:
         baseline = result.baseline_report if result is not None else verify_level(
             level, predicates, base_level=level, max_nodes=max_nodes)
         response = make_result(level, level, [], baseline, max_nodes=max_nodes)
         response.update(agent_success=False, rounds=[], rejected_outputs=[],
-                        repair_status="LLM_SERVICE_UNAVAILABLE", model_activity=activity)
+                        repair_status="LLM_SERVICE_UNAVAILABLE", model_activity=activity, model_performance=performance)
         return response
 
     last_round = result.rounds[-1] if result.rounds else None
@@ -223,6 +243,7 @@ def repair_confirmed(level: Level, predicates: list[Predicate], intent: str, *,
     response["rounds"] = [r.model_dump(mode="json") for r in result.rounds]
     response["rejected_outputs"] = result.rejected_outputs
     response["model_activity"] = activity
+    response["model_performance"] = performance
     return response
 
 

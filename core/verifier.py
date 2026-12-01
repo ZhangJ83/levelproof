@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
+from heapq import heappop, heappush
+from itertools import count
 from typing import Callable
 
 from core.engine import CanonicalState, DIRS, GridEngine
@@ -53,7 +55,25 @@ def bfs_search(
     goal = level.rules.goal
     expanded = 0
     parent: dict[SearchNode, tuple[SearchNode, str] | None] = {start: None}
+    # The wall-only distance is a lower bound regardless of keys, energy and zones.
+    # Keep breadth-first ordering on small maps and on searches that account for
+    # alternative routes against a shared node budget.
+    informed = level.width * level.height >= 100 and pair_check is None and not track_edges
+    distance = {goal: 0}
+    if informed:
+        walls = {cell for cell, tile in engine.tile_map.items() if tile.type == "wall"}
+        frontier = deque([goal])
+        while frontier:
+            x, y = frontier.popleft()
+            for dx, dy in DIRS.values():
+                cell = x + dx, y + dy
+                if (0 <= cell[0] < level.width and 0 <= cell[1] < level.height
+                        and cell not in walls and cell not in distance):
+                    distance[cell] = distance[x, y] + 1
+                    frontier.append(cell)
     queue = deque([start])
+    order = count()
+    heap = [(distance.get(start.coord, 0), next(order), start)] if informed else []
     best_failure: tuple[tuple[int, int], SearchNode, str, str, Coord] | None = None
 
     def path(node: SearchNode) -> tuple[list[str], list[Coord]]:
@@ -72,12 +92,15 @@ def bfs_search(
     if engine.cell_all_zones.get(start.coord, set()) & forbidden or start.state.pickup_mask & forbidden_supply:
         return result(SearchStatus.UNSAT, "起点不满足路线隔离条件。")
 
-    seen = {(start.state, start.depth if route_guard else 0, start.edges)}
+    best_depth = {(start.state, 0, start.edges): 0}
 
-    while queue:
+    while heap if informed else queue:
+        node = heappop(heap)[2] if informed else queue.popleft()
+        key = (node.state, node.depth if route_guard else 0, node.edges)
+        if node.depth != best_depth[key]:
+            continue
         if expanded >= max_nodes:
             return result(SearchStatus.UNKNOWN, f"搜索节点达到上限 {max_nodes}。")
-        node = queue.popleft()
         expanded += 1
         if node.coord == goal:
             matches = node.state.zone_mask == target_mask and node.state.seq_stage == target_stage
@@ -121,11 +144,14 @@ def bfs_search(
             edges = node.edges | {edge} if track_edges else node.edges
             child = SearchNode(state, node.depth + 1, edges)
             key = (state, child.depth if route_guard else 0, edges)
-            if key in seen:
+            if best_depth.get(key, child.depth + 1) <= child.depth:
                 continue
-            seen.add(key)
+            best_depth[key] = child.depth
             parent[child] = (node, action)
-            queue.append(child)
+            if informed:
+                heappush(heap, (child.depth + distance.get(child.coord, 0), next(order), child))
+            else:
+                queue.append(child)
 
     if best_failure:
         _, node, action, reason, destination = best_failure

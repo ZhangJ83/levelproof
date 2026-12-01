@@ -34,8 +34,16 @@ class GridEngine:
 
         self.pickups: list[Entity] = [e for e in level.entities if e.type == "energy_pack"]
         self.pickup_ids: list[str] = [e.id for e in self.pickups]
+        # Sample each configured entity once. Search branches and route replay
+        # share this seed assignment, regardless of their visitation order.
+        self.seeded_pickup_outcomes = {
+            item.id: self.rng.randrange(100) < item.chance_percent
+            for item in sorted(self.pickups, key=lambda entity: entity.id)
+            if item.chance_percent is not None
+        }
         self.pickup_at: dict[tuple[int, int], tuple[int, Entity]] = {
             (e.x, e.y): (idx, e) for idx, e in enumerate(self.pickups)
+            if self.seeded_pickup_outcomes.get(e.id, True)
         }
 
         self.keys: list[Entity] = [e for e in level.entities if e.type == "key"]

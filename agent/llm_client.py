@@ -79,16 +79,51 @@ def build_llm_client() -> tuple[OpenAI, str]:
     return client, configured_model()
 
 
+def _strict_patch_schema(source: dict) -> dict:
+    """Give constrained model decoders the exact arguments for each patch operation."""
+    definitions = source["$defs"]
+    operation_fields = definitions["PatchOp"]["properties"]
+    entity_fields = definitions["Entity"]["properties"]
+
+    def non_null(field: dict) -> dict:
+        return next((item for item in field.get("anyOf", ()) if item.get("type") != "null"), field)
+
+    def variant(fields: dict, discriminator: str, type_: str, required: tuple, optional: tuple = ()) -> dict:
+        properties = {discriminator: {"type": "string", "const": type_}}
+        properties.update({key: non_null(fields[key]) for key in required})
+        properties.update({key: fields[key] for key in optional})
+        return {"type": "object", "properties": properties, "additionalProperties": False,
+                "required": [discriminator, *required]}
+
+    definitions["Entity"] = {"anyOf": [
+        variant(entity_fields,"type","energy_pack",("id","x","y","amount")),
+        variant(entity_fields,"type","key",("id","x","y","key_id")),
+        variant(entity_fields,"type","door",("id","x","y","key_id")),
+    ]}
+    definitions["PatchOp"] = {"anyOf": [
+        variant(operation_fields,"op","set_tile",("x","y","tile_type"),("allow_dir","move_cost")),
+        variant(operation_fields,"op","set_tile_cost",("x","y","move_cost")),
+        variant(operation_fields,"op","add_entity",("entity",)),
+        variant(operation_fields,"op","move_entity",("entity_id","to_x","to_y")),
+        variant(operation_fields,"op","remove_entity",("entity_id",)),
+        variant(operation_fields,"op","set_rule",("field","value")),
+    ]}
+    return source
+
+
 def model_options(schema: type[BaseModel]) -> dict:
     """Build OpenAI-compatible structured output and reasoning options."""
     max_tokens = int(os.getenv("LLM_MAX_TOKENS", "4096"))
     options: dict = {"max_tokens": max_tokens, "response_format": {"type": "json_object"}}
     if os.getenv("LLM_JSON_SCHEMA") == "1":
+        declared = schema.model_json_schema()
+        if schema.__name__ == "PatchProposal":
+            declared = _strict_patch_schema(declared)
         options["response_format"] = {
             "type": "json_schema",
             "json_schema": {
                 "name": schema.__name__,
-                "schema": schema.model_json_schema(),
+                "schema": declared,
             },
         }
     extra_body: dict = {}
