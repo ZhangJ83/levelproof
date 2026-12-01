@@ -1,771 +1,2256 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LevelProof · 关卡意图保真测试与修复</title>
-<style>
-:root{
-  --bg:#0d1117;--panel:#161b22;--panel2:#1c232d;--border:#30363d;
-  --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;
-  --red:#f85149;--amber:#d29922;--purple:#a371f7;--cyan:#39c5cf;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
-header h1{margin:0;font-size:18px;letter-spacing:.3px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;color:var(--muted)}
-.pill.ok{color:var(--green);border-color:rgba(63,185,80,.45)}
-.pill.warn{color:var(--amber);border-color:rgba(210,153,34,.45)}
-.layout{display:grid;grid-template-columns:320px minmax(420px,1fr) 360px;gap:14px;padding:14px;min-height:calc(100vh - 54px)}
-@media (max-width:1180px){.layout{grid-template-columns:1fr}}
-.col{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
-.col h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px}
-.field{display:flex;flex-direction:column;gap:5px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-label{font-size:12px;color:var(--muted)}
-select,input,textarea,button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:7px 9px}
-textarea{resize:vertical;min-height:66px}
-button{cursor:pointer;transition:.15s border-color,.15s background}
-button:hover:not(:disabled){border-color:var(--accent)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:#1f6feb;border-color:#388bfd;color:#fff;font-weight:600}
-button.success{background:#238636;border-color:#2ea043;color:#fff;font-weight:600}
-button.danger{background:rgba(248,81,73,.14);border-color:rgba(248,81,73,.5);color:#ff7b72}
-button.active{border-color:var(--accent);background:rgba(88,166,255,.16);color:#fff}
-.card{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:9px 10px}
-.pred-item{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);margin-top:6px}
-.pred-item code{color:var(--cyan);font-size:12px}
-.canvas-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
-canvas{background:#090d12;border:1px solid var(--border);border-radius:8px;max-width:100%;cursor:pointer}
-.telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
-.stat{background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;text-align:center}
-.stat small{display:block;color:var(--muted);font-size:11px}
-.stat b{font-size:14px}
-.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
-details{border:1px solid var(--border);border-radius:6px;background:var(--panel2);padding:8px 10px}
-summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:center}
-.badge{padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
-.badge.pass{background:rgba(63,185,80,.18);color:var(--green)}
-.badge.fail{background:rgba(248,81,73,.18);color:var(--red)}
-.badge.unk{background:rgba(210,153,34,.18);color:var(--amber)}
-pre{margin:8px 0 0;padding:8px;background:#090d12;border:1px solid var(--border);border-radius:6px;overflow:auto;white-space:pre-wrap;font-size:11px;color:#c9d1d9;max-height:220px}
-.status-banner{padding:8px 10px;border-radius:6px;border:1px solid var(--border);background:var(--panel2);font-size:12px}
-.status-banner.pass{border-color:rgba(63,185,80,.5);color:#7ee787}
-.status-banner.fail{border-color:rgba(248,81,73,.5);color:#ff7b72}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e1219'/%3E%3Cpath d='M7 12l3 3 7-7' stroke='%2334d399' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>LevelProof · 企业级关卡规约验证与反例修复工作台</title>
+  <style>
+    :root {
+      --bg-canvas: #090b10;
+      --bg-panel: #0e1219;
+      --bg-elevated: #141924;
+      --bg-interactive: #19202e;
+      --bg-input: #0b0e15;
+      --border-hairline: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #eef2f8;
+      --text-secondary: #9aa7bd;
+      --text-muted: #647189;
+      --accent: #6366f1;
+      --accent-hover: #787bff;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --pass: #10b981;
+      --pass-ink: #34d399;
+      --pass-soft: rgba(16, 185, 129, 0.13);
+      --fail: #f43f5e;
+      --fail-ink: #fda4af;
+      --fail-soft: rgba(244, 63, 94, 0.13);
+      --warn: #f59e0b;
+      --warn-ink: #fcd34d;
+      --warn-soft: rgba(245, 158, 11, 0.13);
+      --cyan: #38bdf8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-interactive);
+      border-color: var(--border-strong);
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Top Command Header ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 50px;
+      padding: 7px 18px;
+      background: rgba(14, 18, 25, 0.94);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.24));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill.live {
+      border-color: rgba(16, 185, 129, 0.32);
+      background: var(--pass-soft);
+      color: var(--pass-ink);
+    }
+
+    .pill.warn {
+      border-color: rgba(245, 158, 11, 0.34);
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #a7f3d0;
+      font-weight: 600;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(16, 185, 129, 0.65);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* ---------- Compact Proof & Benchmark Strip ---------- */
+    .proof-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-panel);
+    }
+
+    .proof-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 16px;
+      border-right: 1px solid var(--border-hairline);
+      min-width: 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .proof-cell:last-child { border-right: none; }
+    .proof-cell:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .proof-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .proof-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .proof-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .proof-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--pass-ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .proof-value.testing {
+      color: var(--warn-ink);
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+
+    /* ---------- Main Workbench Grid ---------- */
+    .workbench {
+      display: grid;
+      grid-template-columns: 348px minmax(460px, 1fr) minmax(335px, 400px);
+      height: calc(100vh - 94px);
+      min-height: 660px;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .panel:last-child { border-right: none; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .panel-scroll::-webkit-scrollbar,
+    .inspector-body::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .panel-scroll::-webkit-scrollbar-thumb,
+    .inspector-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 3px;
+    }
+
+    .section-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-grid button {
+      font-size: 12px;
+      padding: 5px 10px;
+      background: var(--bg-elevated);
+      border-radius: 6px;
+      color: var(--text-secondary);
+    }
+
+    .preset-grid button.active {
+      background: var(--accent-soft);
+      border-color: rgba(99, 102, 241, 0.55);
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .inline-check input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      margin: 0;
+    }
+
+    .slider-wrap { display: flex; align-items: center; gap: 8px; }
+    .slider-wrap input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .pred-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .pred-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+    }
+
+    .pred-item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+
+    .pred-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #a5b4fc;
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .confirm-pill {
+      font-size: 11.5px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    .confirm-pill.ok {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--pass-soft);
+      color: var(--pass-ink);
+    }
+
+    .action-dock {
+      padding: 9px 14px 11px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .action-dock-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .btn-repair { width: 100%; padding: 8px 12px; font-size: 13px; }
+
+    /* ---------- Center Stage ---------- */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.06), transparent 65%), var(--bg-canvas);
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-panel);
+      font-size: 12.5px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .status-banner.pass {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(14, 18, 25, 0.95));
+      color: #d1fae5;
+      border-bottom-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .status-banner.fail {
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.14), rgba(14, 18, 25, 0.95));
+      color: #ffe4e6;
+      border-bottom-color: rgba(244, 63, 94, 0.34);
+    }
+
+    .status-banner.warn {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(14, 18, 25, 0.95));
+      color: #fef3c7;
+      border-bottom-color: rgba(245, 158, 11, 0.34);
+    }
+
+    .viewport-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(14, 18, 25, 0.55);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-radius: 5px;
+    }
+
+    .segmented button.active {
+      background: var(--bg-interactive);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-frame {
+      position: relative;
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #gridCanvas {
+      display: block;
+      width: min(455px, 100%, calc(100vh - 285px));
+      height: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      cursor: crosshair;
+      background: #080b11;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-chip { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+    .playback-dock {
+      padding: 8px 14px 10px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .transport-row { display: flex; align-items: center; gap: 7px; }
+    .transport-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .tel-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      min-width: 0;
+    }
+
+    .tel-k { font-size: 10.5px; color: var(--text-muted); }
+
+    .tel-v {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Right Rail ---------- */
+    .inspector-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 11px 14px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .round-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .round-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .round-title { font-weight: 600; font-size: 12.5px; color: var(--text-primary); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .badge.pass { background: var(--pass-soft); color: var(--pass-ink); border-color: rgba(16, 185, 129, 0.35); }
+    .badge.fail { background: var(--fail-soft); color: var(--fail-ink); border-color: rgba(244, 63, 94, 0.35); }
+    .badge.neutral { background: var(--bg-elevated); color: var(--text-secondary); }
+
+    .round-detail { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+
+    .diff-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .diff-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+    }
+
+    .diff-delta { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 11px; flex-wrap: wrap; justify-content: flex-end; }
+    .tok-old { color: var(--fail-ink); background: var(--fail-soft); padding: 1px 6px; border-radius: 4px; }
+    .tok-new { color: var(--pass-ink); background: var(--pass-soft); padding: 1px 6px; border-radius: 4px; }
+
+    .check-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+    }
+
+    .check-row-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .check-diag { color: var(--text-secondary); font-size: 11px; }
+
+    pre.raw-json {
+      margin: 0;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ---------- Slide-over Evidence & 4060 Soak Drawer ---------- */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.72);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: min(500px, 95vw);
+      height: 100%;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -20px 0 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .drawer-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .metric-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-tile .k { font-size: 11px; color: var(--text-secondary); }
+    .metric-tile .v { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .metric-tile .v.soak { color: var(--warn-ink); }
+
+    details.compact-tools {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 7px;
+      margin-top: 2px;
+    }
+
+    details.compact-tools summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      user-select: none;
+      font-weight: 500;
+    }
+
+    details.compact-tools[open] summary { margin-bottom: 8px; }
+
+    @media (max-width: 1180px) {
+      .workbench { grid-template-columns: 320px 1fr; height: auto; overflow: visible; }
+      .panel-right { grid-column: 1 / -1; border-top: 1px solid var(--border-hairline); }
+      .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .proof-cell:nth-child(2) { border-right: none; }
+      .proof-cell:nth-child(1), .proof-cell:nth-child(2) { border-bottom: 1px solid var(--border-hairline); }
+      #gridCanvas { width: min(440px, 100%); }
+    }
+
+    @media (max-width: 780px) {
+      .topbar { flex-direction: column; align-items: flex-start; padding: 8px 12px; gap: 7px; position: static; }
+      .brand-sub { display: none; }
+      .header-actions { width: 100%; justify-content: flex-start; gap: 6px; }
+      .workbench { grid-template-columns: 1fr; }
+      .panel { border-right: none; border-bottom: 1px solid var(--border-hairline); }
+      .proof-strip { grid-template-columns: 1fr; }
+      .proof-cell { border-right: none; border-bottom: 1px solid var(--border-hairline); padding: 6px 12px; }
+      .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #gridCanvas { width: min(350px, 100%); }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1>LevelProof · 关卡回归测试与意图保真修复</h1>
-  <div class="row">
-    <span id="modelBadge" class="pill">检测服务状态…</span>
-    <button type="button" id="offlineDemoBtn">离线预设演示</button>
-  </div>
-</header>
-
-<main class="layout">
-  <!-- 左栏：控制与意图区 -->
-  <section class="col">
-    <h2>1. 关卡与参数改造</h2>
-    <div class="field">
-      <label for="mapSelect">基准关卡</label>
-      <select id="mapSelect">
-        <option value="bridge">图 1：断桥与下路绕行 (7×7)</option>
-        <option value="one_way">图 2：钥匙与单向门密道 (7×7)</option>
-      </select>
-    </div>
-
-    <div id="bridgeControls" class="card">
-      <div class="row" style="justify-content:space-between">
-        <label for="bridgeCost">过桥耗能 (3,2)：<b id="bridgeCostVal">2</b></label>
-        <button type="button" id="breakMapBtn" class="danger">一键改坏</button>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="2" stroke="#818cf8" stroke-width="2" />
+          <rect x="13" y="3" width="8" height="8" rx="2" stroke="#34d399" stroke-width="2" />
+          <rect x="3" y="13" width="8" height="8" rx="2" stroke="#38bdf8" stroke-width="2" />
+          <path d="M14 17l2.5 2.5L21 15" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </div>
-      <input id="bridgeCost" type="range" min="1" max="3" value="2" style="width:100%;margin-top:6px">
-      <div class="row" style="margin-top:6px">
-        <input type="checkbox" id="lockMutationChk" checked>
-        <label for="lockMutationChk">锁定本次改动字段</label>
+      <div class="brand-title">
+        <h1>LevelProof</h1>
+        <span class="brand-sub">反例驱动（CEGIS）关卡规约验证与可证明修复工作台</span>
       </div>
     </div>
-
-    <div class="field">
-      <label for="tileTool">画布点击编辑（点击格子可直接改坏并自动锁定）</label>
-      <select id="tileTool">
-        <option value="inspect">仅查看坐标与属性</option>
-        <option value="wall">设为墙体 (wall)</option>
-        <option value="floor">设为平地 (floor)</option>
-        <option value="bridge2">设为耗能桥 (move_cost=2)</option>
-        <option value="one_way_N">设为单向门 (↑ N)</option>
-      </select>
+    <div class="header-actions">
+      <span id="modelBadge" class="pill">
+        <span class="dot"></span>
+        <span id="modelBadgeText">连接引擎状态中…</span>
+      </span>
+      <button id="metricsToggleBtn" type="button" class="btn-ghost">实证基准 · 4060</button>
+      <button id="offlineDemoBtn" type="button" class="btn-emerald">一键展示确定性修复</button>
     </div>
+  </header>
 
-    <div class="field">
-      <label for="locksInput">已锁定字段 (locked_fields)</label>
-      <input id="locksInput" type="text" value="tiles[3,2].move_cost">
-    </div>
-
-    <h2>2. 设计意图与谓词确认</h2>
-    <div id="presetRow" class="row"></div>
-    <div class="field">
-      <label for="intentInput">自然语言设计意图</label>
-      <textarea id="intentInput"></textarea>
-    </div>
-
-    <div class="row">
-      <button type="button" id="baselineBtn">运行基线回归 (Track C)</button>
-      <button type="button" id="compileBtn" class="primary">编译意图</button>
-    </div>
-
-    <div class="field">
-      <label>结构化验收谓词（勾选确认后执行修复）</label>
-      <div id="predList" class="card" style="padding:8px">尚未编译，可先点「运行基线回归」或「编译意图」</div>
-    </div>
-
-    <button type="button" id="repairBtn" class="success" disabled>运行回归并修复 (CEGIS Agent)</button>
-  </section>
-
-  <!-- 中栏：2D Canvas 与回放 -->
-  <section class="col">
-    <h2>3. 确定性网格画布与回放</h2>
-    <div id="statusBanner" class="status-banner">准备就绪</div>
-
-    <div class="row" style="justify-content:space-between">
-      <div class="row" id="viewTabs">
-        <button type="button" class="active" data-view="before">修复前失败回放</button>
-        <button type="button" data-view="after" id="afterViewBtn" disabled>修复后通关回放</button>
-        <button type="button" data-view="secondary" id="secViewBtn" style="display:none">独立路线 B 回放</button>
-        <button type="button" data-view="escape" id="escViewBtn" style="display:none">反例逃逸轨迹</button>
+  <section class="proof-strip" aria-label="核心验证与实测基线">
+    <div class="proof-cell" data-open-drawer="1" title="点击查看完整实测依据">
+      <div class="proof-meta">
+        <span class="proof-label">Godot 4.6.3 / C# 同源内核</span>
+        <span class="proof-sub">40 关 · 168 条轨迹 · 2,833 步</span>
       </div>
-      <span id="stepText" style="color:var(--muted)">步骤 0 / 0</span>
+      <span class="proof-value">176 / 176</span>
     </div>
-
-    <div class="canvas-wrap">
-      <canvas id="gridCanvas" width="490" height="490"></canvas>
-      <div class="row" style="width:100%">
-        <button type="button" id="playBtn">播放</button>
-        <button type="button" id="prevBtn">上一步</button>
-        <button type="button" id="nextBtn">下一步</button>
-        <input type="range" id="stepSlider" min="0" max="0" value="0" style="flex:1">
+    <div class="proof-cell" data-open-drawer="1" title="点击查看完整实测依据">
+      <div class="proof-meta">
+        <span class="proof-label">陌生拓扑规约编译与修复</span>
+        <span class="proof-sub">Stage A 48/48 · Stage C 无回退</span>
       </div>
+      <span class="proof-value">31 / 36</span>
     </div>
-
-    <div class="telemetry">
-      <div class="stat"><small>坐标</small><b id="telPos">(0,0)</b></div>
-      <div class="stat"><small>剩余能量</small><b id="telEnergy">-</b></div>
-      <div class="stat"><small>持有钥匙</small><b id="telKeys">无</b></div>
-      <div class="stat"><small>步数 / 状态</small><b id="telState">-</b></div>
+    <div class="proof-cell" data-open-drawer="1" title="点击查看完整实测依据">
+      <div class="proof-meta">
+        <span class="proof-label">跨引擎只读投影审计</span>
+        <span class="proof-sub">《红沙劫》保锁 2/2 · 30 PCK</span>
+      </div>
+      <span class="proof-value">2 / 2 PASS</span>
     </div>
-
-    <div class="legend">
-      <span><i class="dot" style="background:#388bfd"></i>bridge_route / 蓝</span>
-      <span><i class="dot" style="background:#3fb950"></i>lower_route / 绿</span>
-      <span><i class="dot" style="background:#a371f7"></i>north_corridor / 紫</span>
-      <span><i class="dot" style="background:#39c5cf"></i>west_passage / 青</span>
-      <span><i class="dot" style="background:#d29922"></i>补丁 Diff 高亮</span>
-      <span><i class="dot" style="background:#f85149"></i>失败/阻塞点</span>
+    <div class="proof-cell" data-open-drawer="1" title="RTX 4060 Laptop GPU · Qwen3-8B · 4 路并发本机实测">
+      <div class="proof-meta">
+        <span class="proof-label">RTX 4060 200次长稳压测</span>
+        <span class="proof-sub" id="soakSubText" data-metric-slot="rtx4060-summary">Qwen3-8B · 4 路 · 整次 P95 113.09 秒</span>
+      </div>
+      <span class="proof-value" id="soakStatusPill" data-metric-slot="rtx4060-status">200 / 200</span>
     </div>
   </section>
 
-  <!-- 右栏：CEGIS 日志与导出 -->
-  <section class="col">
-    <h2>4. CEGIS 迭代与 Track C 复现包</h2>
-    <div class="row">
-      <button type="button" id="exportReproBtn" disabled>导出 Track C 复现包 JSON</button>
-      <button type="button" id="exportLevelBtn" disabled>导出修复后关卡 JSON</button>
+  <main class="workbench">
+    <section class="panel panel-left">
+      <div class="panel-head">
+        <span class="panel-title">规约编译与约束输入</span>
+        <span class="mono" style="font-size:11px;color:var(--text-muted);" id="mapDimBadge">7 × 7</span>
+      </div>
+
+      <div class="panel-scroll">
+        <div class="section-card">
+          <label class="field-label" for="mapSelect">
+            <span>选择验证基准关卡</span>
+            <span id="bridgeCostSummary" class="mono" style="color:var(--cyan);"></span>
+          </label>
+          <select id="mapSelect"></select>
+
+          <div class="field-label" style="margin-top:2px;">
+            <span>典型缺陷与意图场景</span>
+          </div>
+          <div id="presetRow" class="preset-grid"></div>
+
+          <div id="bridgeControls" style="margin-top:2px;">
+            <label class="field-label" for="bridgeCost">
+              <span>过桥消耗能量 (tiles[3,2].move_cost)</span>
+              <span class="mono" id="bridgeCostVal">2</span>
+            </label>
+            <div class="slider-wrap">
+              <input id="bridgeCost" type="range" min="1" max="3" value="2" />
+            </div>
+          </div>
+
+          <details class="compact-tools">
+            <summary>网格编辑与锁定保护（点击右侧网格直接修改）</summary>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="row-2">
+                <select id="tileTool" aria-label="画刷工具">
+                  <option value="inspect">画刷：检查格子</option>
+                  <option value="wall">画刷：放置墙体 (wall)</option>
+                  <option value="floor">画刷：还原空地 (floor)</option>
+                  <option value="bridge2">画刷：过桥地形 (cost=2)</option>
+                  <option value="one_way_N">画刷：北向单行门 (N)</option>
+                </select>
+                <button id="breakMapBtn" type="button">制造堵路故障</button>
+              </div>
+              <label class="inline-check">
+                <input id="lockMutationChk" type="checkbox" checked />
+                <span>手动编辑时遵守保护锁边界</span>
+              </label>
+              <div>
+                <label class="field-label" for="locksInput">
+                  <span>锁定字段路径（CEGIS 不可改写）</span>
+                </label>
+                <input id="locksInput" type="text" class="mono" placeholder="tiles[3,2].move_cost" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="section-card">
+          <label class="field-label" for="intentInput">
+            <span>自然语言设计意图</span>
+            <span style="font-size:11px;color:var(--text-muted);font-weight:400;">编译为形式化谓词</span>
+          </label>
+          <textarea id="intentInput" rows="3" placeholder="例如：保留过桥耗能 2 的改动，同时保住桥路和下路两条独立可通关路线…"></textarea>
+
+          <div class="field-label">
+            <span>形式化谓词约束集</span>
+          </div>
+          <div id="predList" class="pred-list"></div>
+          <div id="predicateConfirmation" class="confirm-pill">请选择场景或点击「编译意图规约」生成约束。</div>
+        </div>
+      </div>
+
+      <div class="action-dock">
+        <div class="action-dock-row">
+          <button id="baselineBtn" type="button">基线反例探测</button>
+          <button id="compileBtn" type="button" class="btn-primary">编译意图规约</button>
+        </div>
+        <button id="repairBtn" type="button" class="btn-primary btn-repair">执行反例驱动修复 (CEGIS)</button>
+      </div>
+    </section>
+
+    <section class="panel center-stage">
+      <div id="statusBanner" class="status-banner">
+        <span id="statusBannerText">正在初始化确定性求解引擎…</span>
+        <span id="statusBannerBadge" class="badge neutral mono">READY</span>
+      </div>
+
+      <div class="viewport-toolbar">
+        <div id="viewTabs" class="segmented" role="tablist" aria-label="轨迹视图切换">
+          <button type="button" data-view="before" class="active">修复前基线</button>
+          <button id="afterViewBtn" type="button" data-view="after">修复后验证</button>
+          <button id="secViewBtn" type="button" data-view="secondary">次路线证明</button>
+          <button id="escViewBtn" type="button" data-view="escape">逃逸反例</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="hoverTileInfo" class="mono" style="font-size:11.5px;color:var(--text-muted);">悬停网格查看坐标与实体</span>
+          <span id="stepText" class="mono" style="font-size:12px;color:var(--text-primary);">STEP 00 / 00</span>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="canvas-frame">
+          <canvas id="gridCanvas" width="490" height="490"></canvas>
+          <div class="legend-bar">
+            <span class="legend-chip"><span class="swatch" style="background:#2e384d;"></span>墙 wall</span>
+            <span class="legend-chip"><span class="swatch" style="background:#0284c7;"></span>桥 bridge</span>
+            <span class="legend-chip"><span class="swatch" style="background:#7c3aed;"></span>沼泽 swamp</span>
+            <span class="legend-chip"><span class="swatch" style="background:#6366f1;"></span>单行门 one_way</span>
+            <span class="legend-chip"><span class="swatch" style="background:#14b8a6;"></span>补给包 E</span>
+            <span class="legend-chip"><span class="swatch" style="background:#f59e0b;"></span>钥匙/门 K/D</span>
+            <span class="legend-chip"><span class="swatch" style="background:#10b981;"></span>终点 G</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="playback-dock">
+        <div class="transport-row">
+          <button id="playBtn" type="button" class="btn-primary">播放轨迹</button>
+          <button id="prevBtn" type="button">上一步</button>
+          <button id="nextBtn" type="button">下一步</button>
+          <input id="stepSlider" type="range" min="0" max="0" value="0" aria-label="执行步数滑块" />
+        </div>
+        <div class="telemetry-grid">
+          <div class="tel-card">
+            <div class="tel-k">当前位置 (X, Y)</div>
+            <div class="tel-v" id="telPos">-</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">剩余能量 ENERGY</div>
+            <div class="tel-v" id="telEnergy">-</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">钥匙 / 拾取 KEYS</div>
+            <div class="tel-v" id="telKeys">-</div>
+          </div>
+          <div class="tel-card">
+            <div class="tel-k">状态 / 反例事件</div>
+            <div class="tel-v" id="telState">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel-right">
+      <div class="panel-head">
+        <span class="panel-title">CEGIS 证明追踪与语义差分</span>
+        <div style="display:flex;gap:6px;">
+          <button id="exportReproBtn" type="button">导出复现包</button>
+          <button id="exportLevelBtn" type="button">导出关卡</button>
+        </div>
+      </div>
+
+      <div class="inspector-body">
+        <div>
+          <div class="field-label" style="margin-bottom:6px;">
+            <span>修复轮次与反例证人</span>
+            <span id="roundSummaryTag" class="mono" style="color:var(--text-muted);">-</span>
+          </div>
+          <div id="roundsContainer" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <div>
+          <div class="field-label" style="margin-bottom:6px;">
+            <span>结构化补丁与谓词验证报告</span>
+            <button id="toggleRawJsonBtn" type="button" style="padding:2px 7px;font-size:11px;">切换原始 JSON</button>
+          </div>
+          <div id="diffView" class="diff-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Evidence & RTX 4060 200-Run Soak Drawer -->
+  <aside id="evidenceDrawer" class="drawer-backdrop" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:14px;font-weight:650;">企业级实证与长稳压测基线</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">开发集、陌生拓扑与本机 GPU 压测分别统计</div>
+        </div>
+        <button id="closeDrawerBtn" type="button">关闭</button>
+      </div>
+      <div class="drawer-body">
+        <div class="metric-grid">
+          <div class="metric-tile">
+            <span class="k">确定性状态机测试（含 Godot 4.6.3）</span>
+            <span class="v" style="color:var(--pass-ink);">176 / 176</span>
+          </div>
+          <div class="metric-tile">
+            <span class="k">C# 投影核状态对齐</span>
+            <span class="v" style="color:var(--pass-ink);">40 关 · 2,833 步</span>
+          </div>
+          <div class="metric-tile">
+            <span class="k">陌生拓扑 Stage A 完整契约</span>
+            <span class="v" style="color:var(--pass-ink);">48 / 48</span>
+          </div>
+          <div class="metric-tile">
+            <span class="k">陌生拓扑 Stage C 无回退 CEGIS / SMT</span>
+            <span class="v" style="color:var(--pass-ink);">31/36 · 36/36</span>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="field-label">
+            <span>RTX 4060 Laptop GPU · Qwen3-8B · 本机 4 路并发</span>
+            <span class="badge neutral" id="drawerSoakBadge" data-metric-slot="rtx4060-progress">200 次已完成</span>
+          </div>
+          <div class="metric-grid" style="margin-top:4px;">
+            <div class="metric-tile">
+              <span class="k">整次修复 P50 / P95</span>
+              <span class="v soak" id="slotLatency" data-metric-slot="latency-p50-p95">39.41 / 113.09 秒</span>
+            </div>
+            <div class="metric-tile">
+              <span class="k">4060 8GB 显存峰值</span>
+              <span class="v soak" id="slotVram" data-metric-slot="vram-peak">7814 MiB</span>
+            </div>
+            <div class="metric-tile">
+              <span class="k">实际调用模型的请求</span>
+              <span class="v soak" id="slotPassRate" data-metric-slot="soak-pass-rate">200 / 200 实调</span>
+            </div>
+            <div class="metric-tile">
+              <span class="k">503 / 不可用确定性降级</span>
+              <span class="v soak" id="slotDegrade" data-metric-slot="degrade-503">1 次验证通过</span>
+            </div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">
+            单轮模型 P50 / P95 为 14.47 / 37.37 秒，5 秒 P95 目标尚未达到。189/200 次进入多轮，共 527 轮，0 次传输失败。软件版本 29196651；DGX Spark 尚未真机验证。
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="field-label"><span>同作者 3D 项目只读审计（《红沙劫》）</span></div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;">
+            <div>· 原 3D 场景预检：<span class="mono" style="color:var(--warn-ink);">SCOPE_INSUFFICIENT</span></div>
+            <div>· 多门锁保护与投影一致性：<span class="mono" style="color:var(--pass-ink);">2 / 2 PASS</span></div>
+            <div>· 代理对照构建（独立测试集）：<span class="mono" style="color:var(--text-primary);">PROXY_BASELINE_ONLY · 30 PCK</span></div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div id="roundsContainer" class="field">
-      <div class="card">等待基线回归或 Agent 修复结果…</div>
-    </div>
-    <details open>
-      <summary>补丁 Diff 与验证摘要</summary>
-      <pre id="diffView">暂无补丁</pre>
-    </details>
-  </section>
-</main>
+  </aside>
 
-<script>
-const $ = id => document.getElementById(id);
-const ZONE_COLORS = {
-  bridge_route: "rgba(56,139,253,0.35)",
-  lower_route: "rgba(63,185,80,0.35)",
-  north_corridor: "rgba(163,113,247,0.35)",
-  west_passage: "rgba(57,197,207,0.35)",
-  key_route: "rgba(210,153,34,0.35)",
-};
+  <script>
+    const state = {
+      levels: {},
+      currentMapId: "bridge",
+      presetIdx: 0,
+      currentLevel: null,
+      approvedBaseLevel: null,
+      predicates: [{ type: "solvable" }],
+      traces: { before: [], after: [], secondary: [], escape: [] },
+      activeView: "before",
+      stepIdx: 0,
+      playing: false,
+      timer: null,
+      beforeStatus: "UNSAT",
+      beforeFailure: null,
+      lastEval: null,
+      lastReport: null,
+      lastDiff: [],
+      lastRounds: [],
+      lastReproBundle: null,
+      hoverCell: null,
+      showRawJson: false,
+      loading: false,
+    };
 
-const state = {
-  levelsCatalog: null,
-  mapKey: "bridge",
-  workingLevel: null,
-  compiledPredicates: [],
-  compiledInputs: null,
-  result: null,
-  activeView: "before",
-  step: 0,
-  timer: null,
-  escapeCoords: [],
-};
+    const $ = (id) => document.getElementById(id);
 
-function stopPlay() {
-  if (state.timer) {
-    clearInterval(state.timer);
-    state.timer = null;
-    $("playBtn").textContent = "播放";
-  }
-}
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
 
-function getLocks() {
-  if (!$("lockMutationChk").checked && state.mapKey === "bridge") return [];
-  // A tile field contains a comma inside its coordinate brackets.
-  return $("locksInput").value.split(/,(?![^\[]*\])/).map(s => s.trim()).filter(Boolean);
-}
+    function deepCopy(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
 
-function compilationInputs() {
-  return JSON.stringify({
-    level: state.workingLevel,
-    intent: $("intentInput").value,
-    locked_fields: getLocks(),
-    edit_budget: 3,
-  });
-}
+    function normalizeTrace(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (raw && Array.isArray(raw.states)) return raw.states;
+      return [];
+    }
 
-function currentTrace() {
-  if (!state.result) {
-    return [{step:0, x:state.workingLevel.rules.start[0], y:state.workingLevel.rules.start[1], energy:state.workingLevel.rules.initial_energy, keys:[], error:null}];
-  }
-  if (state.activeView === "after" && state.result.after_trace) return state.result.after_trace;
-  if (state.activeView === "secondary" && state.result.secondary_trace) return state.result.secondary_trace;
-  if (state.activeView === "escape" && state.escapeCoords.length) {
-    return state.escapeCoords.map((c, idx) => ({step:idx, x:c[0], y:c[1], energy:"?", keys:[], error:null}));
-  }
-  return state.result.before_trace || [];
-}
+    function parseLocks() {
+      return $("locksInput").value
+        .split(/\r?\n|[,，](?![^\[\]]*\])/u)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
 
-function activeLevelForView() {
-  if (state.result && (state.activeView === "after" || state.activeView === "secondary" || state.activeView === "escape")) {
-    return state.result.after || state.workingLevel;
-  }
-  return (state.result && state.result.before) || state.workingLevel;
-}
+    function findTile(level, x, y) {
+      if (!level || !Array.isArray(level.tiles)) return null;
+      return level.tiles.find((t) => t.x === x && t.y === y) || null;
+    }
 
-function drawCanvas() {
-  const level = activeLevelForView();
-  if (!level) return;
-  const trace = currentTrace();
-  const clampedStep = Math.min(state.step, Math.max(0, trace.length - 1));
-  state.step = clampedStep;
-  const cur = trace[clampedStep] || {x: level.rules.start[0], y: level.rules.start[1], energy: level.rules.initial_energy, keys: []};
+    function isPosLocked(level, x, y, locks) {
+      if (locks.includes("tiles[" + x + "," + y + "]") || locks.some((l) => l.startsWith("tiles[" + x + "," + y + "]."))) {
+        return true;
+      }
+      if (locks.includes("pos:" + x + "," + y)) return true;
+      if (level && Array.isArray(level.entities)) {
+        for (const ent of level.entities) {
+          if (ent.x === x && ent.y === y && locks.includes("entities[" + ent.id + "]")) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
 
-  const canvas = $("gridCanvas");
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  const cw = w / level.width, ch = h / level.height;
-  ctx.clearRect(0, 0, w, h);
+    function setLoading(isBusy, bannerMessage) {
+      state.loading = isBusy;
+      $("baselineBtn").disabled = isBusy;
+      $("compileBtn").disabled = isBusy;
+      $("repairBtn").disabled = isBusy;
+      $("offlineDemoBtn").disabled = isBusy;
+      if (bannerMessage) {
+        setStatusBanner(bannerMessage, "warn", isBusy ? "RUNNING" : "READY");
+      }
+    }
 
-  const tileMap = new Map(level.tiles.map(t => [`${t.x},${t.y}`, t]));
-  const diffSet = new Set(((state.result && state.activeView !== "before") ? state.result.diff || [] : []).filter(d => Array.isArray(d.at)).map(d => `${d.at[0]},${d.at[1]}`));
+    function setStatusBanner(message, tone, badgeText) {
+      const banner = $("statusBanner");
+      banner.className = "status-banner" + (tone ? " " + tone : "");
+      $("statusBannerText").textContent = message;
+      const badge = $("statusBannerBadge");
+      badge.textContent = badgeText || (tone === "pass" ? "PASS" : tone === "fail" ? "FAIL" : "READY");
+      badge.className = "badge mono " + (tone === "pass" ? "pass" : tone === "fail" ? "fail" : "neutral");
+    }
 
-  for (let y = 0; y < level.height; y++) {
-    for (let x = 0; x < level.width; x++) {
-      const px = x * cw, py = y * ch;
-      const tile = tileMap.get(`${x},${y}`);
-      let fill = "#1b222c";
-      if (tile?.type === "wall") fill = "#090c10";
-      else if (tile?.type === "bridge") fill = "#3a2e1f";
-      else if (tile?.type === "swamp") fill = "#283226";
-      else if (tile?.type === "one_way") fill = "#263345";
-      ctx.fillStyle = fill;
-      ctx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+    async function apiJson(path, opts) {
+      const resp = await fetch(path, opts);
+      let data = {};
+      try {
+        data = await resp.json();
+      } catch (_) {
+        data = {};
+      }
+      if (!resp.ok) {
+        const msg = data.detail || data.error || ("HTTP " + resp.status);
+        const err = new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+        err.status = resp.status;
+        throw err;
+      }
+      return data;
+    }
 
-      // Zone borders
-      for (const [zName, coords] of Object.entries(level.zones || {})) {
-        if (coords.some(c => c[0] === x && c[1] === y)) {
-          ctx.strokeStyle = ZONE_COLORS[zName] || "rgba(88,166,255,0.4)";
-          ctx.lineWidth = 3;
-          ctx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
+    async function loadHealth() {
+      try {
+        const data = await apiJson("/api/health");
+        const pill = $("modelBadge");
+        const text = $("modelBadgeText");
+        if (data.llm_configured) {
+          pill.className = "pill live";
+          text.textContent = "在线推理 · " + (data.model || "ModelScope");
+        } else {
+          pill.className = "pill warn";
+          text.textContent = "确定性求解核在线（离线兜底）";
+        }
+      } catch (_) {
+        $("modelBadge").className = "pill warn";
+        $("modelBadgeText").textContent = "引擎状态未知";
+      }
+    }
+
+    function currentPreset() {
+      const entry = state.levels[state.currentMapId];
+      if (!entry || !entry.presets || !entry.presets.length) return null;
+      return entry.presets[state.presetIdx] || entry.presets[0];
+    }
+
+    function renderPresets() {
+      const row = $("presetRow");
+      row.replaceChildren();
+      const entry = state.levels[state.currentMapId];
+      if (!entry || !entry.presets) return;
+      entry.presets.forEach((preset, idx) => {
+        const btn = el("button", idx === state.presetIdx ? "active" : "", preset.label);
+        btn.type = "button";
+        btn.addEventListener("click", () => selectPreset(idx));
+        row.appendChild(btn);
+      });
+    }
+
+    function syncBridgeControlsToLevel() {
+      const isBridge = state.currentMapId === "bridge";
+      $("bridgeControls").style.display = isBridge ? "block" : "none";
+      const bridgeTile = findTile(state.currentLevel, 3, 2);
+      const cost = (bridgeTile && bridgeTile.move_cost) || 2;
+      $("bridgeCost").value = String(cost);
+      $("bridgeCostVal").textContent = String(cost);
+      $("bridgeCostSummary").textContent = isBridge ? ("bridge cost=" + cost) : "one_way gate";
+      if (state.currentLevel) {
+        const w = state.currentLevel.width || 7;
+        const h = state.currentLevel.height || 7;
+        $("mapDimBadge").textContent = w + " × " + h;
+      }
+    }
+
+    async function selectPreset(idx) {
+      stopPlay();
+      state.presetIdx = idx;
+      const entry = state.levels[state.currentMapId];
+      const preset = entry.presets[idx];
+      state.currentLevel = deepCopy(entry.level);
+      state.approvedBaseLevel = null;
+      syncBridgeControlsToLevel();
+      $("intentInput").value = preset.intent || "";
+      $("locksInput").value = (entry.default_locks || []).join(", ");
+      state.predicates = [{ type: "solvable" }];
+      renderPredicates();
+      renderPresets();
+      await runBaseline();
+    }
+
+    function formatPredicateSummary(pred) {
+      if (!pred || typeof pred !== "object") return "-";
+      const type = pred.type;
+      if (type === "solvable") return "存在从起点到达终点的合法通关轨迹";
+      if (type === "locked_fields") return "禁止修改锁定字段: " + (pred.paths || []).join(", ");
+      if (type === "max_edit_cost") return "单次补丁编辑代价 <= " + (pred.budget ?? "-");
+      if (type === "require_distinct_routes") {
+        return "独立双路线分离 (" + (pred.zone_a || "A") + " vs " + (pred.zone_b || "B") + ")";
+      }
+      if (type === "all_win_pass_zone" || type === "only_pass_zone") {
+        return "所有通关路径必须经过区域 " + (pred.zone || "-");
+      }
+      if (type === "exists_pass_zone") return "至少存在一条路径经过 " + (pred.zone || "-");
+      if (type === "ordered_pass") return "依次经过区域 " + (pred.sequence || []).join(" → ");
+      const extra = Object.entries(pred)
+        .filter(([k, v]) => k !== "type" && k !== "schema_version" && v !== null && (!Array.isArray(v) || v.length))
+        .map(([k, v]) => k + "=" + (typeof v === "object" ? JSON.stringify(v) : v))
+        .join(", ");
+      return extra || type;
+    }
+
+    function renderPredicates() {
+      const box = $("predList");
+      box.replaceChildren();
+      state.predicates.forEach((pred, idx) => {
+        const item = el("label", "pred-item");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = true;
+        cb.dataset.idx = String(idx);
+        const body = el("div");
+        const tag = el("span", "pred-tag", String(pred.type || "predicate").toUpperCase());
+        const desc = el("span", "", formatPredicateSummary(pred));
+        body.appendChild(tag);
+        body.appendChild(desc);
+        item.appendChild(cb);
+        item.appendChild(body);
+        box.appendChild(item);
+      });
+      const conf = $("predicateConfirmation");
+      if (state.predicates.length) {
+        conf.className = "confirm-pill ok";
+        conf.textContent = "已加载 " + state.predicates.length + " 条形式化规约，可执行 CEGIS 反例驱动修复。";
+      } else {
+        conf.className = "confirm-pill";
+        conf.textContent = "请点击「编译意图规约」生成形式化约束。";
+      }
+    }
+
+    function selectedPredicates() {
+      const checks = $("predList").querySelectorAll("input[data-idx]");
+      const out = [];
+      checks.forEach((cb) => {
+        if (cb.checked) {
+          const item = state.predicates[Number(cb.dataset.idx)];
+          if (item) out.push(item);
+        }
+      });
+      return out.length ? out : state.predicates;
+    }
+
+    function activeTrace() {
+      const t = state.traces[state.activeView];
+      return (t && t.length) ? t : (state.traces.before || []);
+    }
+
+    function activeLevel() {
+      if ((state.activeView === "after" || state.activeView === "secondary" || state.activeView === "escape") && state.lastEval && state.lastEval.after) {
+        return state.lastEval.after;
+      }
+      if (state.activeView === "before" && state.lastEval && state.lastEval.before) {
+        return state.lastEval.before;
+      }
+      return state.currentLevel;
+    }
+
+    function setActiveView(view) {
+      state.activeView = view;
+      state.stepIdx = 0;
+      $("viewTabs").querySelectorAll("button[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      drawViewport();
+    }
+
+    function updateTelemetry(frame, totalSteps) {
+      const maxIdx = Math.max(0, totalSteps - 1);
+      $("stepText").textContent = "STEP " + String(state.stepIdx).padStart(2, "0") + " / " + String(maxIdx).padStart(2, "0");
+      $("stepSlider").max = String(maxIdx);
+      $("stepSlider").value = String(state.stepIdx);
+      if (!frame) {
+        $("telPos").textContent = "-";
+        $("telEnergy").textContent = "-";
+        $("telKeys").textContent = "-";
+        $("telState").textContent = state.beforeFailure ? state.beforeFailure.reason : "-";
+        return;
+      }
+      $("telPos").textContent = "(" + frame.x + ", " + frame.y + ")";
+      $("telEnergy").textContent = frame.energy !== undefined ? String(frame.energy) : "-";
+      const keyCount = Array.isArray(frame.keys) ? frame.keys.length : 0;
+      const pickupCount = Array.isArray(frame.pickups) ? frame.pickups.length : 0;
+      $("telKeys").textContent = "钥匙 " + keyCount + " / 拾取 " + pickupCount;
+
+      const isLast = state.stepIdx >= totalSteps - 1;
+      const lv = activeLevel();
+      const goal = lv && lv.rules && lv.rules.goal;
+      const atGoal = goal && frame.x === goal[0] && frame.y === goal[1];
+      if (atGoal) {
+        $("telState").textContent = "GOAL REACHED";
+      } else if (isLast && state.activeView === "before" && state.beforeFailure) {
+        $("telState").textContent = state.beforeFailure.reason || "UNSAT";
+      } else {
+        $("telState").textContent = frame.action ? ("动作 " + frame.action) : "START";
+      }
+    }
+
+    /* ---------- High-DPI Deterministic Canvas Renderer ---------- */
+    const BOARD_PAD = 18;
+
+    function cellCoordsFromPointer(evt) {
+      const level = activeLevel();
+      if (!level) return null;
+      const cols = level.width || 7;
+      const rows = level.height || 7;
+      const canvas = $("gridCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const cx = (evt.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (evt.clientY - rect.top) * (canvas.height / rect.height);
+      const inner = canvas.width - BOARD_PAD * 2;
+      const cellSize = inner / Math.max(rows, cols);
+      const col = Math.floor((cx - BOARD_PAD) / cellSize);
+      const row = Math.floor((cy - BOARD_PAD) / cellSize);
+      if (col < 0 || row < 0 || col >= cols || row >= rows) return null;
+      const t = findTile(level, col, row);
+      return { x: col, y: row, type: t ? t.type : "floor", tile: t };
+    }
+
+    function drawViewport() {
+      const canvas = $("gridCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#080b11";
+      ctx.fillRect(0, 0, W, H);
+
+      const level = activeLevel();
+      if (!level) return;
+      const cols = level.width || 7;
+      const rows = level.height || 7;
+      const inner = W - BOARD_PAD * 2;
+      const cell = inner / Math.max(rows, cols);
+      const locks = parseLocks();
+      const states = activeTrace();
+      if (state.stepIdx >= states.length) state.stepIdx = Math.max(0, states.length - 1);
+      const curState = states[state.stepIdx] || null;
+      updateTelemetry(curState, states.length);
+
+      // Axis coordinates along rim
+      ctx.font = "600 10px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#5b6982";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let x = 0; x < cols; x++) {
+        ctx.fillText(String(x), BOARD_PAD + (x + 0.5) * cell, 9);
+      }
+      for (let y = 0; y < rows; y++) {
+        ctx.fillText(String(y), 9, BOARD_PAD + (y + 0.5) * cell);
+      }
+
+      // Zone subtle tints
+      const zonePalette = ["rgba(56, 189, 248, 0.08)", "rgba(16, 185, 129, 0.08)", "rgba(168, 85, 247, 0.08)"];
+      const zoneMap = new Map();
+      if (level.zones) {
+        Object.entries(level.zones).forEach(([zName, coords], zi) => {
+          (coords || []).forEach(([zx, zy]) => {
+            zoneMap.set(zx + "," + zy, { name: zName, tint: zonePalette[zi % zonePalette.length] });
+          });
+        });
+      }
+
+      const startPos = level.rules && level.rules.start;
+      const goalPos = level.rules && level.rules.goal;
+
+      // Grid & tiles
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const tile = findTile(level, x, y);
+          const tType = tile ? tile.type : "floor";
+          const px = BOARD_PAD + x * cell;
+          const py = BOARD_PAD + y * cell;
+          const rx = px + 2;
+          const ry = py + 2;
+          const rw = cell - 4;
+          const rh = cell - 4;
+          const cx = px + cell / 2;
+          const cy = py + cell / 2;
+
+          if (tType === "wall") {
+            ctx.fillStyle = "#222938";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+            ctx.beginPath();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+            ctx.moveTo(rx + 4, ry + 4);
+            ctx.lineTo(rx + rw - 4, ry + rh - 4);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#101622";
+            ctx.fillRect(rx, ry, rw, rh);
+            const zInfo = zoneMap.get(x + "," + y);
+            if (zInfo) {
+              ctx.fillStyle = zInfo.tint;
+              ctx.fillRect(rx, ry, rw, rh);
+            }
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+          }
+
+          if (tType === "bridge") {
+            ctx.fillStyle = "rgba(2, 132, 199, 0.26)";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+            ctx.fillStyle = "#bae6fd";
+            ctx.font = "700 10px 'JetBrains Mono', monospace";
+            ctx.fillText("B·E" + (tile.move_cost ?? 2), cx, py + cell - 10);
+          } else if (tType === "swamp") {
+            ctx.fillStyle = "rgba(124, 58, 237, 0.22)";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeStyle = "#a78bfa";
+            ctx.lineWidth = 1.3;
+            ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+            ctx.fillStyle = "#ddd6fe";
+            ctx.font = "600 10px 'JetBrains Mono', monospace";
+            ctx.fillText("S·E" + (tile.move_cost ?? 2), cx, py + cell - 10);
+          } else if (tType === "one_way") {
+            ctx.fillStyle = "rgba(99, 102, 241, 0.24)";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeStyle = "#818cf8";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+            drawChevron(ctx, cx, cy, tile.allow_dir || "N", cell * 0.23, "#e0e7ff");
+          }
+
+          if (startPos && startPos[0] === x && startPos[1] === y) {
+            ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.fillStyle = "#7dd3fc";
+            ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+            ctx.fillText("START", cx, py + 11);
+          }
+
+          if (goalPos && goalPos[0] === x && goalPos[1] === y) {
+            ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+            ctx.fillStyle = "#6ee7b7";
+            ctx.font = "700 12px 'JetBrains Mono', monospace";
+            ctx.fillText("GOAL", cx, cy);
+          }
+
+          if (isPosLocked(level, x, y, locks)) {
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
+            ctx.setLineDash([3, 2]);
+            ctx.lineWidth = 1.3;
+            ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+            ctx.setLineDash([]);
+          }
+
+          if (state.hoverCell && state.hoverCell.x === x && state.hoverCell.y === y) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+          }
         }
       }
 
-      // Diff highlight
-      if (diffSet.has(`${x},${y}`)) {
-        ctx.strokeStyle = "#d29922";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(px + 2, py + 2, cw - 4, ch - 4);
-      }
+      // Collect picked entities up to current step so pickups react interactively!
+      const pickedIds = new Set((curState && Array.isArray(curState.pickups)) ? curState.pickups : []);
+      const heldKeys = new Set((curState && Array.isArray(curState.keys)) ? curState.keys : []);
 
-      // Labels
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "600 12px system-ui";
-      const cx = px + cw / 2, cy = py + ch / 2;
-      if (tile?.type === "bridge") {
-        ctx.fillStyle = "#f2cc60";
-        ctx.fillText(`桥 ${tile.move_cost ?? 1}`, cx, cy);
-      } else if (tile?.type === "swamp") {
-        ctx.fillStyle = "#7ee787";
-        ctx.fillText(`沼 ${tile.move_cost ?? 2}`, cx, cy);
-      } else if (tile?.type === "one_way") {
-        const arrows = {N:"↑", S:"↓", E:"→", W:"←"};
-        ctx.fillStyle = "#79c0ff";
-        ctx.font = "700 20px system-ui";
-        ctx.fillText(arrows[tile.allow_dir] || "门", cx, cy);
-      }
+      // Entities (energy_pack, key, door)
+      (level.entities || []).forEach((ent) => {
+        const px = BOARD_PAD + ent.x * cell;
+        const py = BOARD_PAD + ent.y * cell;
+        const cx = px + cell / 2;
+        const cy = py + cell / 2;
 
-      if (level.rules.start[0] === x && level.rules.start[1] === y) {
-        ctx.fillStyle = "#8b949e";
-        ctx.font = "700 11px system-ui";
-        ctx.fillText("起点", cx, py + 13);
-      }
-      if (level.rules.goal[0] === x && level.rules.goal[1] === y) {
-        ctx.fillStyle = "#3fb950";
-        ctx.font = "700 12px system-ui";
-        ctx.fillText("终点", cx, cy);
-      }
-    }
-  }
-
-  // Entities (uncollected at current step)
-  const picked = new Set(cur.pickups || []);
-  const heldKeys = new Set(cur.keys || []);
-  for (const ent of level.entities || []) {
-    if (ent.type === "energy_pack" && picked.has(ent.id)) continue;
-    if (ent.type === "key" && heldKeys.has(ent.key_id)) continue;
-    if (ent.type === "door" && heldKeys.has(ent.key_id)) continue;
-    const cx = ent.x * cw + cw / 2, cy = ent.y * ch + ch / 2;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    if (ent.type === "energy_pack") {
-      ctx.fillStyle = "rgba(63,185,80,0.22)";
-      ctx.beginPath(); ctx.arc(cx, cy, cw * 0.28, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#7ee787";
-      ctx.font = "700 12px system-ui";
-      ctx.fillText(`+${ent.amount}`, cx, cy);
-    } else if (ent.type === "key") {
-      ctx.fillStyle = "#f2cc60";
-      ctx.font = "700 12px system-ui";
-      ctx.fillText("🔑", cx, cy);
-    } else if (ent.type === "door") {
-      ctx.fillStyle = "#ff7b72";
-      ctx.font = "700 12px system-ui";
-      ctx.fillText("锁门", cx, cy);
-    }
-  }
-
-  // Trace path polyline up to current step
-  if (trace.length > 0) {
-    const pathColor = state.activeView === "before" ? "#f85149" : (state.activeView === "escape" ? "#d29922" : "#3fb950");
-    ctx.strokeStyle = pathColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (let i = 0; i <= clampedStep; i++) {
-      const px = trace[i].x * cw + cw / 2;
-      const py = trace[i].y * ch + ch / 2;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-
-    // Player marker
-    const px = cur.x * cw + cw / 2, py = cur.y * ch + ch / 2;
-    ctx.fillStyle = cur.error ? "#f85149" : "#58a6ff";
-    ctx.beginPath(); ctx.arc(px, py, cw * 0.22, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 12px system-ui";
-    ctx.fillText(cur.error ? "!" : "P", px, py);
-  }
-
-  const maxStep = Math.max(0, trace.length - 1);
-  $("stepSlider").max = String(maxStep);
-  $("stepSlider").value = String(clampedStep);
-  $("stepText").textContent = `步骤 ${clampedStep} / ${maxStep}`;
-  $("prevBtn").disabled = clampedStep <= 0;
-  $("nextBtn").disabled = clampedStep >= maxStep;
-  $("telPos").textContent = `(${cur.x},${cur.y})`;
-  $("telEnergy").textContent = String(cur.energy);
-  $("telKeys").textContent = (cur.keys && cur.keys.length) ? cur.keys.join(",") : "无";
-  $("telState").textContent = cur.error ? "阻塞" : (clampedStep === maxStep && state.activeView !== "before" ? "通关" : "推进中");
-}
-
-function renderPredicates(preds) {
-  state.compiledPredicates = preds;
-  if (!preds.length) {
-    $("predList").textContent = "暂无验收谓词";
-    $("repairBtn").disabled = true;
-    return;
-  }
-  const box = document.createElement("div");
-  preds.forEach((p, idx) => {
-    const row = document.createElement("label");
-    row.className = "pred-item";
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = true;
-    cb.dataset.idx = String(idx);
-    if (p.type === "solvable" || p.type === "locked_fields" || p.type === "max_edit_cost") {
-      cb.disabled = true;
-    }
-    const text = document.createElement("div");
-    const code = document.createElement("code");
-    code.textContent = p.type;
-    const scope = p.quantifier === "exists" ? "至少一条通关路线" : "所有通关路线";
-    const descriptions = {
-      solvable: "至少有一种方法能通关",
-      exists_pass_zone: `至少一条通关路线经过 ${p.zone}`,
-      all_win_pass_zone: `所有通关路线都必须经过 ${p.zone}`,
-      only_pass_zone: `所有通关路线都必须经过 ${p.zone}`,
-      must_pass_zone: `历史规则，仅检查是否有一条通关路线经过 ${p.zone}`,
-      ordered_pass: `${scope}依次经过 ${p.sequence?.join(" → ")}`,
-      joint_pass_zones: `${scope}在同一轨迹经过 ${p.zones?.join("、")}`,
-      require_distinct_routes: `${p.zone_a} 与 ${p.zone_b} 独立通关（${p.isolation_mode}）`,
-      route_budget_guard: `${scope}满足步数 ${p.min_steps ?? "不限"} 至 ${p.max_steps ?? "不限"}，剩余能量上限 ${p.max_remaining_energy ?? "不限"}`,
-      locked_fields: "保留 " + [...(p.paths || []), ...(p.constraint_locks || []).map(lock =>
-        lock.type === "immutable_tile_behavior" ? `格 (${lock.x},${lock.y}) 的行为` :
-        `格 (${lock.x},${lock.y}) 周围 ${lock.radius} 格禁止放置补偿补给`)].join("、"),
-      max_edit_cost: `编辑代价不超过 ${p.budget}`,
-    };
-    text.append(code, document.createTextNode(` ${descriptions[p.type] ?? ""}`));
-    row.append(cb, text);
-    box.append(row);
-  });
-  const confirmation = document.createElement("label");
-  confirmation.className = "pred-item";
-  const agreed = document.createElement("input");
-  agreed.type = "checkbox";
-  agreed.id = "predicateConfirmation";
-  confirmation.append(agreed, document.createTextNode("我已核对勾选的验收条件"));
-  const repair = $("repairBtn");
-  box.addEventListener("change", () => { agreed.checked = false; repair.disabled = true; });
-  agreed.addEventListener("change", () => { repair.disabled = !agreed.checked; });
-  $("predList").replaceChildren(box, confirmation);
-  repair.disabled = true;
-}
-
-function renderResult(res) {
-  stopPlay();
-  state.result = res;
-  state.escapeCoords = [];
-  for (const pr of (res.report?.predicate_results || [])) {
-    if (pr.escape_coords && pr.escape_coords.length) {
-      state.escapeCoords = pr.escape_coords;
-      break;
-    }
-  }
-  const passed = res.report?.overall_passed;
-  $("statusBanner").className = "status-banner " + (passed ? "pass" : "fail");
-  $("statusBanner").textContent = `基线 ${res.before_status} → 修复结果：${res.report?.overall_status || (passed ? "PASS" : "FAIL")}`;
-
-  $("afterViewBtn").disabled = !res.after_trace;
-  $("secViewBtn").style.display = res.secondary_trace ? "inline-block" : "none";
-  $("escViewBtn").style.display = state.escapeCoords.length ? "inline-block" : "none";
-  setActiveView(passed && res.after_trace ? "after" : "before");
-
-  $("exportReproBtn").disabled = !res.report;
-  $("exportLevelBtn").disabled = !res.after;
-
-  const container = $("roundsContainer");
-  container.replaceChildren();
-
-  if (res.rounds && res.rounds.length) {
-    res.rounds.forEach((rd, idx) => {
-      const det = document.createElement("details");
-      if (idx === res.rounds.length - 1) det.open = true;
-      const ok = rd.report?.overall_passed;
-      const nodes = rd.report?.search_budget?.expanded_nodes ?? "-";
-      const sum = document.createElement("summary");
-      const titleSpan = document.createElement("span");
-      titleSpan.textContent = `Round ${rd.round_idx} (${rd.source === "model_proposal" ? "模型提案" : "候选校验"})`;
-      const badge = document.createElement("span");
-      badge.className = `badge ${ok ? "pass" : "fail"}`;
-      badge.textContent = `${rd.report?.overall_status || ""} · ${nodes}节点 · ${rd.verify_ms}ms`;
-      sum.append(titleSpan, badge);
-      const pre = document.createElement("pre");
-      const diagLines = (rd.report?.predicate_results || []).map(p => `[${p.passed ? "PASS" : p.status}] ${p.predicate.type}: ${p.diagnostic}`).join("\n");
-      pre.textContent = `${diagLines}\n\n操作:\n${JSON.stringify(rd.proposal?.operations || [], null, 2)}`;
-      det.append(sum, pre);
-      container.append(det);
-    });
-  } else if (res.report) {
-    const det = document.createElement("details");
-    det.open = true;
-    const ok = res.report.overall_passed;
-    const sum = document.createElement("summary");
-    const titleSpan = document.createElement("span");
-    titleSpan.textContent = "确定性验证报告";
-    const badge = document.createElement("span");
-    badge.className = `badge ${ok ? "pass" : "fail"}`;
-    badge.textContent = `${res.report.overall_status} · ${res.report.search_budget?.expanded_nodes ?? 0}节点`;
-    sum.append(titleSpan, badge);
-    const pre = document.createElement("pre");
-    pre.textContent = res.report.predicate_results.map(p => `[${p.passed ? "PASS" : p.status}] ${p.predicate.type}: ${p.diagnostic}`).join("\n");
-    det.append(sum, pre);
-    container.append(det);
-  }
-
-  $("diffView").textContent = JSON.stringify(res.diff || [], null, 2);
-}
-
-function setActiveView(view) {
-  stopPlay();
-  state.activeView = view;
-  state.step = 0;
-  document.querySelectorAll("#viewTabs button").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.view === view);
-  });
-  drawCanvas();
-}
-
-function selectMap(key) {
-  stopPlay();
-  state.mapKey = key;
-  const entry = state.levelsCatalog[key];
-  state.workingLevel = structuredClone(entry.level);
-  state.result = null;
-  state.step = 0;
-  $("bridgeControls").style.display = key === "bridge" ? "block" : "none";
-  $("bridgeCost").value = "2";
-  $("bridgeCostVal").textContent = "2";
-  $("locksInput").value = entry.default_locks.join(", ");
-
-  const row = $("presetRow");
-  row.replaceChildren();
-  entry.presets.forEach((p, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = p.label;
-    btn.dataset.evalMode = p.eval_mode;
-    btn.onclick = () => {
-      $("intentInput").value = p.intent;
-      row.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      $("repairBtn").disabled = true;
-      $("predList").textContent = "意图已切换，请点击「编译意图」生成新谓词";
-    };
-    if (idx === 0) {
-      btn.classList.add("active");
-      $("intentInput").value = p.intent;
-    }
-    row.append(btn);
-  });
-
-  $("predList").textContent = "尚未编译，可先点「运行基线回归」或「编译意图」";
-  $("repairBtn").disabled = true;
-  $("afterViewBtn").disabled = true;
-  $("secViewBtn").style.display = "none";
-  $("escViewBtn").style.display = "none";
-  setActiveView("before");
-}
-
-async function apiJson(url, opts) {
-  const r = await fetch(url, opts);
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.detail || data.error || "请求失败");
-  return data;
-}
-
-$("mapSelect").onchange = e => selectMap(e.target.value);
-
-$("bridgeCost").oninput = e => {
-  const val = Number(e.target.value);
-  $("bridgeCostVal").textContent = String(val);
-  const bridge = state.workingLevel.tiles.find(t => t.x === 3 && t.y === 2);
-  if (bridge) bridge.move_cost = val;
-  state.result = null;
-  drawCanvas();
-};
-
-$("breakMapBtn").onclick = () => {
-  if (state.mapKey === "bridge") {
-    $("bridgeCost").value = "2";
-    $("bridgeCost").dispatchEvent(new Event("input"));
-    $("lockMutationChk").checked = true;
-    $("locksInput").value = "tiles[3,2].move_cost";
-  }
-  $("baselineBtn").click();
-};
-
-$("gridCanvas").onclick = e => {
-  const level = state.workingLevel;
-  if (!level) return;
-  const rect = $("gridCanvas").getBoundingClientRect();
-  const x = Math.floor(((e.clientX - rect.left) / rect.width) * level.width);
-  const y = Math.floor(((e.clientY - rect.top) / rect.height) * level.height);
-  const tool = $("tileTool").value;
-  if (tool === "inspect") {
-    $("statusBanner").textContent = `格子 (${x},${y}) 已选中`;
-    return;
-  }
-  if ((x === level.rules.start[0] && y === level.rules.start[1]) || (x === level.rules.goal[0] && y === level.rules.goal[1])) {
-    $("statusBanner").textContent = "不可覆盖起点或终点";
-    return;
-  }
-  level.tiles = level.tiles.filter(t => !(t.x === x && t.y === y));
-  if (tool === "wall") level.tiles.push({x, y, type:"wall"});
-  else if (tool === "bridge2") level.tiles.push({x, y, type:"bridge", move_cost:2});
-  else if (tool === "one_way_N") level.tiles.push({x, y, type:"one_way", allow_dir:"N"});
-  if ($("lockMutationChk").checked) {
-    const lockTag = `tiles[${x},${y}]`;
-    const locks = getLocks();
-    if (!locks.includes(lockTag)) $("locksInput").value = [...locks, lockTag].join(", ");
-  }
-  state.result = null;
-  setActiveView("before");
-};
-
-$("baselineBtn").onclick = async () => {
-  try {
-    $("statusBanner").textContent = "正在运行确定性基线回归…";
-    const data = await apiJson("/api/baseline", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({level: state.workingLevel, predicates: [{type: "solvable"}]}),
-    });
-    renderResult({
-      before: data.level,
-      after: null,
-      before_status: data.before_status,
-      before_trace: data.trace,
-      after_trace: null,
-      diff: [],
-      report: data.repro_bundle,
-    });
-  } catch (err) {
-    $("statusBanner").className = "status-banner fail";
-    $("statusBanner").textContent = err.message;
-  }
-};
-
-$("compileBtn").onclick = async () => {
-  state.compiledInputs = null;
-  $("repairBtn").disabled = true;
-  $("compileBtn").disabled = true;
-  try {
-    $("statusBanner").className = "status-banner";
-    $("statusBanner").textContent = "正在调用模型编译意图谓词…";
-    const inputs = compilationInputs();
-    const data = await apiJson("/api/compile", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: inputs,
-    });
-    if (inputs !== compilationInputs()) throw new Error("关卡、意图或锁字段已修改，请重新编译。");
-    state.compiledInputs = inputs;
-    renderPredicates(data.predicates || []);
-    $("statusBanner").className = "status-banner";
-    $("statusBanner").textContent = "谓词已编译，请勾选确认后运行 CEGIS 修复。";
-  } catch (err) {
-    $("statusBanner").className = "status-banner fail";
-    $("statusBanner").textContent = err.message;
-  } finally {
-    $("compileBtn").disabled = false;
-  }
-};
-
-async function requestRepair(body) {
-  const result = await apiJson("/api/repair", {
-    method: "POST",
-    headers: {"Content-Type": "application/json", "Prefer": "respond-async"},
-    body: JSON.stringify(body),
-  });
-  if (!result.job_id) return result;
-  const end = Date.now() + 530000;
-  while (Date.now() < end) {
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    const update = await apiJson("/api/repair/jobs/" + encodeURIComponent(result.job_id), {cache: "no-store"});
-    if (update.status !== "pending") return update;
-  }
-  throw new Error("在线模型响应超时，请稍后重试。");
-}
-
-$("repairBtn").onclick = async () => {
-  if (!$("predicateConfirmation")?.checked) return;
-  if (state.compiledInputs !== compilationInputs()) {
-    $("predicateConfirmation").checked = false;
-    $("repairBtn").disabled = true;
-    $("statusBanner").className = "status-banner fail";
-    $("statusBanner").textContent = "关卡、意图或锁字段已修改，请重新编译并确认。";
-    return;
-  }
-  const checked = [];
-  $("predList").querySelectorAll("input[data-idx]").forEach(cb => {
-    if (cb.checked) checked.push(state.compiledPredicates[Number(cb.dataset.idx)]);
-  });
-  $("repairBtn").disabled = true;
-  $("statusBanner").className = "status-banner";
-  $("statusBanner").textContent = "正在运行 CEGIS 提案与反例闭环验证…";
-  try {
-    const data = await requestRepair({
-        ...JSON.parse(state.compiledInputs),
-        predicates: checked,
+        if (ent.type === "energy_pack") {
+          const picked = pickedIds.has(ent.id);
+          ctx.save();
+          ctx.globalAlpha = picked ? 0.25 : 1;
+          ctx.fillStyle = "rgba(20, 184, 166, 0.25)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, cell * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#2dd4bf";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = "#99f6e4";
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.fillText("+" + (ent.amount ?? 1) + "E", cx, cy);
+          ctx.restore();
+        } else if (ent.type === "key") {
+          const picked = pickedIds.has(ent.id) || (ent.key_id && heldKeys.has(ent.key_id));
+          ctx.save();
+          ctx.globalAlpha = picked ? 0.25 : 1;
+          ctx.fillStyle = "rgba(245, 158, 11, 0.24)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, cell * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "700 11px 'JetBrains Mono', monospace";
+          ctx.fillText("KEY", cx, cy);
+          ctx.restore();
+        } else if (ent.type === "door") {
+          ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+          ctx.fillRect(px + 6, py + 6, cell - 12, cell - 12);
+          ctx.strokeStyle = "#fb7185";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(px + 6, py + 6, cell - 12, cell - 12);
+          ctx.fillStyle = "#fecdd3";
+          ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+          ctx.fillText("DOOR", cx, cy);
+        }
       });
-    renderResult(data);
-    if (data.repair_status === "LLM_SERVICE_UNAVAILABLE") {
-      $("statusBanner").textContent = "模型建议暂不可用。下方保留已确认契约的确定性验证和回放。";
+
+      // Trajectory polyline
+      if (states.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([4, 4]);
+        states.forEach((st, idx) => {
+          const sx = BOARD_PAD + (st.x + 0.5) * cell;
+          const sy = BOARD_PAD + (st.y + 0.5) * cell;
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const limit = Math.min(state.stepIdx, states.length - 1);
+        if (limit >= 1) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (let i = 0; i <= limit; i++) {
+            const st = states[i];
+            const sx = BOARD_PAD + (st.x + 0.5) * cell;
+            const sy = BOARD_PAD + (st.y + 0.5) * cell;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw counterexample blocked arrow if at terminal failure step in before view
+      if (state.activeView === "before" && state.beforeFailure && state.stepIdx >= states.length - 1 && states.length > 0) {
+        const fc = state.beforeFailure.from_coord;
+        const tc = state.beforeFailure.to_coord;
+        if (Array.isArray(fc) && Array.isArray(tc)) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.strokeStyle = "#f43f5e";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 3]);
+          ctx.moveTo(BOARD_PAD + (fc[0] + 0.5) * cell, BOARD_PAD + (fc[1] + 0.5) * cell);
+          ctx.lineTo(BOARD_PAD + (tc[0] + 0.5) * cell, BOARD_PAD + (tc[1] + 0.5) * cell);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Player beacon
+      if (curState) {
+        const ax = BOARD_PAD + (curState.x + 0.5) * cell;
+        const ay = BOARD_PAD + (curState.y + 0.5) * cell;
+        const isTerminalFail = state.activeView === "before" && state.beforeStatus !== "PASS" && state.stepIdx >= states.length - 1;
+        ctx.beginPath();
+        ctx.fillStyle = isTerminalFail ? "rgba(244, 63, 94, 0.34)" : "rgba(56, 189, 248, 0.34)";
+        ctx.arc(ax, ay, cell * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.fillStyle = isTerminalFail ? "#f43f5e" : "#38bdf8";
+        ctx.arc(ax, ay, cell * 0.21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#080b11";
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
+        ctx.fillText("P", ax, ay + 0.5);
+      }
     }
-  } catch (err) {
-    $("statusBanner").className = "status-banner fail";
-    $("statusBanner").textContent = err.message;
-  } finally {
-    $("repairBtn").disabled = !$("predicateConfirmation")?.checked;
-  }
-};
 
-$("offlineDemoBtn").onclick = async () => {
-  const activeBtn = $("presetRow").querySelector("button.active");
-  const mode = activeBtn ? activeBtn.dataset.evalMode : (state.mapKey === "one_way" ? "one_way" : "lower_only");
-  const cost = Number($("bridgeCost").value || 2);
-  try {
-    const data = await apiJson(`/api/evaluate?mode=${encodeURIComponent(mode)}&cost=${cost}`);
-    renderResult(data);
-  } catch (err) {
-    $("statusBanner").className = "status-banner fail";
-    $("statusBanner").textContent = err.message;
-  }
-};
+    function drawChevron(ctx, cx, cy, dir, size, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      let angle = -Math.PI / 2;
+      if (dir === "S" || dir === "v") angle = Math.PI / 2;
+      else if (dir === "W" || dir === "<") angle = Math.PI;
+      else if (dir === "E" || dir === ">") angle = 0;
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.moveTo(-size * 0.6, -size * 0.8);
+      ctx.lineTo(size * 0.7, 0);
+      ctx.lineTo(-size * 0.6, size * 0.8);
+      ctx.stroke();
+      ctx.restore();
+    }
 
-document.querySelectorAll("#viewTabs button").forEach(btn => {
-  btn.onclick = () => setActiveView(btn.dataset.view);
-});
-$("prevBtn").onclick = () => { stopPlay(); state.step = Math.max(0, state.step - 1); drawCanvas(); };
-$("nextBtn").onclick = () => { stopPlay(); state.step++; drawCanvas(); };
-$("stepSlider").oninput = e => { stopPlay(); state.step = Number(e.target.value); drawCanvas(); };
-$("playBtn").onclick = () => {
-  if (state.timer) { stopPlay(); return; }
-  const maxStep = Math.max(0, currentTrace().length - 1);
-  if (state.step >= maxStep) state.step = 0;
-  $("playBtn").textContent = "暂停";
-  state.timer = setInterval(() => {
-    const len = Math.max(0, currentTrace().length - 1);
-    if (state.step >= len) { stopPlay(); return; }
-    state.step++;
-    drawCanvas();
-  }, 360);
-};
+    /* ---------- Structured Rounds & Semantic Diff Renderers ---------- */
+    function renderRounds(rounds) {
+      state.lastRounds = Array.isArray(rounds) ? rounds : [];
+      const box = $("roundsContainer");
+      box.replaceChildren();
+      $("roundSummaryTag").textContent = state.lastRounds.length ? (state.lastRounds.length + " ROUNDS") : "DETERMINISTIC";
 
-function downloadJson(filename, obj) {
-  const blob = new Blob([JSON.stringify(obj, null, 2)], {type: "application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-$("exportReproBtn").onclick = () => state.result?.report && downloadJson("repro_bundle.json", state.result.report);
-$("exportLevelBtn").onclick = () => state.result?.after && downloadJson("repaired_level.json", state.result.after);
+      if (!state.lastRounds.length) {
+        const empty = el("div", "round-card");
+        const title = state.beforeStatus === "PASS" ? "基线验证通过" : "确定性基线反例快照";
+        const head = el("div", "round-head");
+        head.appendChild(el("span", "round-title", title));
+        head.appendChild(el("span", "badge " + (state.beforeStatus === "PASS" ? "pass" : "fail"), state.beforeStatus || "UNSAT"));
+        empty.appendChild(head);
+        const detailText = state.beforeFailure
+          ? ("终止步骤 " + state.beforeFailure.step + "：" + state.beforeFailure.reason)
+          : (state.lastReport ? "已直接应用确定性证明闭环。下方可检查每条谓词的 SAT/FAIL 证明证据。" : "点击右上角「一键展示确定性修复」或下方「执行反例驱动修复 (CEGIS)」。");
+        empty.appendChild(el("div", "round-detail", detailText));
+        box.appendChild(empty);
+        return;
+      }
 
-(async function init() {
-  const [health, catalog] = await Promise.all([apiJson("/api/health"), apiJson("/api/levels")]);
-  state.levelsCatalog = catalog.levels;
-  const badge = $("modelBadge");
-  if (health.llm_configured) {
-    badge.className = "pill ok";
-    badge.textContent = `模型已就绪：${health.model}`;
-  } else {
-    badge.className = "pill warn";
-    badge.textContent = "离线模式（未配置 LLM_API_KEY）";
-  }
-  selectMap("bridge");
-  $("offlineDemoBtn").click();
-})();
-</script>
+      state.lastRounds.forEach((rd, idx) => {
+        const card = el("div", "round-card");
+        const head = el("div", "round-head");
+        head.appendChild(el("span", "round-title", "CEGIS Round " + (rd.round ?? (idx + 1))));
+        const passed = rd.status === "PASS" || rd.verified === true || rd.all_passed === true;
+        const badgeClass = passed ? "pass" : (rd.status === "FAIL" || rd.counterexample ? "fail" : "neutral");
+        head.appendChild(el("span", "badge " + badgeClass, rd.status || (passed ? "PASS" : "COUNTEREXAMPLE")));
+        card.appendChild(head);
+
+        const parts = [];
+        if (rd.edits_count !== undefined) parts.push("改动数: " + rd.edits_count);
+        if (rd.proposal_source) parts.push("来源: " + rd.proposal_source);
+        if (rd.counterexample && rd.counterexample.reason) parts.push("反例: " + rd.counterexample.reason);
+        if (rd.message) parts.push(rd.message);
+        if (!parts.length) parts.push(passed ? "全部形式化谓词均已满足。" : "存在反例逃逸，继续迭代收敛。");
+        card.appendChild(el("div", "round-detail", parts.join(" · ")));
+
+        const det = document.createElement("details");
+        const sum = el("summary", "", "查看本轮详细字段");
+        sum.style.fontSize = "11px";
+        sum.style.color = "var(--text-muted)";
+        sum.style.cursor = "pointer";
+        det.appendChild(sum);
+        det.appendChild(el("pre", "raw-json", JSON.stringify(rd, null, 2)));
+        card.appendChild(det);
+        box.appendChild(card);
+      });
+    }
+
+    function formatPatchDelta(d) {
+      if (d.op === "add_entity" && d.after) {
+        return {
+          before: "空位",
+          after: "+" + (d.after.amount ?? "") + " " + (d.after.type || "entity") + (d.after.id ? " (" + d.after.id + ")" : ""),
+        };
+      }
+      if (d.op === "set_tile") {
+        const b = d.before ? (d.before.type + (d.before.allow_dir ? ":" + d.before.allow_dir : "")) : "floor";
+        const a = d.after ? (d.after.type + (d.after.allow_dir ? ":" + d.after.allow_dir : "")) : "floor";
+        return { before: b, after: a };
+      }
+      return {
+        before: typeof d.before === "object" && d.before ? (d.before.type || JSON.stringify(d.before)) : String(d.before ?? "无"),
+        after: typeof d.after === "object" && d.after ? (d.after.type || JSON.stringify(d.after)) : String(d.after ?? "-"),
+      };
+    }
+
+    function renderDiffAndReport() {
+      const box = $("diffView");
+      box.replaceChildren();
+      const diff = Array.isArray(state.lastDiff) ? state.lastDiff : [];
+      const report = state.lastReport;
+
+      if (state.showRawJson) {
+        box.appendChild(el("pre", "raw-json", JSON.stringify({ diff, report }, null, 2)));
+        return;
+      }
+
+      if (report && typeof report === "object") {
+        const repRow = el("div", "diff-item");
+        const budget = report.search_budget ? ("展开节点 " + report.search_budget.expanded_nodes + " / " + report.search_budget.max_nodes) : "验证结论";
+        repRow.appendChild(el("span", "mono", budget));
+        const ov = report.overall_status || (report.overall_passed ? "PASS" : "FAIL");
+        repRow.appendChild(el("span", "badge " + (ov === "PASS" ? "pass" : "fail"), ov));
+        box.appendChild(repRow);
+      }
+
+      if (diff.length) {
+        diff.forEach((d) => {
+          const item = el("div", "diff-item");
+          const coord = Array.isArray(d.at) ? ("(" + d.at[0] + ", " + d.at[1] + ") · " + (d.op || "edit")) : (d.op || "edit");
+          item.appendChild(el("span", "mono", coord));
+          const delta = el("div", "diff-delta");
+          const parsed = formatPatchDelta(d);
+          delta.appendChild(el("span", "tok-old", parsed.before));
+          delta.appendChild(el("span", "", "→"));
+          delta.appendChild(el("span", "tok-new", parsed.after));
+          item.appendChild(delta);
+          box.appendChild(item);
+        });
+      } else {
+        box.appendChild(el("div", "round-detail", "尚无关卡补丁差分（运行修复后将逐项展示坐标级变更）。"));
+      }
+
+      if (report && Array.isArray(report.predicate_results) && report.predicate_results.length) {
+        report.predicate_results.forEach((pr) => {
+          const row = el("div", "check-row");
+          const top = el("div", "check-row-top");
+          const pname = pr.predicate ? pr.predicate.type : "predicate";
+          top.appendChild(el("span", "mono", pname));
+          top.appendChild(el("span", "badge " + (pr.passed ? "pass" : "fail"), pr.status || (pr.passed ? "SAT" : "FAIL")));
+          row.appendChild(top);
+          if (pr.diagnostic) {
+            row.appendChild(el("div", "check-diag", pr.diagnostic));
+          }
+          box.appendChild(row);
+        });
+      }
+    }
+
+    /* ---------- Core Solver / API Workflows ---------- */
+    async function runBaseline() {
+      if (!state.currentLevel) return;
+      setLoading(true, "正在对当前关卡运行确定性基线验证…");
+      try {
+        const res = await apiJson("/api/baseline", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            level: state.currentLevel,
+            predicates: [{ type: "solvable" }],
+          }),
+        });
+        state.traces.before = normalizeTrace(res.trace);
+        state.traces.after = [];
+        state.traces.secondary = [];
+        state.traces.escape = [];
+        state.beforeStatus = res.before_status || "UNSAT";
+        state.beforeFailure = res.before_failure_event || (res.repro_bundle && res.repro_bundle.terminal_failure_event) || null;
+        state.lastEval = { before: res.level || state.currentLevel };
+        state.lastReport = null;
+        state.lastDiff = [];
+        state.lastReproBundle = res.repro_bundle || null;
+        setActiveView("before");
+        const passed = state.beforeStatus === "PASS";
+        setStatusBanner(
+          "基线状态：" + state.beforeStatus + (state.beforeFailure ? (" — " + state.beforeFailure.reason) : " · 可播放轨迹或执行 CEGIS 修复"),
+          passed ? "pass" : "fail",
+          state.beforeStatus
+        );
+        renderRounds([]);
+        renderDiffAndReport();
+      } catch (err) {
+        setStatusBanner("基线验证失败：" + err.message, "fail", "ERROR");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function compileIntent() {
+      if (!state.currentLevel) return;
+      setLoading(true, "正在将自然语言意图编译为形式化约束…");
+      try {
+        const base = state.approvedBaseLevel || state.currentLevel;
+        const res = await apiJson("/api/compile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            level: state.currentLevel,
+            intent: $("intentInput").value,
+            locked_fields: parseLocks(),
+            approved_baseline: base,
+            edit_budget: 3,
+          }),
+        });
+        state.approvedBaseLevel = base;
+        state.predicates = Array.isArray(res.predicates) && res.predicates.length ? res.predicates : [{ type: "solvable" }];
+        renderPredicates();
+        setStatusBanner("意图编译完成（共 " + state.predicates.length + " 条谓词），可直接启动 CEGIS 修复。", "pass", "COMPILED");
+      } catch (err) {
+        if (err.status === 503) {
+          setStatusBanner("模型编译器当前不可用（503），可点击右上角「一键展示确定性修复」查看离线完整 CEGIS 验证。", "warn", "503 FALLBACK");
+        } else {
+          setStatusBanner("意图编译失败：" + err.message, "fail", "ERROR");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function applyVerificationResult(res, sourceLabel) {
+      state.traces.before = normalizeTrace(res.before_trace).length ? normalizeTrace(res.before_trace) : state.traces.before;
+      state.traces.after = normalizeTrace(res.after_trace);
+      state.traces.secondary = normalizeTrace(res.secondary_trace).length ? normalizeTrace(res.secondary_trace) : state.traces.after;
+      state.traces.escape = normalizeTrace(res.escape_trace);
+      state.beforeStatus = res.before_status || state.beforeStatus || "UNSAT";
+      state.beforeFailure = res.before_failure_event || state.beforeFailure;
+      state.lastEval = { before: res.before || state.currentLevel, after: res.after || res.before || state.currentLevel };
+      state.lastReport = res.report || null;
+      state.lastDiff = res.diff || [];
+      if (res.after) state.currentLevel = deepCopy(res.after);
+      syncBridgeControlsToLevel();
+      renderRounds(res.rounds || []);
+      renderDiffAndReport();
+
+      if (res.repair_status === "LLM_SERVICE_UNAVAILABLE") {
+        setStatusBanner(
+          "模型建议暂不可用，下方已保留确定性规约基线验证与轨迹回放。",
+          "warn",
+          "FALLBACK"
+        );
+        setActiveView("before");
+        return;
+      }
+
+      const overall = res.report?.overall_status || "UNKNOWN";
+      setStatusBanner(
+        "基线 " + state.beforeStatus + " → 修复结果：" + overall + (sourceLabel ? " (" + sourceLabel + ")" : ""),
+        overall === "PASS" ? "pass" : "fail",
+        overall
+      );
+      setActiveView(state.traces.after.length ? "after" : "before");
+    }
+
+    async function runOfflineDemo() {
+      stopPlay();
+      const preset = currentPreset();
+      const mode = (preset && preset.eval_mode) || "both";
+      const cost = $("bridgeCost").value || "2";
+      setLoading(true, "正在执行确定性求解演示…");
+      try {
+        const res = await apiJson("/api/evaluate?mode=" + encodeURIComponent(mode) + "&cost=" + encodeURIComponent(cost));
+        applyVerificationResult(res, "确定性闭环");
+      } catch (err) {
+        setStatusBanner("离线演示请求失败：" + err.message, "fail", "ERROR");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function runRepair() {
+      if (!state.currentLevel) return;
+      stopPlay();
+      const started = Date.now();
+      setLoading(true, "正在执行 CEGIS 多轮反例驱动修复…");
+      try {
+        const initial = await apiJson("/api/repair", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Prefer": "respond-async",
+          },
+          body: JSON.stringify({
+            level: state.currentLevel,
+            intent: $("intentInput").value,
+            predicates: selectedPredicates(),
+            locked_fields: parseLocks(),
+            approved_baseline: state.approvedBaseLevel || state.currentLevel,
+            edit_budget: 3,
+          }),
+        });
+
+        let finalResult = initial.job_id ? null : initial;
+        if (initial && initial.job_id) {
+          const deadline = started + 530000;
+          while (Date.now() < deadline) {
+            const elapsedSec = Math.round((Date.now() - started) / 1000);
+            setStatusBanner("CEGIS 修复运行中，正在校验反例证人…（已耗时 " + elapsedSec + "s）", "warn", "SOLVING");
+            await new Promise((r) => setTimeout(r, 1500));
+            const poll = await apiJson("/api/repair/jobs/" + encodeURIComponent(initial.job_id));
+            if (poll.status !== "pending") {
+              finalResult = poll.result || poll;
+              break;
+            }
+          }
+        }
+        if (finalResult === null) {
+          setStatusBanner("等待修复结果超时，已保留当前地图与轨迹。", "warn", "TIMEOUT");
+          return;
+        }
+        applyVerificationResult(finalResult, "CEGIS 修复");
+      } catch (err) {
+        if (err.status === 503) {
+          setStatusBanner("在线推理服务返回 503，确定性内核已保留基线验证；可点击右上角「一键展示确定性修复」。", "warn", "503 FALLBACK");
+        } else {
+          setStatusBanner("CEGIS 修复中断：" + err.message, "fail", "ERROR");
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    /* ---------- Playback Controls ---------- */
+    function stopPlay() {
+      state.playing = false;
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+      $("playBtn").textContent = "播放轨迹";
+    }
+
+    function togglePlay() {
+      if (state.playing) {
+        stopPlay();
+        return;
+      }
+      const states = activeTrace();
+      if (states.length <= 1) return;
+      if (state.stepIdx >= states.length - 1) state.stepIdx = 0;
+      state.playing = true;
+      $("playBtn").textContent = "暂停";
+      state.timer = setInterval(() => {
+        const st = activeTrace();
+        if (state.stepIdx < st.length - 1) {
+          state.stepIdx++;
+          drawViewport();
+        } else {
+          stopPlay();
+        }
+      }, 320);
+    }
+
+    function applyCellMutation(level, x, y, tool) {
+      const idx = (level.tiles || []).findIndex((t) => t.x === x && t.y === y);
+      if (tool === "floor") {
+        if (idx >= 0) level.tiles.splice(idx, 1);
+        return;
+      }
+      const nextTile = {
+        x,
+        y,
+        type: tool === "bridge2" ? "bridge" : tool === "one_way_N" ? "one_way" : "wall",
+        move_cost: tool === "bridge2" ? 2 : null,
+        allow_dir: tool === "one_way_N" ? "N" : null,
+      };
+      if (idx >= 0) level.tiles[idx] = nextTile;
+      else level.tiles.push(nextTile);
+    }
+
+    function breakCurrentMap() {
+      if (!state.currentLevel) return;
+      const target = state.currentMapId === "bridge" ? [4, 2] : [2, 3];
+      const locks = parseLocks();
+      if ($("lockMutationChk").checked && isPosLocked(state.currentLevel, target[0], target[1], locks)) {
+        setStatusBanner("坐标 (" + target[0] + ", " + target[1] + ") 处于保护锁中，跳过写入。", "warn", "LOCKED");
+        return;
+      }
+      applyCellMutation(state.currentLevel, target[0], target[1], "wall");
+      state.approvedBaseLevel = null;
+      runBaseline();
+    }
+
+    function downloadJson(filename, obj) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function bindEvents() {
+      $("mapSelect").addEventListener("change", async () => {
+        state.currentMapId = $("mapSelect").value;
+        await selectPreset(0);
+      });
+
+      $("bridgeCost").addEventListener("input", () => {
+        const v = Number($("bridgeCost").value);
+        $("bridgeCostVal").textContent = String(v);
+        $("bridgeCostSummary").textContent = "bridge cost=" + v;
+        const bt = findTile(state.currentLevel, 3, 2);
+        if (bt) bt.move_cost = v;
+      });
+
+      $("bridgeCost").addEventListener("change", () => runBaseline());
+      $("breakMapBtn").addEventListener("click", breakCurrentMap);
+      $("baselineBtn").addEventListener("click", runBaseline);
+      $("compileBtn").addEventListener("click", compileIntent);
+      $("repairBtn").addEventListener("click", runRepair);
+      $("offlineDemoBtn").addEventListener("click", runOfflineDemo);
+
+      $("viewTabs").querySelectorAll("button[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          setActiveView(btn.dataset.view);
+        });
+      });
+
+      $("playBtn").addEventListener("click", togglePlay);
+      $("prevBtn").addEventListener("click", () => {
+        stopPlay();
+        if (state.stepIdx > 0) {
+          state.stepIdx--;
+          drawViewport();
+        }
+      });
+      $("nextBtn").addEventListener("click", () => {
+        stopPlay();
+        const st = activeTrace();
+        if (state.stepIdx < st.length - 1) {
+          state.stepIdx++;
+          drawViewport();
+        }
+      });
+      $("stepSlider").addEventListener("input", () => {
+        stopPlay();
+        state.stepIdx = Number($("stepSlider").value);
+        drawViewport();
+      });
+
+      $("gridCanvas").addEventListener("mousemove", (evt) => {
+        const hit = cellCoordsFromPointer(evt);
+        state.hoverCell = hit;
+        $("hoverTileInfo").textContent = hit ? ("坐标 (" + hit.x + ", " + hit.y + ") · " + hit.type) : "悬停网格查看坐标与实体";
+        drawViewport();
+      });
+
+      $("gridCanvas").addEventListener("mouseleave", () => {
+        state.hoverCell = null;
+        $("hoverTileInfo").textContent = "悬停网格查看坐标与实体";
+        drawViewport();
+      });
+
+      $("gridCanvas").addEventListener("click", async (evt) => {
+        const hit = cellCoordsFromPointer(evt);
+        if (!hit || !state.currentLevel) return;
+        const tool = $("tileTool").value;
+        if (tool === "inspect") {
+          setStatusBanner("格子 (" + hit.x + ", " + hit.y + ") 当前地形：" + hit.type, "", "INSPECT");
+          return;
+        }
+        const locks = parseLocks();
+        if ($("lockMutationChk").checked && isPosLocked(state.currentLevel, hit.x, hit.y, locks)) {
+          setStatusBanner("坐标 (" + hit.x + ", " + hit.y + ") 已被保护锁锁定，禁止修改。", "warn", "LOCKED");
+          return;
+        }
+        applyCellMutation(state.currentLevel, hit.x, hit.y, tool);
+        state.approvedBaseLevel = null;
+        await runBaseline();
+      });
+
+      $("toggleRawJsonBtn").addEventListener("click", () => {
+        state.showRawJson = !state.showRawJson;
+        renderDiffAndReport();
+      });
+
+      $("exportReproBtn").addEventListener("click", () => {
+        downloadJson("levelproof_repro.json", {
+          map_id: state.currentMapId,
+          level: state.currentLevel,
+          predicates: selectedPredicates(),
+          report: state.lastReport,
+          diff: state.lastDiff,
+          rounds: state.lastRounds,
+          repro_bundle: state.lastReproBundle,
+        });
+      });
+
+      $("exportLevelBtn").addEventListener("click", () => {
+        downloadJson("levelproof_level_" + state.currentMapId + ".json", state.currentLevel || {});
+      });
+
+      const openDrawer = () => {
+        $("evidenceDrawer").classList.add("open");
+        $("evidenceDrawer").setAttribute("aria-hidden", "false");
+      };
+      const closeDrawer = () => {
+        $("evidenceDrawer").classList.remove("open");
+        $("evidenceDrawer").setAttribute("aria-hidden", "true");
+      };
+
+      $("metricsToggleBtn").addEventListener("click", openDrawer);
+      $("closeDrawerBtn").addEventListener("click", closeDrawer);
+      $("evidenceDrawer").addEventListener("click", (evt) => {
+        if (evt.target === $("evidenceDrawer")) closeDrawer();
+      });
+      document.querySelectorAll("[data-open-drawer]").forEach((node) => {
+        node.addEventListener("click", openDrawer);
+      });
+    }
+
+    async function init() {
+      bindEvents();
+      await loadHealth();
+      try {
+        const data = await apiJson("/api/levels");
+        state.levels = data.levels || {};
+        const select = $("mapSelect");
+        select.replaceChildren();
+        Object.entries(state.levels).forEach(([id, entry]) => {
+          const opt = el("option", "", (entry.title || id) + " (" + id + ")");
+          opt.value = id;
+          select.appendChild(opt);
+        });
+        if (!state.levels[state.currentMapId]) {
+          state.currentMapId = Object.keys(state.levels)[0] || "bridge";
+        }
+        select.value = state.currentMapId;
+        await selectPreset(0);
+      } catch (err) {
+        setStatusBanner("初始化基准关卡失败：" + err.message, "fail", "ERROR");
+      }
+    }
+
+    init();
+  </script>
 </body>
 </html>
